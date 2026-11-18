@@ -295,7 +295,7 @@ function RegisterContent() {
                   minLength={2}
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Contoh: Nadia Putri"
+                  placeholder="Contoh: Raka Pratama"
                   className="w-full bg-transparent text-sm font-extrabold text-d2-dark placeholder:text-d2-muted/50 focus:outline-none"
                 />
               </div>
@@ -314,7 +314,7 @@ function RegisterContent() {
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="pamanherpp@gmail.com"
+                  placeholder="nama@email.com"
                   className="w-full bg-transparent text-sm font-extrabold text-d2-dark placeholder:text-d2-muted/50 focus:outline-none"
                 />
               </div>
