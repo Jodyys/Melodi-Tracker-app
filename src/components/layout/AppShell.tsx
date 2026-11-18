@@ -110,12 +110,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   }, [isLoading, profile, pathname, router]);
 
-  if (isLoading) {
+  if (isLoading || !profile) {
     return <CapyLoadingScreen />;
-  }
-
-  if (!profile) {
-    return null;
   }
 
   const handleLogout = async () => {

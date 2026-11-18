@@ -602,7 +602,17 @@ export async function getCurrentUserProfile(): Promise<Profile | null> {
       .select("*")
       .single();
 
-    if (insertError) return null;
+    if (insertError) {
+      return {
+        id: user.id,
+        email: user.email ?? "",
+        full_name: fallbackName,
+        avatar_color: fallbackColor,
+        avatar_emoji: fallbackEmoji,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+    }
     return insertedProfile as Profile;
   }
 
