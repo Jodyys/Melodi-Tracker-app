@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <!-- Soft Sage Green Background with Pastel Pink Inner Halo (ATM Modification) -->
+  <rect width="120" height="120" rx="28" fill="#A3C9A8"/>
+  <circle cx="60" cy="68" r="46" fill="#EAF3EC"/>
+
+  <!-- Cute Floating Pink Heart & Sparkle (Couple Finance Vibe) -->
+  <path d="M95 24C95 20.5 90 19 88 22.5C86 19 81 20.5 81 24C81 28.5 88 32.5 88 32.5C88 32.5 95 28.5 95 24Z" fill="#FFB7C5" stroke="#1E2921" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M24 22L26 27L31 29L26 31L24 36L22 31L17 29L22 27L24 22Z" fill="#FFFDF9" stroke="#1E2921" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Cute Yuzu / Tangerine with Sage Leaf on Capybara's Head (Iconic Capybara Style!) -->
+  <ellipse cx="60" cy="24" rx="11" ry="8.5" fill="#FFB35C" stroke="#1E2921" stroke-width="3.6"/>
+  <path d="M60 15.5C63 10 70 11 69 15.5C68 18.5 63 18 60 15.5Z" fill="#7FB086" stroke="#1E2921" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Capybara Rounded Brown Ears -->
+  <ellipse cx="31" cy="37" rx="8.5" ry="9.5" transform="rotate(-24 31 37)" fill="#9E6A43" stroke="#1E2921" stroke-width="4"/>
+  <ellipse cx="31" cy="37.5" rx="4.2" ry="5" transform="rotate(-24 31 37.5)" fill="#FFB7C5"/>
+  <ellipse cx="89" cy="37" rx="8.5" ry="9.5" transform="rotate(24 89 37)" fill="#9E6A43" stroke="#1E2921" stroke-width="4"/>
+  <ellipse cx="89" cy="37.5" rx="4.2" ry="5" transform="rotate(24 89 37.5)" fill="#FFB7C5"/>
+
+  <!-- Chubby Kawaii Doodle Capybara Head & Body -->
+  <path d="M20 75C20 46 34 30 60 30C86 30 100 46 100 75L103 122H17L20 75Z" fill="#D89D6A" stroke="#1E2921" stroke-width="4.4" stroke-linejoin="round"/>
+
+  <!-- Cream Belly Patch -->
+  <ellipse cx="60" cy="105" rx="28" ry="22" fill="#F7E8D8"/>
+
+  <!-- Cute Expressive Eyes (Left Eye Happy Wink ^, Right Eye Shiny Dot) -->
+  <path d="M35 55C37.5 51 41.5 51 44 55" stroke="#1E2921" stroke-width="3.8" stroke-linecap="round"/>
+  <circle cx="80" cy="54" r="4.2" fill="#1E2921"/>
+  <circle cx="78.8" cy="52.6" r="1.4" fill="#FFFFFF"/>
+
+  <!-- Soft Pink Oval Blush Cheeks with Cute Double Dash -->
+  <ellipse cx="31" cy="64" rx="7" ry="4.2" fill="#FF9EB1"/>
+  <ellipse cx="89" cy="64" rx="7" ry="4.2" fill="#FF9EB1"/>
+  <path d="M29 63L28 65.5M33 63L32 65.5" stroke="#D95B72" stroke-width="2" stroke-linecap="round"/>
+  <path d="M87 63L88 65.5M91 63L92 65.5" stroke="#D95B72" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Iconic Capybara Plump Snout / Muzzle -->
+  <rect x="42" y="49" width="36" height="29" rx="14" fill="#B5794C" stroke="#1E2921" stroke-width="3.8"/>
+
+  <!-- Cute Nostrils & Happy 'w' Smile -->
+  <ellipse cx="53" cy="58" rx="2.4" ry="3" fill="#1E2921"/>
+  <ellipse cx="67" cy="58" rx="2.4" ry="3" fill="#1E2921"/>
+  <path d="M60 60V66M60 66C57 69.5 52.5 69 51.5 66M60 66C63 69.5 67.5 69 68.5 66" stroke="#1E2921" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Cute Paws Hugging a Pink Couple Coin & Sage Banknote -->
+  <!-- Sage Green Rupiah Note peeking behind coin -->
+  <rect x="33" y="81" width="54" height="26" rx="6" transform="rotate(-6 60 94)" fill="#84B58C" stroke="#1E2921" stroke-width="3.4"/>
+  <!-- Pink Love Coin in Center -->
+  <circle cx="60" cy="96" r="15.5" fill="#FFB7C5" stroke="#1E2921" stroke-width="3.6"/>
+  <path d="M65 93.5C65 91.2 61.8 90.2 60 92.6C58.2 90.2 55 91.2 55 93.5C55 96.8 60 99.8 60 99.8C60 99.8 65 96.8 65 93.5Z" fill="#FFFDF9" stroke="#1E2921" stroke-width="2.4" stroke-linejoin="round"/>
+
+  <!-- Left & Right Capybara Paws Hugging the Coin -->
+  <ellipse cx="38" cy="94" rx="10" ry="7.5" transform="rotate(18 38 94)" fill="#D89D6A" stroke="#1E2921" stroke-width="3.8"/>
+  <ellipse cx="82" cy="94" rx="10" ry="7.5" transform="rotate(-18 82 94)" fill="#D89D6A" stroke="#1E2921" stroke-width="3.8"/>
+</svg>

@@ -1,0 +1,345 @@
+﻿"use client";
+
+import React, { useEffect, useState } from "react";
+import { CalendarClock, CheckCircle2, Plus, Repeat, Trash2 } from "lucide-react";
+import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
+import { RecurringBill } from "@/types/database";
+import { CategoryIcon } from "@/components/ui/CategoryIcon";
+import { NeoCard } from "@/components/ui/NeoDesignSystem";
+import {
+  formatIDR,
+  formatIDRInputDisplay,
+  parseIDRInput,
+} from "@/utils/currency";
+
+export function RecurringBillsCard() {
+  const {
+    couple,
+    profile,
+    members,
+    categories,
+    selectedMonth,
+    addTransaction,
+  } = useCoupleWorkspace();
+
+  const expenseCategories = categories.filter((c) => c.type === "expense");
+  const storageKey = couple ? `melodi_recurring_bills_${couple.id}` : null;
+
+  const [bills, setBills] = useState<RecurringBill[]>([]);
+  const [isAdding, setIsAdding] = useState(false);
+  const [billName, setBillName] = useState("");
+  const [amountDisplay, setAmountDisplay] = useState("");
+  const [dueDay, setDueDay] = useState("1");
+  const [categoryId, setCategoryId] = useState("");
+  const [paidBy, setPaidBy] = useState("");
+  const [payingId, setPayingId] = useState<string | null>(null);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!storageKey) return;
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) setBills(parsed);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (!categoryId && expenseCategories.length > 0) {
+      const billsCat =
+        expenseCategories.find((c) => c.name.toLowerCase().includes("bill")) ||
+        expenseCategories[0];
+      setCategoryId(billsCat.id);
+    }
+  }, [categoryId, expenseCategories]);
+
+  useEffect(() => {
+    if (!paidBy && profile?.id) {
+      setPaidBy(profile.id);
+    }
+  }, [paidBy, profile?.id]);
+
+  const persistBills = (next: RecurringBill[]) => {
+    setBills(next);
+    if (storageKey) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  };
+
+  const handleAddBill = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!couple || !profile) return;
+    const amt = parseIDRInput(amountDisplay);
+    if (!billName.trim() || amt <= 0) return;
+
+    const now = new Date().toISOString();
+    const clampedDay = Math.min(31, Math.max(1, parseInt(dueDay, 10) || 1));
+    const newBill: RecurringBill = {
+      id: `bill_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      couple_id: couple.id,
+      name: billName.trim(),
+      amount: amt,
+      category_id: categoryId || expenseCategories[0]?.id || "",
+      due_day: clampedDay,
+      paid_by: paidBy || profile.id,
+      scope: "shared",
+      created_by: profile.id,
+      created_at: now,
+      updated_at: now,
+    };
+
+    persistBills([newBill, ...bills]);
+    setBillName("");
+    setAmountDisplay("");
+    setDueDay("1");
+    setIsAdding(false);
+    setStatusMsg(`Tagihan rutin "${newBill.name}" berhasil ditambahkan!`);
+  };
+
+  const handlePayOneClick = async (bill: RecurringBill) => {
+    if (!couple || payingId) return;
+    setPayingId(bill.id);
+    setStatusMsg(null);
+    try {
+      const dayStr = String(Math.min(28, bill.due_day)).padStart(2, "0");
+      await addTransaction({
+        type: "expense",
+        scope: bill.scope,
+        amount: bill.amount,
+        category_id: bill.category_id,
+        paid_by: bill.paid_by,
+        description: bill.name,
+        occurred_on: `${selectedMonth}-${dayStr}`,
+      });
+      const next = bills.map((b) =>
+        b.id === bill.id ? { ...b, last_paid_month: selectedMonth } : b
+      );
+      persistBills(next);
+      setStatusMsg(`"${bill.name}" (${formatIDR(bill.amount)}) tercatat untuk bulan ini!`);
+    } finally {
+      setPayingId(null);
+    }
+  };
+
+  const handleDeleteBill = (id: string) => {
+    persistBills(bills.filter((b) => b.id !== id));
+  };
+
+  if (!couple) return null;
+
+  return (
+    <NeoCard className="p-4 sm:p-6 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl border-2 border-d2-dark bg-d2-lavender shadow-neo-sm shrink-0">
+            <Repeat size={18} />
+          </span>
+          <div>
+            <h2 className="font-display text-base sm:text-lg font-black text-d2-dark">
+              Tagihan Rutin Bulanan
+            </h2>
+            <p className="text-xs font-bold text-d2-muted">
+              Kosan, WiFi, listrik, atau langganan — catat 1-klik tiap bulan!
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setIsAdding((prev) => !prev)}
+          className="inline-flex items-center gap-1.5 rounded-xl border-2 border-d2-dark bg-d2-butter px-3 py-1.5 text-xs font-black text-d2-dark shadow-neo-sm transition-transform duration-75 active:scale-95"
+        >
+          <Plus size={14} strokeWidth={2.8} />
+          <span>{isAdding ? "Tutup" : "Tambah Tagihan"}</span>
+        </button>
+      </div>
+
+      {statusMsg && (
+        <div className="rounded-xl border-2 border-d2-dark bg-d2-mint px-3 py-2 text-xs font-black text-d2-dark flex items-center gap-2">
+          <CheckCircle2 size={14} className="shrink-0" />
+          <span>{statusMsg}</span>
+        </div>
+      )}
+
+      {isAdding && (
+        <form
+          onSubmit={handleAddBill}
+          className="rounded-2xl border-2 border-d2-dark bg-d2-cream p-3.5 sm:p-4 space-y-3"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+                Nama Tagihan
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="Contoh: Bayar Kosan, WiFi Biznet"
+                value={billName}
+                onChange={(e) => setBillName(e.target.value)}
+                className="w-full rounded-xl border-2 border-d2-dark bg-white px-3 py-2 text-xs sm:text-sm font-extrabold text-d2-dark focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+                Nominal (Rp)
+              </label>
+              <input
+                type="text"
+                inputMode="numeric"
+                required
+                placeholder="1.500.000"
+                value={amountDisplay}
+                onChange={(e) => {
+                  const n = parseIDRInput(e.target.value);
+                  setAmountDisplay(n > 0 ? formatIDRInputDisplay(n) : "");
+                }}
+                className="w-full rounded-xl border-2 border-d2-dark bg-white px-3 py-2 text-xs sm:text-sm font-extrabold text-d2-dark focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+                Jatuh Tempo (Tgl 1–31)
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={31}
+                value={dueDay}
+                onChange={(e) => setDueDay(e.target.value)}
+                className="w-full rounded-xl border-2 border-d2-dark bg-white px-3 py-2 text-xs sm:text-sm font-extrabold text-d2-dark focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+                Kategori
+              </label>
+              <select
+                value={categoryId}
+                onChange={(e) => setCategoryId(e.target.value)}
+                className="w-full rounded-xl border-2 border-d2-dark bg-white px-3 py-2 text-xs sm:text-sm font-extrabold text-d2-dark focus:outline-none"
+              >
+                {expenseCategories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+                Dibayar Oleh
+              </label>
+              <select
+                value={paidBy}
+                onChange={(e) => setPaidBy(e.target.value)}
+                className="w-full rounded-xl border-2 border-d2-dark bg-white px-3 py-2 text-xs sm:text-sm font-extrabold text-d2-dark focus:outline-none"
+              >
+                {members.map((m) => (
+                  <option key={m.user_id} value={m.user_id}>
+                    {m.profile?.full_name || "Partner"}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              className="rounded-xl border-2 border-d2-dark bg-d2-mint px-4 py-2 text-xs font-black text-d2-dark shadow-neo-sm transition-transform duration-75 active:scale-95"
+            >
+              Simpan Tagihan Rutin
+            </button>
+          </div>
+        </form>
+      )}
+
+      {bills.length === 0 ? (
+        <div className="rounded-2xl border-2 border-dashed border-d2-dark/25 bg-d2-cream/60 p-5 text-center text-xs font-bold text-d2-muted">
+          Belum ada tagihan rutin. Klik <strong>+ Tambah Tagihan</strong> untuk kosan, WiFi, atau langganan bulanan.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {bills.map((bill) => {
+            const cat = categories.find((c) => c.id === bill.category_id);
+            const payer = members.find((m) => m.user_id === bill.paid_by);
+            const isPaidThisMonth = bill.last_paid_month === selectedMonth;
+
+            return (
+              <div
+                key={bill.id}
+                className="rounded-2xl border-2 border-d2-dark bg-d2-cream p-3.5 flex flex-col justify-between gap-3 shadow-neo-sm"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <CategoryIcon
+                      iconName={cat?.icon}
+                      color={cat?.color}
+                      size="sm"
+                    />
+                    <div className="min-w-0">
+                      <p className="font-display text-sm font-black text-d2-dark truncate">
+                        {bill.name}
+                      </p>
+                      <p className="text-[11px] font-bold text-d2-muted flex items-center gap-1">
+                        <CalendarClock size={11} />
+                        <span>
+                          Tgl {bill.due_day} • {payer?.profile?.full_name.split(" ")[0] || "Partner"}
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteBill(bill.id)}
+                    className="h-7 w-7 flex items-center justify-center rounded-lg border border-d2-dark/30 bg-white text-d2-dark hover:bg-d2-coral-light shrink-0"
+                    title="Hapus tagihan rutin"
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-d2-dark/10">
+                  <span className="font-display text-sm font-black text-d2-dark tabular-nums">
+                    {formatIDR(bill.amount)}
+                  </span>
+
+                  {isPaidThisMonth ? (
+                    <span className="inline-flex items-center gap-1 rounded-xl border-2 border-d2-dark bg-d2-mint px-2.5 py-1 text-[11px] font-black text-d2-dark">
+                      <CheckCircle2 size={12} />
+                      <span>Sudah Dicatat</span>
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={payingId === bill.id}
+                      onClick={() => handlePayOneClick(bill)}
+                      className="inline-flex items-center gap-1 rounded-xl border-2 border-d2-dark bg-d2-butter px-3 py-1 text-[11px] font-black text-d2-dark shadow-neo-sm transition-transform duration-75 active:scale-95 disabled:opacity-50"
+                    >
+                      <span>{payingId === bill.id ? "Mencatat..." : "⚡ Catat 1-Klik"}</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </NeoCard>
+  );
+}

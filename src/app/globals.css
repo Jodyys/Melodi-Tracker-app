@@ -1,0 +1,231 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-plus-jakarta: "Plus Jakarta Sans";
+  --font-space-grotesk: "Space Grotesk";
+  --d2-cream: #FCF7E8;
+  --d2-coral: #EE6A5E;
+  --d2-mint: #5CE18B;
+  --d2-lavender: #DFC5FE;
+  --d2-butter: #E6F377;
+  --d2-dark: #141414;
+  --d2-white: #FFFFFF;
+}
+
+html,
+body {
+  background-color: #FCF7E8;
+  color: #141414;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+
+button,
+a,
+input,
+select,
+textarea,
+label,
+[role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+
+button:not(:disabled),
+[role="button"] {
+  user-select: none;
+  cursor: pointer;
+}
+
+button:not(:disabled):active,
+[role="button"]:active {
+  transition-duration: 50ms !important;
+}
+
+/* Neobrutalist Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FCF7E8;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #EE6A5E;
+  border-radius: 9999px;
+  border: 2px solid #141414;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #5CE18B;
+}
+
+/* ==========================================================================
+   Capybara Neo-Brutalist Sticker Animations
+   ========================================================================== */
+@keyframes capy-scooter {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  20% {
+    transform: translateY(-4px) rotate(-2deg);
+  }
+  45% {
+    transform: translateY(1.5px) rotate(1.5deg);
+  }
+  70% {
+    transform: translateY(-2.5px) rotate(-1deg);
+  }
+  85% {
+    transform: translateY(0.5px) rotate(0.5deg);
+  }
+}
+
+@keyframes capy-float {
+  0%, 100% {
+    transform: translateY(0px) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(4deg);
+  }
+}
+
+@keyframes capy-rain {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.03);
+  }
+}
+
+@keyframes capy-croc {
+  0%, 100% {
+    transform: translateX(0px) translateY(0px);
+  }
+  30% {
+    transform: translateX(4px) translateY(-2px);
+  }
+  70% {
+    transform: translateX(-4px) translateY(1.5px);
+  }
+}
+
+@keyframes capy-sip {
+  0%, 100% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.05, 0.95) translateY(-1px);
+  }
+  60% {
+    transform: scale(0.97, 1.04) translateY(-2px);
+  }
+}
+
+@keyframes capy-donut {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  35% {
+    transform: translateY(-7px) rotate(-4deg);
+  }
+  70% {
+    transform: translateY(2px) rotate(3deg);
+  }
+}
+
+@keyframes capy-turtle {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-3px) rotate(-2.5deg);
+  }
+  75% {
+    transform: translateY(1px) rotate(2deg);
+  }
+}
+
+@keyframes capy-wobble {
+  0%, 100% {
+    transform: rotate(-3deg) scale(1);
+  }
+  50% {
+    transform: rotate(3deg) scale(1.02);
+  }
+}
+
+@keyframes capy-bounce-gentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.animate-capy-scooter,
+.animate-capy-float,
+.animate-capy-rain,
+.animate-capy-croc,
+.animate-capy-sip,
+.animate-capy-donut,
+.animate-capy-turtle,
+.animate-capy-wobble,
+.animate-capy-bounce {
+  will-change: transform;
+}
+
+.animate-capy-scooter {
+  animation: capy-scooter 2s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.animate-capy-float {
+  animation: capy-float 3.6s ease-in-out infinite;
+  transform-origin: center center;
+}
+
+.animate-capy-rain {
+  animation: capy-rain 2.6s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.animate-capy-croc {
+  animation: capy-croc 3.4s ease-in-out infinite;
+  transform-origin: center center;
+}
+
+.animate-capy-sip {
+  animation: capy-sip 1.8s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.animate-capy-donut {
+  animation: capy-donut 2.4s ease-in-out infinite;
+  transform-origin: center center;
+}
+
+.animate-capy-turtle {
+  animation: capy-turtle 3s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.animate-capy-wobble {
+  animation: capy-wobble 2.6s ease-in-out infinite;
+  transform-origin: center center;
+}
+
+.animate-capy-bounce {
+  animation: capy-bounce-gentle 2s ease-in-out infinite;
+  transform-origin: bottom center;
+}

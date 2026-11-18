@@ -1,0 +1,525 @@
+﻿"use client";
+
+import React, { useMemo, useState } from "react";
+import Link from "next/link";
+import { format, parseISO } from "date-fns";
+import {
+  Calendar,
+  Download,
+  Filter,
+  HeartHandshake,
+  Plus,
+  Search,
+  X,
+} from "lucide-react";
+import { AppShell } from "@/components/layout/AppShell";
+import { TransactionForm } from "@/components/transactions/TransactionForm";
+import {
+  CoralPageHeader,
+  NeoCard,
+  PeriodFilterMode,
+  SummaryKpiGrid,
+  TransactionItemCard,
+} from "@/components/ui/NeoDesignSystem";
+import { PdfExportPreviewModal } from "@/components/ui/PdfExportPreviewModal";
+import { DeleteConfirmationModal } from "@/components/ui/DeleteConfirmationModal";
+import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
+import { formatIDR } from "@/utils/currency";
+import { exportTransactionsToCSV } from "@/utils/csvExport";
+import { useLanguage } from "@/hooks/useLanguage";
+import {
+  calculateCombinedTotals,
+  calculatePartnerBreakdown,
+} from "@/utils/analytics";
+import { Transaction } from "@/types/database";
+import type { TransactionFormValues } from "@/schemas/validation";
+
+export default function TransactionsPage() {
+  const {
+    profile,
+    couple,
+    members,
+    categories,
+    transactions,
+    selectedMonth,
+    setSelectedMonth,
+    isPrivacyMode,
+    togglePrivacyMode,
+    editTransaction,
+    removeTransaction,
+    reactToTransaction,
+  } = useCoupleWorkspace();
+
+  const { language, t } = useLanguage();
+  const [periodMode, setPeriodMode] = useState<PeriodFilterMode>("month");
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [selectedType, setSelectedType] = useState<
+    "all" | "expense" | "income"
+  >("all");
+  const [selectedScope, setSelectedScope] = useState<
+    "all" | "shared" | "personal"
+  >("all");
+  const [selectedMemberId, setSelectedMemberId] = useState<string>("all");
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all");
+  const [specificDate, setSpecificDate] = useState<string>("");
+
+  const [editingTx, setEditingTx] = useState<Transaction | null>(null);
+  const [txToDelete, setTxToDelete] = useState<Transaction | null>(null);
+  const [isDeletingTx, setIsDeletingTx] = useState(false);
+
+  const maskIDR = (amount: number) =>
+    isPrivacyMode ? "Rp •••••••" : formatIDR(amount);
+
+  const filteredTransactions = useMemo(() => {
+    const [selYear, selMonthNum] = selectedMonth.split("-").map(Number);
+    const targetQuarter = Math.floor((selMonthNum - 1) / 3);
+
+    return transactions.filter((tx) => {
+      if (specificDate) {
+        if (tx.occurred_on !== specificDate) return false;
+      } else if (periodMode === "month") {
+        if (!tx.occurred_on.startsWith(selectedMonth)) return false;
+      } else if (periodMode === "year") {
+        if (!tx.occurred_on.startsWith(`${selYear}-`)) return false;
+      } else if (periodMode === "quarter") {
+        const [y, m] = tx.occurred_on.split("-").map(Number);
+        if (y !== selYear || Math.floor((m - 1) / 3) !== targetQuarter) {
+          return false;
+        }
+      }
+
+      if (selectedScope !== "all" && (tx.scope || "shared") !== selectedScope) {
+        return false;
+      }
+      if (selectedType !== "all" && tx.type !== selectedType) {
+        return false;
+      }
+      if (selectedMemberId !== "all" && tx.paid_by !== selectedMemberId) {
+        return false;
+      }
+      if (selectedCategoryId !== "all" && tx.category_id !== selectedCategoryId) {
+        return false;
+      }
+      if (searchQuery.trim()) {
+        const q = searchQuery.trim().toLowerCase();
+        const descMatch = tx.description.toLowerCase().includes(q);
+        const catMatch = (tx.category?.name || "").toLowerCase().includes(q);
+        const payerMatch = (tx.payer_profile?.full_name || "")
+          .toLowerCase()
+          .includes(q);
+        if (!descMatch && !catMatch && !payerMatch) return false;
+      }
+      return true;
+    });
+  }, [
+    transactions,
+    periodMode,
+    specificDate,
+    selectedMonth,
+    selectedType,
+    selectedMemberId,
+    selectedCategoryId,
+    searchQuery,
+  ]);
+
+  const filteredSummary = useMemo(
+    () => calculateCombinedTotals(filteredTransactions),
+    [filteredTransactions]
+  );
+
+  const handleUpdateTransaction = async (values: TransactionFormValues) => {
+    if (!editingTx) return;
+    await editTransaction(editingTx.id, values);
+    setEditingTx(null);
+  };
+
+  const handleDeleteTransaction = (txId: string) => {
+    const found = transactions.find((tx) => tx.id === txId);
+    if (found) {
+      setTxToDelete(found);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!txToDelete) return;
+    setIsDeletingTx(true);
+    try {
+      await removeTransaction(txToDelete.id);
+      setTxToDelete(null);
+    } catch (err) {
+      console.error("Delete transaction error:", err);
+    } finally {
+      setIsDeletingTx(false);
+    }
+  };
+
+  const resetFilters = () => {
+    setSearchQuery("");
+    setSelectedType("all");
+    setSelectedScope("all");
+    setSelectedMemberId("all");
+    setSelectedCategoryId("all");
+    setSpecificDate("");
+    setPeriodMode("month");
+  };
+
+  const [isPdfPreviewOpen, setIsPdfPreviewOpen] = useState(false);
+
+  const partnerBreakdowns = useMemo(
+    () => calculatePartnerBreakdown(filteredTransactions, members),
+    [filteredTransactions, members]
+  );
+
+  const pdfReportData = useMemo(
+    () => ({
+      title: "Riwayat Transaksi Pasangan",
+      coupleName: couple?.name || "Couple Workspace",
+      periodLabel:
+        periodMode === "all"
+          ? "Semua Periode"
+          : format(parseISO(`${selectedMonth}-01`), "MMMM yyyy"),
+      fileName: `Melodi-transaksi-${selectedMonth}`,
+      totalIncome: filteredSummary.totalIncome,
+      totalExpense: filteredSummary.totalExpenses,
+      netCashFlow: filteredSummary.netCashFlow,
+      partnerBreakdowns,
+      transactions: filteredTransactions,
+      categories,
+      members,
+    }),
+    [
+      couple?.name,
+      periodMode,
+      selectedMonth,
+      filteredSummary,
+      partnerBreakdowns,
+      filteredTransactions,
+      categories,
+      members,
+    ]
+  );
+
+  return (
+    <AppShell>
+      <div className="space-y-6">
+        <CoralPageHeader
+          title={language === "en" ? "Transaction History" : "Riwayat Transaksi"}
+          subtitle={language === "en" ? "Monitor, filter, and manage couple finances transparently" : "Pantau, filter, dan kelola seluruh transaksi pasangan secara transparan"}
+          backHref="/dashboard"
+          backLabel={t.kembali}
+          monthYear={selectedMonth}
+          onMonthChange={setSelectedMonth}
+          periodMode={periodMode}
+          onPeriodModeChange={setPeriodMode}
+          onExport={() => setIsPdfPreviewOpen(true)}
+        />
+
+        <PdfExportPreviewModal
+          isOpen={isPdfPreviewOpen}
+          onClose={() => setIsPdfPreviewOpen(false)}
+          reportData={pdfReportData}
+        />
+
+        <DeleteConfirmationModal
+          isOpen={Boolean(txToDelete)}
+          title={language === "en" ? "Delete Transaction?" : "Hapus Transaksi?"}
+          description={
+            language === "en"
+              ? "Are you sure you want to delete this transaction from couple finances? This action cannot be undone."
+              : "Apakah kamu yakin ingin menghapus transaksi ini dari catatan keuangan berdua? Data yang dihapus tidak bisa dikembalikan."
+          }
+          itemDetails={
+            txToDelete
+              ? {
+                  label: txToDelete.description || "Transaksi Tanpa Keterangan",
+                  amount: `${txToDelete.type === "income" ? "+" : "-"}${formatIDR(
+                    txToDelete.amount
+                  )}`,
+                  payer:
+                    txToDelete.payer_profile?.full_name ||
+                    members.find((m) => m.user_id === txToDelete.paid_by)?.profile
+                      ?.full_name ||
+                    undefined,
+                }
+              : undefined
+          }
+          confirmLabel={language === "en" ? "Yes, Delete" : "Ya, Hapus"}
+          cancelLabel={language === "en" ? "Cancel" : "Batal"}
+          isDeleting={isDeletingTx}
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setTxToDelete(null)}
+        />
+
+        {!couple ? (
+          <NeoCard className="p-8 text-center">
+            <HeartHandshake size={28} className="mx-auto mb-3 text-d2-dark" />
+            <h2 className="font-display text-xl font-black text-d2-dark">
+              Belum Ada Couple Workspace Aktif
+            </h2>
+            <p className="mt-1 text-xs font-bold text-d2-muted max-w-md mx-auto">
+              Buat atau gabung ke couple workspace untuk mulai mencatat
+              pemasukan dan pengeluaran berdua.
+            </p>
+            <Link
+              href="/invite"
+              className="mt-4 inline-flex items-center gap-2 rounded-2xl border-2 border-d2-dark bg-d2-butter px-5 py-2.5 text-xs font-black text-d2-dark shadow-neo-sm"
+            >
+              Sambungkan Couple Workspace
+            </Link>
+          </NeoCard>
+        ) : (
+          <>
+            {/* 3-COLUMN KPI SUMMARY */}
+            <SummaryKpiGrid
+              incomeFormatted={maskIDR(filteredSummary.totalIncome)}
+              expenseFormatted={maskIDR(filteredSummary.totalExpenses)}
+              netFormatted={maskIDR(filteredSummary.netCashFlow)}
+              isPrivacyMode={isPrivacyMode}
+              onTogglePrivacy={togglePrivacyMode}
+            />
+
+            {/* SEARCH & FILTER BAR */}
+            <NeoCard className="p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-d2-dark">
+                  <Filter size={14} className="text-d2-coral" />
+                  <span>Filter &amp; Cari Transaksi</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="text-xs font-black text-d2-dark underline"
+                  >
+                    Reset Filter
+                  </button>
+                  <button
+                    type="button"
+                    disabled={filteredTransactions.length === 0}
+                    onClick={() =>
+                      exportTransactionsToCSV(
+                        filteredTransactions,
+                        `Melodi-${selectedMonth}`
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-full border-2 border-d2-dark bg-d2-mint px-3.5 py-1.5 text-xs font-black text-d2-dark shadow-neo-sm transition-transform duration-75 active:scale-95 disabled:opacity-40"
+                  >
+                    <Download size={13} strokeWidth={2.8} />
+                    <span>Export CSV</span>
+                  </button>
+                  <Link
+                    href="/transactions/new"
+                    className="inline-flex items-center gap-1.5 rounded-full border-2 border-d2-dark bg-d2-butter px-3.5 py-1.5 text-xs font-black text-d2-dark shadow-neo-sm"
+                  >
+                    <Plus size={14} strokeWidth={2.8} />
+                    <span>Catat Baru</span>
+                  </Link>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <div className="lg:col-span-2 flex items-center rounded-2xl border-2 border-d2-dark bg-d2-cream px-3.5 py-2.5">
+                  <Search size={16} className="text-d2-muted mr-2 shrink-0" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Cari deskripsi, kategori, partner..."
+                    className="w-full bg-transparent text-xs sm:text-sm font-extrabold text-d2-dark placeholder:text-d2-muted/60 focus:outline-none"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      className="text-d2-muted hover:text-d2-dark"
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
+                </div>
+
+                <select
+                  value={selectedScope}
+                  onChange={(e) =>
+                    setSelectedScope(
+                      e.target.value as "all" | "shared" | "personal"
+                    )
+                  }
+                  className="rounded-2xl border-2 border-d2-dark bg-[#FFFDF7] px-3 py-2.5 text-xs sm:text-sm font-extrabold text-d2-dark focus:outline-none"
+                >
+                  <option value="all">{language === "en" ? "🌐 All Scopes" : "🌐 Semua Cakupan"}</option>
+                  <option value="shared">{language === "en" ? "👥 Shared (Couple)" : "👥 Bersama Pasangan"}</option>
+                  <option value="personal">{language === "en" ? "🔒 Private (Secret)" : "🔒 Pribadi / Rahasia"}</option>
+                </select>
+
+                <select
+                  value={selectedType}
+                  onChange={(e) =>
+                    setSelectedType(
+                      e.target.value as "all" | "expense" | "income"
+                    )
+                  }
+                  className="rounded-2xl border-2 border-d2-dark bg-white px-3 py-2.5 text-xs sm:text-sm font-extrabold text-d2-dark focus:outline-none"
+                >
+                  <option value="all">{language === "en" ? "All Types" : "Semua Tipe"}</option>
+                  <option value="expense">{language === "en" ? "Expenses Only" : "Pengeluaran Saja"}</option>
+                  <option value="income">{language === "en" ? "Income Only" : "Pemasukan Saja"}</option>
+                </select>
+
+                <select
+                  value={selectedMemberId}
+                  onChange={(e) => setSelectedMemberId(e.target.value)}
+                  className="rounded-2xl border-2 border-d2-dark bg-white px-3 py-2.5 text-xs sm:text-sm font-extrabold text-d2-dark focus:outline-none"
+                >
+                  <option value="all">{language === "en" ? "All Partners" : "Semua Partner"}</option>
+                  {members.map((m) => (
+                    <option key={m.user_id} value={m.user_id}>
+                      {m.profile?.full_name || "Partner"}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  value={selectedCategoryId}
+                  onChange={(e) => setSelectedCategoryId(e.target.value)}
+                  className="rounded-2xl border-2 border-d2-dark bg-white px-3 py-2.5 text-xs sm:text-sm font-extrabold text-d2-dark focus:outline-none"
+                >
+                  <option value="all">{language === "en" ? "All Categories" : "Semua Kategori"}</option>
+                  {categories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name} ({cat.type === "income" ? (language === "en" ? "In" : "Masuk") : (language === "en" ? "Out" : "Keluar")})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <label className="relative inline-flex items-center gap-2 rounded-xl border-2 border-d2-dark bg-d2-cream px-3 py-2 text-xs font-extrabold text-d2-dark cursor-pointer">
+                  <Calendar size={14} className="text-d2-coral shrink-0" />
+                  <span>
+                    Tanggal Spesifik:{" "}
+                    <strong className="text-d2-dark">
+                      {specificDate
+                        ? format(parseISO(specificDate), "dd MMM yyyy")
+                        : "Semua Tanggal (Ketuk untuk pilih)"}
+                    </strong>
+                  </span>
+                  <input
+                    type="date"
+                    value={specificDate}
+                    onChange={(e) => setSpecificDate(e.target.value)}
+                    className="absolute inset-0 opacity-0 cursor-pointer"
+                  />
+                </label>
+                {specificDate && (
+                  <button
+                    type="button"
+                    onClick={() => setSpecificDate("")}
+                    className="rounded-xl border-2 border-d2-dark bg-d2-coral-light px-3 py-1.5 text-xs font-black text-d2-dark"
+                  >
+                    Reset Tanggal
+                  </button>
+                )}
+              </div>
+            </NeoCard>
+
+            {/* TRANSACTIONS LIST */}
+            <NeoCard className="p-5 sm:p-6">
+              {filteredTransactions.length === 0 ? (
+                <div className="rounded-2xl border-2 border-dashed border-d2-dark/30 bg-d2-cream p-10 text-center">
+                  <p className="font-display text-lg font-black text-d2-dark">
+                    Belum ada transaksi yang sesuai filter
+                  </p>
+                  <p className="mt-1 text-xs font-bold text-d2-muted">
+                    Tambahkan pemasukan atau pengeluaran baru atau ubah filter
+                    di atas.
+                  </p>
+                  <Link
+                    href="/transactions/new"
+                    className="mt-4 inline-flex items-center gap-2 rounded-2xl border-2 border-d2-dark bg-d2-butter px-4 py-2.5 text-xs font-black text-d2-dark shadow-neo-sm"
+                  >
+                    <Plus size={15} />
+                    <span>Catat Transaksi Pertama</span>
+                  </Link>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {filteredTransactions.map((tx) => {
+                    const payerName =
+                      tx.payer_profile?.full_name?.split(" ")[0] || "Partner";
+                    const creatorName =
+                      tx.creator_profile?.full_name?.split(" ")[0] || "Partner";
+
+                    return (
+                      <TransactionItemCard
+                        key={tx.id}
+                        id={tx.id}
+                        description={tx.description}
+                        amountFormatted={`${
+                          tx.type === "income" ? "+" : "-"
+                        }${maskIDR(tx.amount)}`}
+                        type={tx.type}
+                        scope={tx.scope || "shared"}
+                        categoryName={tx.category?.name || "Kategori"}
+                        categoryIcon={tx.category?.icon}
+                        categoryColor={tx.category?.color}
+                        occurredOnFormatted={format(
+                          parseISO(tx.occurred_on),
+                          "dd MMM yyyy"
+                        )}
+                        paidByName={payerName}
+                        paidByEmoji={tx.payer_profile?.avatar_emoji}
+                        createdByName={creatorName}
+                        reactions={tx.reactions}
+                        onReact={(emoji) => reactToTransaction(tx.id, emoji)}
+                        currentUserId={profile?.id}
+                        onEdit={() => setEditingTx(tx)}
+                        onDelete={(id) => handleDeleteTransaction(id)}
+                        walletName={tx.wallet_name}
+                      />
+                    );
+                  })}
+                </div>
+              )}
+            </NeoCard>
+          </>
+        )}
+
+        {/* EDIT TRANSACTION MODAL */}
+        {editingTx && profile && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-d2-dark/60 backdrop-blur-sm p-4 overflow-y-auto">
+            <div className="w-full max-w-2xl rounded-3xl border-[2.5px] border-d2-dark bg-white p-6 sm:p-8 shadow-neo-lg my-8 max-h-[92vh] overflow-y-auto">
+              <div className="flex items-center justify-between mb-5">
+                <div>
+                  <h2 className="font-display text-xl font-black text-d2-dark">
+                    Edit Transaksi Pasangan
+                  </h2>
+                  <p className="text-xs font-bold text-d2-muted">
+                    Perubahan langsung tersinkronisasi ke layar pasanganmu.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEditingTx(null)}
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-d2-dark bg-d2-cream text-d2-dark"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              <TransactionForm
+                currentProfile={profile}
+                members={members}
+                categories={categories}
+                initialTransaction={editingTx}
+                onSubmitTransaction={handleUpdateTransaction}
+                onCancel={() => setEditingTx(null)}
+                submitLabel="Simpan Perubahan"
+              />
+            </div>
+          </div>
+        )}
+      </div>
+    </AppShell>
+  );
+}

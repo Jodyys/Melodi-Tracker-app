@@ -1,0 +1,671 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+import Link from "next/link";
+import { addMonths, differenceInCalendarDays, format, parseISO } from "date-fns";
+import {
+  Calendar,
+  CheckCircle2,
+  HeartHandshake,
+  PiggyBank,
+  Plus,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
+import { AppShell } from "@/components/layout/AppShell";
+import { CategoryIcon } from "@/components/ui/CategoryIcon";
+import {
+  CapyAiSummaryCard,
+  CoralPageHeader,
+  NeoCard,
+} from "@/components/ui/NeoDesignSystem";
+import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
+import { useLanguage } from "@/hooks/useLanguage";
+import { SAVINGS_GOAL_PRESETS } from "@/utils/categories";
+import {
+  formatIDR,
+  formatIDRInputDisplay,
+  parseIDRInput,
+} from "@/utils/currency";
+import { SavingsGoal } from "@/types/database";
+
+export default function SavingsGoalsPage() {
+  const {
+    profile,
+    members,
+    couple,
+    savingsGoals,
+    addSavingsGoal,
+    editSavingsGoal,
+    removeSavingsGoal,
+  } = useCoupleWorkspace();
+
+  const { language, t } = useLanguage();
+  const [name, setName] = useState<string>("");
+  const [targetDisplay, setTargetDisplay] = useState<string>("");
+  const [currentDisplay, setCurrentDisplay] = useState<string>("");
+  const [targetDate, setTargetDate] = useState<string>(() =>
+    format(addMonths(new Date(), 6), "yyyy-MM-dd")
+  );
+  const [selectedIcon, setSelectedIcon] = useState<string>("Plane");
+  const [selectedColor, setSelectedColor] = useState<string>("#DFC5FE");
+  const [notes, setNotes] = useState<string>("");
+
+  const [isCreating, setIsCreating] = useState<boolean>(false);
+  const [activeGoalForContribution, setActiveGoalForContribution] =
+    useState<SavingsGoal | null>(null);
+  const [contributionDisplay, setContributionDisplay] = useState<string>("");
+  const [contributionMode, setContributionMode] = useState<"add" | "withdraw">(
+    "add"
+  );
+  const [banner, setBanner] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const summary = useMemo(() => {
+    const totalSaved = savingsGoals.reduce(
+      (acc, g) => acc + Math.round(Number(g.current_amount) || 0),
+      0
+    );
+    const totalTarget = savingsGoals.reduce(
+      (acc, g) => acc + Math.round(Number(g.target_amount) || 0),
+      0
+    );
+    const overallPct =
+      totalTarget > 0
+        ? Math.min(100, Math.round((totalSaved / totalTarget) * 100))
+        : 0;
+    return { totalSaved, totalTarget, overallPct };
+  }, [savingsGoals]);
+
+  const applyPreset = (preset: (typeof SAVINGS_GOAL_PRESETS)[number]) => {
+    setName(preset.name);
+    setSelectedIcon(preset.icon);
+    setSelectedColor(preset.color);
+    setTargetDisplay(formatIDRInputDisplay(preset.suggestedTarget));
+  };
+
+  const handleCreateGoal = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBanner(null);
+    setErrorMsg(null);
+
+    const targetAmount = parseIDRInput(targetDisplay);
+    const currentAmount = parseIDRInput(currentDisplay);
+
+    if (!name.trim() || name.trim().length < 2) {
+      setErrorMsg("Masukkan nama target tabungan (minimal 2 karakter).");
+      return;
+    }
+    if (targetAmount <= 0) {
+      setErrorMsg("Target nominal harus lebih besar dari Rp0.");
+      return;
+    }
+
+    setIsCreating(true);
+    try {
+      await addSavingsGoal({
+        name: name.trim(),
+        target_amount: targetAmount,
+        current_amount: currentAmount,
+        target_date: targetDate || undefined,
+        icon: selectedIcon,
+        color: selectedColor,
+        notes: notes.trim() || undefined,
+      });
+      setName("");
+      setTargetDisplay("");
+      setCurrentDisplay("");
+      setTargetDate(format(addMonths(new Date(), 6), "yyyy-MM-dd"));
+      setNotes("");
+      setBanner("Target tabungan impian baru berhasil dibuat! 🎉");
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Gagal membuat target tabungan."
+      );
+    } finally {
+      setIsCreating(false);
+    }
+  };
+
+  const handleContributionSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeGoalForContribution) return;
+
+    const delta = parseIDRInput(contributionDisplay);
+    if (delta <= 0) return;
+
+    const nextAmount =
+      contributionMode === "add"
+        ? activeGoalForContribution.current_amount + delta
+        : Math.max(0, activeGoalForContribution.current_amount - delta);
+
+    const prevContribs = activeGoalForContribution.contributions || {};
+    const nextContribs = { ...prevContribs };
+    if (profile?.id) {
+      const prevUserAmt = nextContribs[profile.id] || 0;
+      nextContribs[profile.id] =
+        contributionMode === "add"
+          ? prevUserAmt + delta
+          : Math.max(0, prevUserAmt - delta);
+    }
+
+    await editSavingsGoal(activeGoalForContribution.id, {
+      current_amount: nextAmount,
+      contributions: nextContribs,
+    });
+
+    setBanner(
+      `${
+        contributionMode === "add" ? "Berhasil menambah" : "Berhasil menarik"
+      } ${formatIDR(delta)} ${
+        contributionMode === "add" ? "ke" : "dari"
+      } "${activeGoalForContribution.name}"!`
+    );
+    setActiveGoalForContribution(null);
+    setContributionDisplay("");
+  };
+
+  return (
+    <AppShell>
+      <div className="space-y-6">
+        <CoralPageHeader
+          title={t.navSavings}
+          subtitle={language === "en" ? "Achieve your shared future savings dreams together with Capy & Bara" : "Wujudkan target tabungan masa depan berdua bareng Capy & Bara"}
+          backHref="/dashboard"
+          backLabel={t.kembali}
+        />
+
+        {!couple ? (
+          <NeoCard className="p-8 text-center">
+            <HeartHandshake size={28} className="mx-auto mb-3 text-d2-dark" />
+            <h2 className="font-display text-xl font-black text-d2-dark">
+              Hubungkan Couple Workspace untuk Membuat Dream Planner
+            </h2>
+            <Link
+              href="/invite"
+              className="mt-4 inline-flex items-center gap-2 rounded-2xl border-2 border-d2-dark bg-d2-butter px-5 py-2.5 text-xs font-black text-d2-dark shadow-neo-sm"
+            >
+              Sambungkan Couple Workspace
+            </Link>
+          </NeoCard>
+        ) : (
+          <>
+            {banner && (
+              <div className="rounded-2xl border-2 border-d2-dark bg-d2-mint p-4 text-sm font-black text-d2-dark flex items-center gap-2 shadow-neo-sm">
+                <CheckCircle2 size={17} />
+                <span>{banner}</span>
+              </div>
+            )}
+
+            {errorMsg && (
+              <div className="rounded-2xl border-2 border-d2-dark bg-d2-coral-light p-4 text-sm font-black text-d2-dark shadow-neo-sm">
+                {errorMsg}
+              </div>
+            )}
+
+            {/* 3-COLUMN KPI SUMMARY FOR GOALS */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="rounded-3xl border-[2.5px] border-d2-dark bg-d2-mint p-5 shadow-neo">
+                <p className="text-xs font-extrabold text-d2-dark">
+                  Total Terkumpul ({savingsGoals.length} Target)
+                </p>
+                <p className="mt-1 font-display text-2xl font-black text-d2-dark">
+                  {formatIDR(summary.totalSaved)}
+                </p>
+              </div>
+              <div className="rounded-3xl border-[2.5px] border-d2-dark bg-d2-coral-light p-5 shadow-neo">
+                <p className="text-xs font-extrabold text-d2-dark">
+                  Total Target Impian
+                </p>
+                <p className="mt-1 font-display text-2xl font-black text-d2-dark">
+                  {formatIDR(summary.totalTarget)}
+                </p>
+              </div>
+              <div className="rounded-3xl border-[2.5px] border-d2-dark bg-d2-butter p-5 shadow-neo">
+                <p className="text-xs font-extrabold text-d2-dark">
+                  Progres Gabungan
+                </p>
+                <p className="mt-1 font-display text-2xl font-black text-d2-dark">
+                  {summary.overallPct}% Tercapai
+                </p>
+              </div>
+            </div>
+
+            <CapyAiSummaryCard
+              title="Capy & Bara Dream Coach"
+              message={
+                savingsGoals.length === 0
+                  ? "Pilih salah satu template impian di bawah (Liburan, Dana Darurat, Tabungan Nikah) dan mulai menabung berdua! 💪"
+                  : `Kalian sudah mengumpulkan ${formatIDR(
+                      summary.totalSaved
+                    )} (${summary.overallPct}% dari total target impian). Sedikit demi sedikit lama-lama jadi bukit! 💖`
+              }
+            />
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              {/* Left Column: Active Goals */}
+              <div className="lg:col-span-7 space-y-4">
+                {savingsGoals.length === 0 ? (
+                  <NeoCard className="p-10 text-center">
+                    <PiggyBank size={36} className="mx-auto mb-3 text-d2-dark" />
+                    <h2 className="font-display text-lg font-black text-d2-dark">
+                      Belum ada target tabungan impian
+                    </h2>
+                    <p className="mt-1 text-xs font-bold text-d2-muted max-w-sm mx-auto">
+                      Pilih template di sebelah kanan untuk mulai melacak
+                      tabungan bersama pasanganmu!
+                    </p>
+                  </NeoCard>
+                ) : (
+                  savingsGoals.map((goal) => {
+                    const pct =
+                      goal.target_amount > 0
+                        ? Math.min(
+                            100,
+                            Math.round(
+                              (goal.current_amount / goal.target_amount) * 100
+                            )
+                          )
+                        : 0;
+                    const remaining = Math.max(
+                      0,
+                      goal.target_amount - goal.current_amount
+                    );
+                    const daysLeft = goal.target_date
+                      ? differenceInCalendarDays(
+                          parseISO(goal.target_date),
+                          new Date()
+                        )
+                      : null;
+
+                    return (
+                      <NeoCard key={goal.id} className="p-6 space-y-4">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-center gap-3.5">
+                            <CategoryIcon
+                              iconName={goal.icon}
+                              color={goal.color}
+                              size="lg"
+                            />
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <h3 className="font-display text-xl font-black text-d2-dark">
+                                  {goal.name}
+                                </h3>
+                                {pct >= 100 && (
+                                  <span className="rounded-full border-2 border-d2-dark bg-d2-mint px-2.5 py-0.5 text-[11px] font-black text-d2-dark">
+                                    Tercapai! 🎉
+                                  </span>
+                                )}
+                              </div>
+                              {goal.notes && (
+                                <p className="text-xs font-bold text-d2-muted mt-0.5">
+                                  {goal.notes}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              if (
+                                window.confirm(
+                                  `Hapus target tabungan "${goal.name}"?`
+                                )
+                              ) {
+                                await removeSavingsGoal(goal.id);
+                              }
+                            }}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-xl border-2 border-d2-dark bg-d2-coral-light text-d2-dark"
+                            title="Hapus target"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                          <div className="rounded-2xl border-2 border-d2-dark bg-d2-cream p-3">
+                            <p className="text-[11px] font-black uppercase text-d2-muted">
+                              Terkumpul
+                            </p>
+                            <p className="mt-1 font-display text-base font-black text-d2-dark">
+                              {formatIDR(goal.current_amount)}
+                            </p>
+                          </div>
+
+                          <div className="rounded-2xl border-2 border-d2-dark bg-d2-cream p-3">
+                            <p className="text-[11px] font-black uppercase text-d2-muted">
+                              Target
+                            </p>
+                            <p className="mt-1 font-display text-base font-black text-d2-dark">
+                              {formatIDR(goal.target_amount)}
+                            </p>
+                          </div>
+
+                          <div className="col-span-2 sm:col-span-1 rounded-2xl border-2 border-d2-dark bg-d2-butter p-3">
+                            <p className="text-[11px] font-black uppercase text-d2-dark/80">
+                              Kurang
+                            </p>
+                            <p className="mt-1 font-display text-base font-black text-d2-dark">
+                              {formatIDR(remaining)}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Partner Contribution Breakdown */}
+                        {goal.contributions && Object.keys(goal.contributions).length > 0 && (
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-[10px] font-black uppercase text-d2-muted">
+                              Kontribusi:
+                            </span>
+                            {Object.entries(goal.contributions)
+                              .filter(([, amt]) => amt > 0)
+                              .map(([uid, amt]) => {
+                                const m = members.find((mem) => mem.user_id === uid);
+                                const mName = m?.profile?.full_name.split(" ")[0] || "Partner";
+                                return (
+                                  <span
+                                    key={uid}
+                                    className="inline-flex items-center gap-1 rounded-full border border-d2-dark bg-d2-lavender/60 px-2.5 py-0.5 text-[11px] font-black text-d2-dark"
+                                  >
+                                    <span>{mName}:</span>
+                                    <span className="tabular-nums">{formatIDR(amt)}</span>
+                                  </span>
+                                );
+                              })}
+                          </div>
+                        )}
+
+                        <div>
+                          <div className="flex items-center justify-between text-xs font-black text-d2-dark mb-1.5">
+                            <span>Progres ({pct}%)</span>
+                            {goal.target_date && (
+                              <span className="inline-flex items-center gap-1 text-d2-muted font-bold">
+                                <Calendar size={12} />
+                                Target:{" "}
+                                {format(
+                                  parseISO(goal.target_date),
+                                  "dd MMM yyyy"
+                                )}
+                                {daysLeft !== null &&
+                                  (daysLeft >= 0
+                                    ? ` (${daysLeft} hari lagi)`
+                                    : " (Lewat target)")}
+                              </span>
+                            )}
+                          </div>
+                          <div className="h-4 w-full rounded-full border-2 border-d2-dark bg-d2-cream overflow-hidden">
+                            <div
+                              style={{
+                                width: `${pct}%`,
+                                backgroundColor: goal.color,
+                              }}
+                              className="h-full transition-all duration-500"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setActiveGoalForContribution(goal);
+                                setContributionMode("add");
+                                setContributionDisplay("");
+                              }}
+                              className="inline-flex items-center gap-1.5 rounded-xl border-2 border-d2-dark bg-d2-mint px-3.5 py-2 text-xs font-black text-d2-dark shadow-neo-sm transition hover:-translate-y-0.5"
+                            >
+                              <Plus size={14} strokeWidth={2.8} />
+                              <span>Tambah Tabungan</span>
+                            </button>
+
+                            {goal.current_amount > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setActiveGoalForContribution(goal);
+                                  setContributionMode("withdraw");
+                                  setContributionDisplay("");
+                                }}
+                                className="inline-flex items-center gap-1.5 rounded-xl border-2 border-d2-dark bg-white px-3.5 py-2 text-xs font-black text-d2-dark hover:bg-d2-cream"
+                              >
+                                <span>Tarik Dana</span>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </NeoCard>
+                    );
+                  })
+                )}
+              </div>
+
+              {/* Right Column: Create New Goal */}
+              <div className="lg:col-span-5">
+                <NeoCard className="p-6 space-y-5">
+                  <div>
+                    <div className="inline-flex items-center gap-1.5 rounded-full bg-d2-butter border-2 border-d2-dark px-3 py-1 text-xs font-black text-d2-dark mb-2">
+                      <Sparkles size={12} />
+                      <span>Target Impian Baru</span>
+                    </div>
+                    <h2 className="font-display text-xl font-black text-d2-dark">
+                      Buat Tabungan Impian Berdua
+                    </h2>
+                  </div>
+
+                  <div>
+                    <p className="text-xs font-black uppercase tracking-wider text-d2-muted mb-2">
+                      Template Cepat
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {SAVINGS_GOAL_PRESETS.map((preset) => (
+                        <button
+                          key={preset.name}
+                          type="button"
+                          onClick={() => applyPreset(preset)}
+                          className="flex items-center gap-2 rounded-xl border-2 border-d2-dark bg-d2-cream p-2 text-left text-xs font-black text-d2-dark transition hover:bg-d2-butter"
+                        >
+                          <CategoryIcon
+                            iconName={preset.icon}
+                            color={preset.color}
+                            size="sm"
+                          />
+                          <span className="truncate">{preset.name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <form onSubmit={handleCreateGoal} className="space-y-4">
+                    <div>
+                      <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
+                        Nama Impian
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="Contoh: Liburan Anniversary ke Bali 🌴"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        className="w-full rounded-2xl border-2 border-d2-dark bg-white px-4 py-2.5 text-sm font-extrabold text-d2-dark focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
+                          Target Nominal (IDR)
+                        </label>
+                        <div className="flex items-center rounded-2xl border-2 border-d2-dark bg-white px-3 py-2.5">
+                          <span className="text-xs font-black mr-1.5">Rp</span>
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            required
+                            placeholder="15.000.000"
+                            value={targetDisplay}
+                            onChange={(e) => {
+                              const num = parseIDRInput(e.target.value);
+                              setTargetDisplay(
+                                num > 0 ? formatIDRInputDisplay(num) : ""
+                              );
+                            }}
+                            className="w-full bg-transparent text-sm font-black text-d2-dark focus:outline-none"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
+                          Saldo Awal (IDR)
+                        </label>
+                        <div className="flex items-center rounded-2xl border-2 border-d2-dark bg-white px-3 py-2.5">
+                          <span className="text-xs font-black mr-1.5">Rp</span>
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            placeholder="0"
+                            value={currentDisplay}
+                            onChange={(e) => {
+                              const num = parseIDRInput(e.target.value);
+                              setCurrentDisplay(
+                                num > 0 ? formatIDRInputDisplay(num) : ""
+                              );
+                            }}
+                            className="w-full bg-transparent text-sm font-black text-d2-dark focus:outline-none"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
+                        Target Tanggal (Opsional)
+                      </label>
+                      <div className="flex items-center rounded-2xl border-2 border-d2-dark bg-white px-3.5 py-2.5 shadow-neo-sm">
+                        <Calendar
+                          size={16}
+                          className="text-d2-coral mr-2.5 shrink-0"
+                        />
+                        <input
+                          type="date"
+                          value={targetDate}
+                          onChange={(e) => setTargetDate(e.target.value)}
+                          className="w-full bg-transparent text-sm font-extrabold text-d2-dark focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
+                        Catatan / Motivasi (Opsional)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Contoh: Nabung Rp1.500.000/bulan berdua!"
+                        value={notes}
+                        onChange={(e) => setNotes(e.target.value)}
+                        className="w-full rounded-2xl border-2 border-d2-dark bg-white px-3.5 py-2.5 text-sm font-bold text-d2-dark focus:outline-none"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={isCreating}
+                      className="w-full rounded-2xl border-[2.5px] border-d2-dark bg-d2-dark py-3.5 px-5 font-display text-sm font-black text-white shadow-neo-sm transition hover:-translate-y-0.5 disabled:opacity-50"
+                    >
+                      {isCreating
+                        ? "Membuat Target..."
+                        : "Simpan Target Impian"}
+                    </button>
+                  </form>
+                </NeoCard>
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* CONTRIBUTION / WITHDRAW MODAL */}
+        {activeGoalForContribution && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-d2-dark/60 backdrop-blur-sm p-4">
+            <div className="w-full max-w-md rounded-3xl border-[2.5px] border-d2-dark bg-white p-6 shadow-neo-lg space-y-4">
+              <h3 className="font-display text-xl font-black text-d2-dark">
+                {contributionMode === "add"
+                  ? `Tambah Tabungan ke "${activeGoalForContribution.name}"`
+                  : `Tarik Dana dari "${activeGoalForContribution.name}"`}
+              </h3>
+              <p className="text-xs font-bold text-d2-muted">
+                Terkumpul saat ini:{" "}
+                <strong className="text-d2-dark">
+                  {formatIDR(activeGoalForContribution.current_amount)}
+                </strong>{" "}
+                / Target:{" "}
+                <strong className="text-d2-dark">
+                  {formatIDR(activeGoalForContribution.target_amount)}
+                </strong>
+              </p>
+
+              <form onSubmit={handleContributionSubmit} className="space-y-4">
+                <div className="flex items-center rounded-2xl border-2 border-d2-dark bg-d2-cream px-4 py-3">
+                  <span className="font-display text-lg font-black mr-2">
+                    Rp
+                  </span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    autoFocus
+                    required
+                    placeholder="500.000"
+                    value={contributionDisplay}
+                    onChange={(e) => {
+                      const num = parseIDRInput(e.target.value);
+                      setContributionDisplay(
+                        num > 0 ? formatIDRInputDisplay(num) : ""
+                      );
+                    }}
+                    className="w-full bg-transparent font-display text-xl font-black text-d2-dark focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {[100_000, 250_000, 500_000, 1_000_000].map((amt) => (
+                    <button
+                      key={amt}
+                      type="button"
+                      onClick={() =>
+                        setContributionDisplay(formatIDRInputDisplay(amt))
+                      }
+                      className="rounded-xl border-2 border-d2-dark bg-white px-2.5 py-1 text-xs font-black text-d2-dark hover:bg-d2-butter"
+                    >
+                      {formatIDR(amt)}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setActiveGoalForContribution(null)}
+                    className="rounded-2xl border-2 border-d2-dark bg-white px-4 py-2.5 text-xs font-black text-d2-dark"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    className="rounded-2xl border-2 border-d2-dark bg-d2-mint px-5 py-2.5 font-display text-xs font-black text-d2-dark shadow-neo-sm"
+                  >
+                    {contributionMode === "add"
+                      ? "Konfirmasi Setor"
+                      : "Konfirmasi Tarik"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+      </div>
+    </AppShell>
+  );
+}
