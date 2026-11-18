@@ -34,6 +34,7 @@ function RegisterContent() {
   const [avatarEmoji, setAvatarEmoji] = useState<string>("capy:box1");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [verificationSentEmail, setVerificationSentEmail] = useState<string | null>(null);
   const autoRegisterAttempted = useRef(false);
 
   const performRegister = async (params: {
@@ -89,6 +90,10 @@ function RegisterContent() {
         avatarColor: params.avatarColor,
         avatarEmoji: params.avatarEmoji,
       });
+      if (profile.needsEmailVerification) {
+        setVerificationSentEmail(trimmedEmail);
+        return;
+      }
       await setAuthenticatedProfile(profile);
       router.replace(redirectTarget);
     } catch (err) {
@@ -207,6 +212,26 @@ function RegisterContent() {
             </div>
           )}
 
+          {verificationSentEmail ? (
+            <div className="mt-5 rounded-2xl border-2 border-d2-dark bg-d2-mint p-5 text-center space-y-3 shadow-neo-sm">
+              <p className="text-2xl">📧✨</p>
+              <h2 className="font-display text-lg font-black text-d2-dark">
+                Cek Email Kamu untuk Verifikasi!
+              </h2>
+              <p className="text-xs font-bold text-d2-dark/80 leading-relaxed">
+                Kami sudah mengirim link konfirmasi ke{" "}
+                <strong className="underline">{verificationSentEmail}</strong>.
+                Klik link di inbox (atau folder Spam), lalu masuk dengan akunmu.
+              </p>
+              <Link
+                href="/login"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-d2-dark bg-d2-butter px-5 py-2.5 font-display text-xs font-black text-d2-dark shadow-neo-sm transition-transform duration-75 active:scale-95"
+              >
+                <span>Lanjut ke Halaman Masuk</span>
+                <ArrowRight size={15} />
+              </Link>
+            </div>
+          ) : (
           <form
             method="post"
             onSubmit={handleFormSubmit}
@@ -386,6 +411,7 @@ function RegisterContent() {
               </button>
             )}
           </form>
+          )}
 
           <p className="mt-6 text-center text-xs font-bold text-d2-muted">
             Sudah punya akun Melodi?{" "}

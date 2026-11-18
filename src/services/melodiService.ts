@@ -322,16 +322,22 @@ export async function registerWithEmail(params: {
   fullName: string;
   avatarColor: string;
   avatarEmoji: string;
-}): Promise<Profile> {
+}): Promise<Profile & { needsEmailVerification?: boolean }> {
   const email = params.email.trim().toLowerCase();
   const fullName = params.fullName.trim();
   const supabase = getSupabaseBrowserClient();
 
   if (supabase) {
+    const emailRedirectTo =
+      typeof window !== "undefined"
+        ? `${window.location.origin}/login`
+        : undefined;
+
     const { data, error } = await supabase.auth.signUp({
       email,
       password: params.password,
       options: {
+        emailRedirectTo,
         data: {
           full_name: fullName,
           avatar_color: params.avatarColor,
@@ -373,7 +379,10 @@ export async function registerWithEmail(params: {
       );
     }
 
-    return profilePayload;
+    return {
+      ...profilePayload,
+      needsEmailVerification: !data.session,
+    };
   }
 
   // Local RLS Engine: Synchronize with server first
