@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { format, parseISO } from "date-fns";
-import { Download, FileText, Loader2, X } from "lucide-react";
+import { CheckCircle2, Download, FileText, Loader2, X } from "lucide-react";
 import { downloadCoupleReportPdf, PdfReportData } from "@/utils/pdfExport";
 import { formatIDR } from "@/utils/currency";
 import {
@@ -23,117 +23,177 @@ export function PdfExportPreviewModal({
   reportData,
 }: PdfExportPreviewModalProps) {
   const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadNote, setDownloadNote] = useState<string | null>(null);
 
   if (!isOpen || !reportData) return null;
 
   const handleDownload = async () => {
     setIsDownloading(true);
+    setDownloadNote(null);
     try {
-      await downloadCoupleReportPdf(reportData);
+      const result = await downloadCoupleReportPdf(reportData);
+      if (result === "android_downloads") {
+        setDownloadNote(
+          `Berhasil disimpan ke folder Downloads HP (${reportData.fileName}.pdf) ✨`
+        );
+      } else if (result === "shared") {
+        setDownloadNote("Laporan siap dibagikan atau disimpan!");
+      } else if (result === "apk_update_needed") {
+        setDownloadNote(
+          "Update Melodi.apk ke v1.5.0 di menu Pengaturan agar PDF bisa langsung tersimpan ke folder Downloads HP."
+        );
+      } else {
+        setDownloadNote("Download PDF dimulai! Cek folder Downloads kamu.");
+      }
+    } catch {
+      setDownloadNote("Gagal membuat PDF. Coba lagi sebentar.");
     } finally {
       setIsDownloading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-d2-dark/65 backdrop-blur-sm p-3 sm:p-6">
-      <div className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-3xl border-[2.5px] border-d2-dark bg-d2-cream shadow-neo-lg overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-d2-dark/65 p-2.5 sm:p-6">
+      <div className="w-full max-w-2xl max-h-[92dvh] flex flex-col rounded-3xl border-[2.5px] border-d2-dark bg-d2-cream shadow-neo-lg overflow-hidden">
         {/* Top Modal Action Bar */}
-        <div className="flex items-center justify-between gap-2 border-b-[2.5px] border-d2-dark bg-white px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center justify-between gap-2 border-b-[2.5px] border-d2-dark bg-white px-3 py-2.5 sm:px-6 sm:py-3">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
             <span className="flex h-8 w-8 items-center justify-center rounded-xl border-2 border-d2-dark bg-d2-butter shrink-0">
-              <FileText size={16} />
+              <FileText size={15} />
             </span>
             <div className="min-w-0">
-              <h3 className="font-display text-sm sm:text-base font-black text-d2-dark truncate">
+              <h3 className="font-display text-xs sm:text-base font-black text-d2-dark truncate">
                 Pratinjau Laporan PDF
               </h3>
-              <p className="text-[11px] font-bold text-d2-muted truncate">
+              <p className="text-[10px] sm:text-[11px] font-bold text-d2-muted truncate">
                 {reportData.fileName}.pdf
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={handleDownload}
               disabled={isDownloading}
-              className="inline-flex items-center gap-1.5 rounded-xl border-2 border-d2-dark bg-d2-mint px-3.5 py-2 text-xs font-black text-d2-dark shadow-neo-sm transition hover:-translate-y-0.5 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-xl border-2 border-d2-dark bg-d2-mint px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-black text-d2-dark shadow-neo-sm transition-transform duration-75 active:scale-95 disabled:opacity-60 whitespace-nowrap"
             >
               {isDownloading ? (
-                <Loader2 size={14} className="animate-spin" />
+                <Loader2 size={13} className="animate-spin" />
               ) : (
-                <Download size={14} />
+                <Download size={13} />
               )}
-              <span>{isDownloading ? "Menyiapkan..." : "Download PDF"}</span>
+              <span>{isDownloading ? "Proses..." : "Download PDF"}</span>
             </button>
             <button
               type="button"
               onClick={onClose}
               aria-label="Tutup pratinjau"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-d2-dark bg-d2-coral-light text-d2-dark shadow-neo-sm"
+              className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl border-2 border-d2-dark bg-d2-coral-light text-d2-dark shadow-neo-sm shrink-0"
             >
-              <X size={16} />
+              <X size={15} />
             </button>
           </div>
         </div>
 
+        {downloadNote && (
+          <div className="flex items-center gap-2 border-b-2 border-d2-dark bg-d2-butter px-3.5 py-2 text-[11px] font-black text-d2-dark">
+            <CheckCircle2 size={14} className="shrink-0" />
+            <span>{downloadNote}</span>
+          </div>
+        )}
+
         {/* Visual PDF Sheet Preview */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-6">
-          <div className="mx-auto max-w-xl rounded-2xl border-2 border-d2-dark bg-white p-4 sm:p-6 shadow-neo space-y-4">
+        <div className="flex-1 overflow-y-auto p-2.5 sm:p-6">
+          <div className="mx-auto max-w-xl rounded-2xl border-2 border-d2-dark bg-white p-3.5 sm:p-6 shadow-neo space-y-4">
             {/* Coral PDF Header Preview */}
-            <div className="rounded-2xl border-2 border-d2-dark bg-d2-coral p-4 text-white flex items-center justify-between gap-3">
+            <div className="rounded-2xl border-2 border-d2-dark bg-d2-coral p-3.5 sm:p-4 text-white flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="font-display text-base sm:text-lg font-black leading-tight">
+                <p className="font-display text-sm sm:text-lg font-black leading-tight">
                   Melodi - {reportData.title}
                 </p>
-                <p className="text-xs font-bold text-white/95 mt-1 truncate">
+                <p className="text-[11px] sm:text-xs font-bold text-white/95 mt-1 truncate">
                   Ruang Pasangan: {reportData.coupleName}
                 </p>
-                <p className="text-[11px] font-semibold text-white/90">
+                <p className="text-[10px] sm:text-[11px] font-semibold text-white/90">
                   Periode: {reportData.periodLabel}
                 </p>
               </div>
-              <div className="h-12 w-12 rounded-xl border-2 border-d2-dark bg-white p-1 shrink-0 overflow-hidden">
+              <div className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl border-2 border-d2-dark bg-white p-1 shrink-0 overflow-hidden">
                 <CapybaraMascotSvg />
               </div>
             </div>
 
             {/* 3 KPI Boxes */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div className="rounded-xl border-2 border-d2-dark bg-d2-mint p-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div className="rounded-xl border-2 border-d2-dark bg-d2-mint p-2.5 sm:p-3">
                 <p className="text-[10px] font-black uppercase text-d2-dark/80">
                   Total Pemasukan
                 </p>
-                <p className="mt-1 font-display text-sm sm:text-base font-black text-d2-dark">
+                <p className="mt-0.5 font-display text-sm sm:text-base font-black text-d2-dark">
                   {formatIDR(reportData.totalIncome)}
                 </p>
               </div>
-              <div className="rounded-xl border-2 border-d2-dark bg-d2-coral-light p-3">
+              <div className="rounded-xl border-2 border-d2-dark bg-d2-coral-light p-2.5 sm:p-3">
                 <p className="text-[10px] font-black uppercase text-d2-dark/80">
                   Total Pengeluaran
                 </p>
-                <p className="mt-1 font-display text-sm sm:text-base font-black text-d2-dark">
+                <p className="mt-0.5 font-display text-sm sm:text-base font-black text-d2-dark">
                   {formatIDR(reportData.totalExpense)}
                 </p>
               </div>
-              <div className="rounded-xl border-2 border-d2-dark bg-d2-butter p-3">
+              <div className="rounded-xl border-2 border-d2-dark bg-d2-butter p-2.5 sm:p-3">
                 <p className="text-[10px] font-black uppercase text-d2-dark/80">
                   Selisih (Net)
                 </p>
-                <p className="mt-1 font-display text-sm sm:text-base font-black text-d2-dark">
+                <p className="mt-0.5 font-display text-sm sm:text-base font-black text-d2-dark">
                   {formatIDR(reportData.netCashFlow)}
                 </p>
               </div>
             </div>
 
-            {/* Partner Breakdown Preview */}
+            {/* Partner Breakdown Preview (Responsive: Cards on mobile, Table on sm+) */}
             <div className="space-y-2">
-              <p className="font-display text-xs font-black uppercase tracking-wider text-d2-dark">
-                Rincian Keuangan Per Partner (Dipisah)
+              <p className="font-display text-[11px] sm:text-xs font-black uppercase tracking-wider text-d2-dark">
+                Rincian Keuangan Per Partner
               </p>
-              <div className="overflow-x-auto rounded-xl border-2 border-d2-dark">
+
+              {/* Mobile Cards */}
+              <div className="space-y-2 sm:hidden">
+                {reportData.partnerBreakdowns.map((p) => (
+                  <div
+                    key={p.userId}
+                    className="rounded-xl border-2 border-d2-dark bg-d2-cream/60 p-2.5 space-y-1.5"
+                  >
+                    <p className="font-display text-xs font-black text-d2-dark">
+                      {p.fullName}
+                    </p>
+                    <div className="grid grid-cols-3 gap-1.5 text-[10px]">
+                      <div className="rounded-lg bg-white border border-d2-dark/20 px-2 py-1">
+                        <p className="font-bold text-d2-muted">Masuk</p>
+                        <p className="font-black text-[#0D7A3E] truncate">
+                          {formatIDR(p.incomePaid)}
+                        </p>
+                      </div>
+                      <div className="rounded-lg bg-white border border-d2-dark/20 px-2 py-1">
+                        <p className="font-bold text-d2-muted">Keluar</p>
+                        <p className="font-black text-[#B8322D] truncate">
+                          {formatIDR(p.expensePaid)}
+                        </p>
+                      </div>
+                      <div className="rounded-lg bg-white border border-d2-dark/20 px-2 py-1">
+                        <p className="font-bold text-d2-muted">Selisih</p>
+                        <p className="font-black text-d2-dark truncate">
+                          {formatIDR(p.netCashFlow)}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden sm:block overflow-x-auto rounded-xl border-2 border-d2-dark">
                 <table className="w-full text-left text-[11px]">
                   <thead className="bg-d2-dark text-white">
                     <tr>
@@ -165,13 +225,13 @@ export function PdfExportPreviewModal({
               </div>
             </div>
 
-            {/* Transactions Table Preview - DIPISAH PER PARTNER */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <p className="font-display text-xs font-black uppercase tracking-wider text-d2-dark">
-                  Daftar Transaksi Per Partner (Dipisah)
+            {/* Transactions Preview - DIPISAH PER PARTNER */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-display text-[11px] sm:text-xs font-black uppercase tracking-wider text-d2-dark">
+                  Daftar Transaksi Per Partner
                 </p>
-                <span className="text-[11px] font-bold text-d2-muted">
+                <span className="text-[10px] sm:text-[11px] font-bold text-d2-muted shrink-0">
                   Total {reportData.transactions.length} catatan
                 </span>
               </div>
@@ -229,7 +289,7 @@ export function PdfExportPreviewModal({
                 return partnerGroups.map((group, idx) => (
                   <div key={group.name} className="space-y-2">
                     <div
-                      className={`flex items-center justify-between rounded-xl border-2 border-d2-dark px-3 py-2 ${
+                      className={`flex flex-wrap items-center justify-between gap-1 rounded-xl border-2 border-d2-dark px-2.5 py-1.5 sm:px-3 sm:py-2 ${
                         idx === 0
                           ? "bg-d2-lavender"
                           : idx === 1
@@ -240,27 +300,69 @@ export function PdfExportPreviewModal({
                       <div className="flex items-center gap-1.5 min-w-0">
                         <CapyMiniIcon
                           variant={getCapyVariantForName(group.name)}
-                          size={16}
+                          size={15}
                         />
-                        <span className="font-display text-xs font-black text-d2-dark truncate">
-                          Catatan {group.name} ({group.transactions.length}{" "}
-                          transaksi)
+                        <span className="font-display text-[11px] sm:text-xs font-black text-d2-dark truncate">
+                          {group.name} ({group.transactions.length})
                         </span>
                       </div>
-                      <div className="flex items-center gap-2 text-[10px] sm:text-[11px] font-extrabold text-d2-dark shrink-0">
-                        <span>
-                          Keluar: <strong>{formatIDR(group.totalExpense)}</strong>
-                        </span>
-                        {group.totalIncome > 0 && (
-                          <span className="hidden sm:inline">
-                            | Masuk:{" "}
-                            <strong>{formatIDR(group.totalIncome)}</strong>
-                          </span>
-                        )}
-                      </div>
+                      <span className="text-[10px] sm:text-[11px] font-extrabold text-d2-dark shrink-0">
+                        Keluar: <strong>{formatIDR(group.totalExpense)}</strong>
+                      </span>
                     </div>
 
-                    <div className="overflow-x-auto rounded-xl border-2 border-d2-dark">
+                    {/* Mobile Transaction List (Zero horizontal cut-off!) */}
+                    <div className="space-y-1.5 sm:hidden">
+                      {group.transactions.length === 0 ? (
+                        <p className="rounded-xl border-2 border-d2-dark/20 bg-d2-cream/50 px-3 py-2.5 text-center text-[11px] font-bold text-d2-muted">
+                          Belum ada transaksi tercatat atas nama {group.name}
+                        </p>
+                      ) : (
+                        group.transactions.map((tx) => {
+                          const cat =
+                            tx.category?.name ||
+                            reportData.categories.find(
+                              (c) => c.id === tx.category_id
+                            )?.name ||
+                            "Lainnya";
+                          const dateStr = (() => {
+                            try {
+                              return format(parseISO(tx.occurred_on), "dd MMM");
+                            } catch {
+                              return tx.occurred_on;
+                            }
+                          })();
+                          return (
+                            <div
+                              key={tx.id}
+                              className="flex items-center justify-between gap-2 rounded-xl border-2 border-d2-dark/80 bg-white px-2.5 py-2"
+                            >
+                              <div className="min-w-0 flex-1">
+                                <p className="text-[11px] font-black text-d2-dark truncate">
+                                  {tx.description || "-"}
+                                </p>
+                                <p className="text-[10px] font-bold text-d2-muted truncate">
+                                  {dateStr} • {cat}
+                                </p>
+                              </div>
+                              <p
+                                className={`text-[11px] font-black shrink-0 whitespace-nowrap ${
+                                  tx.type === "income"
+                                    ? "text-[#0D7A3E]"
+                                    : "text-[#B8322D]"
+                                }`}
+                              >
+                                {tx.type === "income" ? "+" : "-"}
+                                {formatIDR(tx.amount)}
+                              </p>
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+
+                    {/* Desktop Table */}
+                    <div className="hidden sm:block overflow-x-auto rounded-xl border-2 border-d2-dark">
                       <table className="w-full text-left text-[11px]">
                         <thead className="bg-d2-dark text-white">
                           <tr>
@@ -339,4 +441,3 @@ export function PdfExportPreviewModal({
     </div>
   );
 }
-

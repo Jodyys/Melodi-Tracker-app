@@ -49,12 +49,41 @@ export function exportTransactionsToCSV(
   });
 
   const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+  const fullFileName = `${fileNamePrefix}-${format(new Date(), "yyyyMMdd")}.csv`;
+
+  const androidBridge =
+    typeof window !== "undefined"
+      ? (
+          window as Window & {
+            MelodiAndroid?: {
+              saveBase64File?: (
+                fileName: string,
+                mimeType: string,
+                base64Data: string
+              ) => boolean;
+            };
+          }
+        ).MelodiAndroid
+      : undefined;
+
+  if (androidBridge?.saveBase64File) {
+    const bytes = new TextEncoder().encode(csvContent);
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 1) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    const base64 = btoa(binary);
+    if (androidBridge.saveBase64File(fullFileName, "text/csv", base64)) {
+      return;
+    }
+  }
+
   const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
 
   const link = document.createElement("a");
   link.href = url;
-  link.download = `${fileNamePrefix}-${format(new Date(), "yyyyMMdd")}.csv`;
+  link.download = fullFileName;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

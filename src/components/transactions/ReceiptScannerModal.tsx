@@ -331,23 +331,23 @@ export function ReceiptScannerModal({
         />
 
         {/* Modal Header */}
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-d2-dark bg-d2-coral shadow-neo-sm">
-              <Camera size={22} className="text-white" />
+        <div className="flex items-start justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-2xl border-2 border-d2-dark bg-d2-coral shadow-neo-sm">
+              <Camera size={20} className="text-white" />
             </div>
-            <div>
-              <h2 className="font-display text-lg sm:text-xl font-black text-d2-dark">
+            <div className="min-w-0">
+              <h2 className="font-display text-base sm:text-xl font-black text-d2-dark leading-tight">
                 {language === "en"
-                  ? "Scan Transfer / Receipt (OCR)"
-                  : "Scan Bukti Transfer / Struk (OCR)"}
+                  ? "Scan Receipt / Transfer"
+                  : "Scan Struk & Transfer"}
               </h2>
-              <div className="flex items-center gap-1.5 text-xs font-bold text-d2-muted">
-                <CapyMiniIcon variant="cool" size={16} />
-                <span>
+              <div className="mt-0.5 flex items-center gap-1 text-[11px] sm:text-xs font-bold text-d2-muted">
+                <CapyMiniIcon variant="cool" size={14} />
+                <span className="truncate">
                   {language === "en"
-                    ? "Auto-detects amount, bank/merchant, date & category"
-                    : "Deteksi otomatis nominal, bank/merchant & kategori"}
+                    ? "Auto-detect amount, bank & category"
+                    : "Deteksi otomatis nominal & kategori"}
                 </span>
               </div>
             </div>
@@ -356,6 +356,7 @@ export function ReceiptScannerModal({
           <button
             type="button"
             onClick={onClose}
+            aria-label="Tutup scanner"
             className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-d2-dark bg-white text-d2-dark hover:bg-d2-coral-light transition shadow-neo-sm shrink-0"
           >
             <X size={18} />
@@ -363,14 +364,14 @@ export function ReceiptScannerModal({
         </div>
 
         {/* Upload Selection Card */}
-        <div className="rounded-2xl border-[2.5px] border-d2-dark bg-white p-4 sm:p-5 shadow-neo-sm space-y-3.5">
+        <div className="rounded-2xl border-[2.5px] border-d2-dark bg-white p-3.5 sm:p-5 shadow-neo-sm space-y-3">
           {imagePreview ? (
             <div className="flex items-center gap-3 bg-d2-cream/70 rounded-xl p-2.5 border-2 border-d2-dark/20">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={imagePreview}
                 alt="Receipt Preview"
-                className="h-16 w-16 object-cover rounded-lg border-2 border-d2-dark shrink-0"
+                className="h-14 w-14 sm:h-16 sm:w-16 object-cover rounded-lg border-2 border-d2-dark shrink-0"
               />
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-black text-d2-dark truncate">
@@ -382,27 +383,27 @@ export function ReceiptScannerModal({
               </div>
             </div>
           ) : (
-            <div className="text-center py-2">
-              <p className="font-display text-sm font-black text-d2-dark">
+            <div className="text-center py-1">
+              <p className="font-display text-xs sm:text-sm font-black text-d2-dark">
                 {language === "en"
                   ? "Upload screenshot or snap photo"
-                  : "Pilih Bukti Transfer, QRIS, atau Struk Belanja"}
+                  : "Pilih Bukti Transfer, QRIS, atau Struk"}
               </p>
-              <p className="text-xs font-bold text-d2-muted mt-0.5">
-                BCA, Mandiri, BRI, BNI, GoPay, OVO, Dana, QRIS, Indomaret, Alfamart (.PNG, .JPG)
+              <p className="text-[11px] font-bold text-d2-muted mt-0.5 leading-snug">
+                BCA, Jago, Mandiri, BRI, BNI, GoPay, OVO, DANA, QRIS, Indomaret
               </p>
             </div>
           )}
 
           {/* TWO DEDICATED BUTTONS: Gallery vs Direct Camera */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button
               type="button"
               disabled={isProcessing}
               onClick={() => fileGalleryInputRef.current?.click()}
-              className="flex items-center justify-center gap-2 rounded-2xl border-2 border-d2-dark bg-d2-butter py-3 px-4 font-display text-xs sm:text-sm font-black text-d2-dark shadow-neo-sm transition hover:-translate-y-0.5 disabled:opacity-50"
+              className="flex items-center justify-center gap-2 rounded-2xl border-2 border-d2-dark bg-d2-butter py-2.5 sm:py-3 px-3.5 font-display text-xs sm:text-sm font-black text-d2-dark shadow-neo-sm transition-transform duration-75 active:scale-95 disabled:opacity-50"
             >
-              <ImageIcon size={18} />
+              <ImageIcon size={17} className="shrink-0" />
               <span>Pilih dari Galeri / Screenshot</span>
             </button>
 
@@ -410,40 +411,42 @@ export function ReceiptScannerModal({
               type="button"
               disabled={isProcessing}
               onClick={() => fileCameraInputRef.current?.click()}
-              className="flex items-center justify-center gap-2 rounded-2xl border-2 border-d2-dark bg-d2-mint py-3 px-4 font-display text-xs sm:text-sm font-black text-d2-dark shadow-neo-sm transition hover:-translate-y-0.5 disabled:opacity-50"
+              className="flex items-center justify-center gap-2 rounded-2xl border-2 border-d2-dark bg-d2-mint py-2.5 sm:py-3 px-3.5 font-display text-xs sm:text-sm font-black text-d2-dark shadow-neo-sm transition-transform duration-75 active:scale-95 disabled:opacity-50"
             >
-              <Camera size={18} />
+              <Camera size={17} className="shrink-0" />
               <span>Ambil Foto (Kamera HP)</span>
             </button>
           </div>
         </div>
 
         {/* Quick Sample Demo Pills */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-          <span className="text-[11px] font-extrabold text-d2-muted">
-            {language === "en" ? "Or test with sample:" : "Atau coba contoh:"}
+        <div className="space-y-1.5">
+          <span className="block text-[11px] font-extrabold text-d2-muted">
+            {language === "en" ? "Or test with sample:" : "Atau coba contoh cepat:"}
           </span>
-          <button
-            type="button"
-            onClick={() => handleLoadSample("bca")}
-            className="rounded-xl border border-d2-dark bg-white px-2 py-0.5 text-[11px] font-black text-d2-dark hover:bg-d2-mint transition shadow-sm"
-          >
-            📄 BCA Transfer
-          </button>
-          <button
-            type="button"
-            onClick={() => handleLoadSample("indomaret")}
-            className="rounded-xl border border-d2-dark bg-white px-2 py-0.5 text-[11px] font-black text-d2-dark hover:bg-d2-butter transition shadow-sm"
-          >
-            🛒 Struk Indomaret
-          </button>
-          <button
-            type="button"
-            onClick={() => handleLoadSample("gopay")}
-            className="rounded-xl border border-d2-dark bg-white px-2 py-0.5 text-[11px] font-black text-d2-dark hover:bg-d2-lavender transition shadow-sm"
-          >
-            ☕ QRIS / GoPay
-          </button>
+          <div className="grid grid-cols-3 gap-1.5">
+            <button
+              type="button"
+              onClick={() => handleLoadSample("bca")}
+              className="rounded-xl border border-d2-dark bg-white px-2 py-1.5 text-[10.5px] sm:text-[11px] font-black text-d2-dark hover:bg-d2-mint transition shadow-sm truncate"
+            >
+              📄 BCA
+            </button>
+            <button
+              type="button"
+              onClick={() => handleLoadSample("indomaret")}
+              className="rounded-xl border border-d2-dark bg-white px-2 py-1.5 text-[10.5px] sm:text-[11px] font-black text-d2-dark hover:bg-d2-butter transition shadow-sm truncate"
+            >
+              🛒 Indomaret
+            </button>
+            <button
+              type="button"
+              onClick={() => handleLoadSample("gopay")}
+              className="rounded-xl border border-d2-dark bg-white px-2 py-1.5 text-[10.5px] sm:text-[11px] font-black text-d2-dark hover:bg-d2-lavender transition shadow-sm truncate"
+            >
+              ☕ QRIS
+            </button>
+          </div>
         </div>
 
         {/* Processing Indicator */}

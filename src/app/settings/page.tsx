@@ -464,10 +464,10 @@ export default function SettingsPage() {
                   />
                   <div className="min-w-0">
                     <p className="font-display text-xs sm:text-sm font-black text-d2-dark truncate">
-                      Download Melodi.apk (Android)
+                      Update Melodi.apk
                     </p>
                     <p className="text-[11px] font-bold text-d2-dark/80 truncate">
-                      Termasuk Widget Capy Layar Beranda
+                      Download APK terbaru via Drive
                     </p>
                   </div>
                 </div>

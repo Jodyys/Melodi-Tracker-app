@@ -19,7 +19,11 @@ export function PwaInstallBanner({ className = "" }: { className?: string }) {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
+    const isInsideAndroidApk = Boolean(
+      (window as Window & { MelodiAndroid?: unknown }).MelodiAndroid
+    );
     const standalone =
+      isInsideAndroidApk ||
       window.matchMedia("(display-mode: standalone)").matches ||
       (window.navigator as Navigator & { standalone?: boolean }).standalone ===
         true;

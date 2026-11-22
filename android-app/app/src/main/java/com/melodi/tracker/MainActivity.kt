@@ -2,10 +2,15 @@ package com.melodi.tracker
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ContentValues
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
 import android.util.Base64
+import android.widget.Toast
 import java.io.File
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
@@ -165,6 +170,57 @@ class MainActivity : AppCompatActivity() {
                 }
             } catch (_: Exception) {
                 // Ignore file deletion errors
+            }
+        }
+
+        @JavascriptInterface
+        fun saveBase64File(fileName: String, mimeType: String, base64Data: String): Boolean {
+            return try {
+                val safeName = fileName
+                    .replace(Regex("[^a-zA-Z0-9._-]"), "_")
+                    .trim('.')
+                    .ifBlank { "Melodi-report.pdf" }
+                val cleanBase64 = base64Data.substringAfter(",", base64Data)
+                val bytes = Base64.decode(cleanBase64, Base64.DEFAULT)
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    val values = ContentValues().apply {
+                        put(MediaStore.Downloads.DISPLAY_NAME, safeName)
+                        put(MediaStore.Downloads.MIME_TYPE, mimeType)
+                        put(MediaStore.Downloads.IS_PENDING, 1)
+                    }
+                    val resolver = applicationContext.contentResolver
+                    val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                        ?: return false
+                    resolver.openOutputStream(uri)?.use { out ->
+                        out.write(bytes)
+                    }
+                    values.clear()
+                    values.put(MediaStore.Downloads.IS_PENDING, 0)
+                    resolver.update(uri, values, null, null)
+                } else {
+                    val dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: filesDir
+                    val outFile = File(dir, safeName)
+                    outFile.writeBytes(bytes)
+                }
+
+                runOnUiThread {
+                    Toast.makeText(
+                        applicationContext,
+                        "Tersimpan di Downloads: $safeName",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+                true
+            } catch (_: Exception) {
+                runOnUiThread {
+                    Toast.makeText(
+                        applicationContext,
+                        "Gagal menyimpan file ke HP",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+                false
             }
         }
     }

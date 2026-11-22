@@ -40,7 +40,15 @@ async function loadLogoBase64(): Promise<string | null> {
   }
 }
 
-export async function downloadCoupleReportPdf(data: PdfReportData): Promise<void> {
+export type PdfDownloadResult =
+  | "android_downloads"
+  | "shared"
+  | "apk_update_needed"
+  | "browser";
+
+export async function downloadCoupleReportPdf(
+  data: PdfReportData
+): Promise<PdfDownloadResult> {
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   const pageWidth = doc.internal.pageSize.getWidth();
   const margin = 14;
@@ -357,5 +365,62 @@ export async function downloadCoupleReportPdf(data: PdfReportData): Promise<void
     });
   }
 
-  doc.save(`${data.fileName}.pdf`);
+  const fullFileName = `${data.fileName}.pdf`;
+
+  // 1. Inside Melodi.apk Android WebView (v1.5.0+): save directly to Downloads folder via native bridge
+  const androidBridge =
+    typeof window !== "undefined"
+      ? (
+          window as Window & {
+            MelodiAndroid?: {
+              saveBase64File?: (
+                fileName: string,
+                mimeType: string,
+                base64Data: string
+              ) => boolean;
+            };
+          }
+        ).MelodiAndroid
+      : undefined;
+
+  if (androidBridge?.saveBase64File) {
+    const dataUri = doc.output("datauristring");
+    const saved = androidBridge.saveBase64File(
+      fullFileName,
+      "application/pdf",
+      dataUri
+    );
+    if (saved) return "android_downloads";
+  }
+
+  // 2. Mobile Web Share fallback (for older APK WebView or iOS/Android browsers that block blob download)
+  if (
+    typeof window !== "undefined" &&
+    androidBridge &&
+    typeof navigator !== "undefined" &&
+    typeof navigator.share === "function"
+  ) {
+    try {
+      const pdfBlob = doc.output("blob");
+      const pdfFile = new File([pdfBlob], fullFileName, {
+        type: "application/pdf",
+      });
+      if (
+        typeof navigator.canShare === "function" &&
+        navigator.canShare({ files: [pdfFile] })
+      ) {
+        await navigator.share({
+          files: [pdfFile],
+          title: `Melodi - ${data.title}`,
+        });
+        return "shared";
+      }
+    } catch {
+      // Fall through to standard browser download
+    }
+  }
+
+  // 3. Standard browser download
+  doc.save(fullFileName);
+  return androidBridge ? "apk_update_needed" : "browser";
 }
