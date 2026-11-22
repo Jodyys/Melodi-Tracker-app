@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
+import { DeleteConfirmationModal } from "@/components/ui/DeleteConfirmationModal";
 import {
   CapyAiSummaryCard,
   CoralPageHeader,
@@ -60,6 +61,9 @@ export default function SavingsGoalsPage() {
   );
   const [banner, setBanner] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [goalPendingDelete, setGoalPendingDelete] =
+    useState<SavingsGoal | null>(null);
+  const [isDeletingGoal, setIsDeletingGoal] = useState<boolean>(false);
 
   const summary = useMemo(() => {
     const totalSaved = savingsGoals.reduce(
@@ -308,15 +312,7 @@ export default function SavingsGoalsPage() {
 
                           <button
                             type="button"
-                            onClick={async () => {
-                              if (
-                                window.confirm(
-                                  `Hapus target tabungan "${goal.name}"?`
-                                )
-                              ) {
-                                await removeSavingsGoal(goal.id);
-                              }
-                            }}
+                            onClick={() => setGoalPendingDelete(goal)}
                             className="inline-flex h-8 w-8 items-center justify-center rounded-xl border-2 border-d2-dark bg-d2-coral-light text-d2-dark"
                             title="Hapus target"
                           >
@@ -665,6 +661,33 @@ export default function SavingsGoalsPage() {
             </div>
           </div>
         )}
+
+        <DeleteConfirmationModal
+          isOpen={Boolean(goalPendingDelete)}
+          title="Hapus Target Tabungan?"
+          description="Target tabungan ini akan dihapus dari ruang bersama kalian dan tidak bisa dikembalikan."
+          itemDetails={
+            goalPendingDelete
+              ? {
+                  label: goalPendingDelete.name,
+                  amount: `${formatIDR(goalPendingDelete.current_amount)} / ${formatIDR(goalPendingDelete.target_amount)}`,
+                }
+              : undefined
+          }
+          confirmLabel="Ya, Hapus Target"
+          isDeleting={isDeletingGoal}
+          onCancel={() => setGoalPendingDelete(null)}
+          onConfirm={async () => {
+            if (!goalPendingDelete) return;
+            setIsDeletingGoal(true);
+            try {
+              await removeSavingsGoal(goalPendingDelete.id);
+              setGoalPendingDelete(null);
+            } finally {
+              setIsDeletingGoal(false);
+            }
+          }}
+        />
       </div>
     </AppShell>
   );

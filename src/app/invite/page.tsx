@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { PartnerAvatar } from "@/components/ui/BrandLogo";
+import { DeleteConfirmationModal } from "@/components/ui/DeleteConfirmationModal";
 import {
   CapyAiSummaryCard,
   CoralPageHeader,
@@ -173,19 +174,19 @@ function InvitePageContent() {
     }
   };
 
-  const handleLeaveWorkspace = async () => {
-    if (
-      !window.confirm(
-        "Yakin ingin keluar dari couple workspace ini? Kamu bisa bergabung lagi nanti dengan kode undangan baru."
-      )
-    ) {
-      return;
-    }
+  const [isLeaveModalOpen, setIsLeaveModalOpen] = useState<boolean>(false);
+
+  const handleLeaveWorkspace = () => {
+    setIsLeaveModalOpen(true);
+  };
+
+  const confirmLeaveWorkspace = async () => {
     setErrorMessage(null);
     setStatusMessage(null);
     setIsLeaving(true);
     try {
       await leaveWorkspace();
+      setIsLeaveModalOpen(false);
       setStatusMessage("Kamu telah keluar dari couple workspace dengan aman.");
     } catch (err) {
       setErrorMessage(
@@ -699,6 +700,16 @@ function InvitePageContent() {
             </div>
           </div>
         )}
+
+        <DeleteConfirmationModal
+          isOpen={isLeaveModalOpen}
+          title="Keluar dari Couple Workspace?"
+          description="Yakin ingin keluar dari couple workspace ini? Kamu bisa bergabung lagi nanti dengan kode undangan baru."
+          confirmLabel="Ya, Keluar Workspace"
+          isDeleting={isLeaving}
+          onCancel={() => setIsLeaveModalOpen(false)}
+          onConfirm={confirmLeaveWorkspace}
+        />
       </div>
     </AppShell>
   );

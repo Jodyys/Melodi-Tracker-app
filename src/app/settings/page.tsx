@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/BrandLogo";
 import { CoralPageHeader, NeoCard } from "@/components/ui/NeoDesignSystem";
 import { CategoryManagerModal } from "@/components/categories/CategoryManagerModal";
+import { DeleteConfirmationModal } from "@/components/ui/DeleteConfirmationModal";
 import { PwaInstallBanner } from "@/components/ui/PwaInstallBanner";
 import { WidgetPhotoSettingsCard } from "@/components/settings/WidgetPhotoSettingsCard";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
@@ -53,6 +54,8 @@ export default function SettingsPage() {
   const [isSavingCouple, setIsSavingCouple] = useState<boolean>(false);
   const [bannerMessage, setBannerMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isLeaveModalOpen, setIsLeaveModalOpen] = useState<boolean>(false);
+  const [isLeavingWorkspace, setIsLeavingWorkspace] = useState<boolean>(false);
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
 
   useEffect(() => {
@@ -326,15 +329,7 @@ export default function SettingsPage() {
 
                     <button
                       type="button"
-                      onClick={async () => {
-                        if (
-                          window.confirm(
-                            "Keluar dari couple workspace ini? Kamu bisa terhubung kembali nanti dengan kode undangan baru."
-                          )
-                        ) {
-                          await leaveWorkspace();
-                        }
-                      }}
+                      onClick={() => setIsLeaveModalOpen(true)}
                       className="inline-flex items-center gap-1.5 rounded-2xl border-2 border-d2-dark bg-d2-coral-light px-4 py-2.5 text-xs font-black text-d2-dark"
                     >
                       <LogOut size={14} />
@@ -494,6 +489,24 @@ export default function SettingsPage() {
       <CategoryManagerModal
         isOpen={isCategoryModalOpen}
         onClose={() => setIsCategoryModalOpen(false)}
+      />
+
+      <DeleteConfirmationModal
+        isOpen={isLeaveModalOpen}
+        title="Keluar dari Couple Workspace?"
+        description="Kamu bisa terhubung kembali kapan saja nanti menggunakan kode undangan baru dari pasanganmu."
+        confirmLabel="Ya, Keluar Workspace"
+        isDeleting={isLeavingWorkspace}
+        onCancel={() => setIsLeaveModalOpen(false)}
+        onConfirm={async () => {
+          setIsLeavingWorkspace(true);
+          try {
+            await leaveWorkspace();
+            setIsLeaveModalOpen(false);
+          } finally {
+            setIsLeavingWorkspace(false);
+          }
+        }}
       />
     </AppShell>
   );
