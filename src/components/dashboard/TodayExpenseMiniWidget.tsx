@@ -1,11 +1,23 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import Link from "next/link";
 import { format } from "date-fns";
 import { Plus } from "lucide-react";
 import { Transaction } from "@/types/database";
 import { cn } from "@/utils/cn";
+
+declare global {
+  interface Window {
+    MelodiAndroid?: {
+      updateTodayWidget: (
+        amountFormatted: string,
+        subtitle: string,
+        badge: string
+      ) => void;
+    };
+  }
+}
 
 interface TodayExpenseMiniWidgetProps {
   transactions: Transaction[];
@@ -74,6 +86,23 @@ export function TodayExpenseMiniWidget({
           : "Jajan hari ini masih terkendali 🧋",
     };
   }, [todayExpense, isOverDaily, language]);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.MelodiAndroid?.updateTodayWidget) {
+      try {
+        const badge = `MELODI • ${format(new Date(), "dd MMM").toUpperCase()}`;
+        const subtitle =
+          todayCount > 0 ? `${todayCount} transaksi • ${mood.text}` : mood.text;
+        window.MelodiAndroid.updateTodayWidget(
+          maskIDR(todayExpense),
+          subtitle,
+          badge
+        );
+      } catch {
+        // Ignore bridge errors
+      }
+    }
+  }, [todayExpense, todayCount, mood.text, maskIDR]);
 
   return (
     <div

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Melodi</string>
+    <string name="widget_name">Melodi • Jajan Hari Ini</string>
+    <string name="widget_description">Pantau pengeluaran hari ini bersama Capy langsung dari layar beranda HP</string>
+</resources>
