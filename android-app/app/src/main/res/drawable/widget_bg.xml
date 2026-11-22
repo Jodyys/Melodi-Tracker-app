@@ -3,11 +3,11 @@
     android:shape="rectangle">
     <gradient
         android:angle="135"
-        android:startColor="#FFFDF5"
-        android:centerColor="#FCF7E8"
-        android:endColor="#F4F9C8" />
+        android:startColor="#F5ECFF"
+        android:centerColor="#FFFDF5"
+        android:endColor="#E5FCEE" />
     <stroke
-        android:width="2.5dp"
+        android:width="2dp"
         android:color="#141414" />
     <corners android:radius="26dp" />
 </shape>

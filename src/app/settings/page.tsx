@@ -22,6 +22,7 @@ import {
 import { CoralPageHeader, NeoCard } from "@/components/ui/NeoDesignSystem";
 import { CategoryManagerModal } from "@/components/categories/CategoryManagerModal";
 import { PwaInstallBanner } from "@/components/ui/PwaInstallBanner";
+import { WidgetPhotoSettingsCard } from "@/components/settings/WidgetPhotoSettingsCard";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
 import { useLanguage } from "@/hooks/useLanguage";
 import { AVATAR_PALETTE, cn } from "@/utils/cn";
@@ -445,6 +446,8 @@ export default function SettingsPage() {
               </div>
 
               <PwaInstallBanner />
+
+              <WidgetPhotoSettingsCard />
 
               <a
                 href="https://drive.google.com/drive/folders/1bbNliNtzupSFbVp_qQ5CvxcO09iXNrZa?usp=drive_link"

@@ -5,6 +5,8 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.util.Base64
+import java.io.File
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
@@ -124,19 +126,45 @@ class MainActivity : AppCompatActivity() {
             amountFormatted: String,
             subtitle: String,
             badge: String,
-            monthExpense: String,
-            monthNet: String
+            @Suppress("UNUSED_PARAMETER") monthExpense: String,
+            @Suppress("UNUSED_PARAMETER") monthNet: String
         ) {
             val prefs = getSharedPreferences(MelodiWidgetProvider.PREFS_NAME, MODE_PRIVATE)
             prefs.edit()
                 .putString(MelodiWidgetProvider.KEY_AMOUNT, amountFormatted)
                 .putString(MelodiWidgetProvider.KEY_SUBTITLE, subtitle)
                 .putString(MelodiWidgetProvider.KEY_BADGE, badge)
-                .putString(MelodiWidgetProvider.KEY_MONTH_EXPENSE, monthExpense)
-                .putString(MelodiWidgetProvider.KEY_MONTH_NET, monthNet)
                 .apply()
             runOnUiThread {
                 MelodiWidgetProvider.updateAllWidgets(applicationContext)
+            }
+        }
+
+        @JavascriptInterface
+        fun setWidgetPhoto(base64DataUrl: String) {
+            try {
+                val cleanBase64 = base64DataUrl.substringAfter(",", base64DataUrl)
+                val bytes = Base64.decode(cleanBase64, Base64.DEFAULT)
+                val outFile = File(filesDir, MelodiWidgetProvider.PHOTO_FILENAME)
+                outFile.writeBytes(bytes)
+                runOnUiThread {
+                    MelodiWidgetProvider.updateAllWidgets(applicationContext)
+                }
+            } catch (_: Exception) {
+                // Ignore invalid image payloads
+            }
+        }
+
+        @JavascriptInterface
+        fun clearWidgetPhoto() {
+            try {
+                val outFile = File(filesDir, MelodiWidgetProvider.PHOTO_FILENAME)
+                if (outFile.exists()) outFile.delete()
+                runOnUiThread {
+                    MelodiWidgetProvider.updateAllWidgets(applicationContext)
+                }
+            } catch (_: Exception) {
+                // Ignore file deletion errors
             }
         }
     }
