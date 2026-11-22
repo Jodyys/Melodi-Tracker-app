@@ -52,7 +52,7 @@ export function CapyLoadingScreen() {
             Melo<span className="text-d2-coral">di</span>
           </h1>
           <p className="text-xs sm:text-sm font-extrabold text-d2-muted">
-            Two People, One Financial Journey
+            Finance Tracker
           </p>
         </div>
 

@@ -125,7 +125,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <aside className="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 border-r-[2.5px] border-d2-dark bg-white z-30">
         <div className="p-6 border-b-[2.5px] border-d2-dark bg-d2-cream">
           <Link href="/dashboard">
-            <BrandLogo size="md" showTagline taglineText={t.tagline} />
+            <BrandLogo size="md" showTagline taglineText="Finance Tracker" />
           </Link>
         </div>
 
@@ -279,7 +279,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-2">
             <div className="flex items-center gap-2 lg:hidden min-w-0">
               <Link href="/dashboard" className="shrink-0">
-                <BrandLogo size="sm" taglineText={t.tagline} />
+                <BrandLogo size="sm" showTagline taglineText="Finance Tracker" />
               </Link>
             </div>
 

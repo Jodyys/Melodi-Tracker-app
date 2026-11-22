@@ -474,8 +474,8 @@ export function BrandLogo({
           Melo<span className="text-d2-coral">di</span>
         </span>
         {showTagline && (
-          <span className="hidden sm:block text-[11px] font-bold text-d2-muted mt-0.5">
-            {taglineText || "Atur Cuan Berdua Tanpa Drama"}
+          <span className="block text-[10px] sm:text-[11px] font-bold text-d2-muted leading-tight mt-0.5 whitespace-nowrap">
+            {taglineText || "Finance Tracker"}
           </span>
         )}
       </div>
