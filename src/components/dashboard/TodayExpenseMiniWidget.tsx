@@ -1,0 +1,156 @@
+"use client";
+
+import React, { useMemo } from "react";
+import Link from "next/link";
+import { format } from "date-fns";
+import { Plus } from "lucide-react";
+import { Transaction } from "@/types/database";
+import { cn } from "@/utils/cn";
+
+interface TodayExpenseMiniWidgetProps {
+  transactions: Transaction[];
+  safeDailySpend: number;
+  maskIDR: (val: number) => string;
+  language?: "id" | "en";
+}
+
+export function TodayExpenseMiniWidget({
+  transactions,
+  safeDailySpend,
+  maskIDR,
+  language = "id",
+}: TodayExpenseMiniWidgetProps) {
+  const todayStr = format(new Date(), "yyyy-MM-dd");
+  const todayLabel = format(new Date(), "dd MMM yyyy");
+
+  const { todayExpense, todayCount } = useMemo(() => {
+    let total = 0;
+    let count = 0;
+    for (const tx of transactions) {
+      if (tx.type === "expense" && tx.occurred_on?.startsWith(todayStr)) {
+        total += Math.round(Number(tx.amount) || 0);
+        count += 1;
+      }
+    }
+    return { todayExpense: total, todayCount: count };
+  }, [transactions, todayStr]);
+
+  const isOverDaily = safeDailySpend > 0 && todayExpense > safeDailySpend;
+  const dailyPct =
+    safeDailySpend > 0
+      ? Math.min(100, Math.round((todayExpense / safeDailySpend) * 100))
+      : 0;
+
+  const mood = useMemo(() => {
+    if (todayExpense === 0) {
+      return {
+        img: "/mascots/capy-float-relax.png",
+        bg: "bg-d2-mint-light",
+        badgeBg: "bg-d2-mint",
+        text:
+          language === "en"
+            ? "No spending yet today! 🛟"
+            : "Belum jajan hari ini, adem! 🛟",
+      };
+    }
+    if (isOverDaily) {
+      return {
+        img: "/mascots/capy-frog-rain.png",
+        bg: "bg-d2-coral-light",
+        badgeBg: "bg-d2-coral-card",
+        text:
+          language === "en"
+            ? "Over daily limit! Slow down 🌧️"
+            : "Lewat batas jajan harian! 🌧️",
+      };
+    }
+    return {
+      img: "/mascots/capy-boba-love.png",
+      bg: "bg-d2-butter-light",
+      badgeBg: "bg-d2-butter",
+      text:
+        language === "en"
+          ? "Today's spending is on track 🧋"
+          : "Jajan hari ini masih terkendali 🧋",
+    };
+  }, [todayExpense, isOverDaily, language]);
+
+  return (
+    <div
+      className={cn(
+        "rounded-2xl sm:rounded-3xl border-[2.5px] border-d2-dark p-3.5 sm:p-4 shadow-neo-sm flex items-center justify-between gap-3 transition",
+        mood.bg
+      )}
+    >
+      <div className="flex items-center gap-3 min-w-0 flex-1">
+        <div className="relative h-14 w-14 sm:h-16 sm:w-16 rounded-2xl border-2 border-d2-dark bg-white flex items-center justify-center shrink-0 shadow-neo-sm overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={mood.img}
+            alt="Capy Pengeluaran Hari Ini"
+            draggable={false}
+            className="h-12 w-12 sm:h-14 sm:w-14 object-contain animate-capy-bounce select-none"
+          />
+        </div>
+
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span
+              className={cn(
+                "rounded-full border border-d2-dark px-2 py-0.5 text-[10px] font-black uppercase text-d2-dark whitespace-nowrap",
+                mood.badgeBg
+              )}
+            >
+              {language === "en" ? "Today's Spend" : "Jajan Hari Ini"} •{" "}
+              {todayLabel}
+            </span>
+            <span className="text-[10px] font-extrabold text-d2-muted whitespace-nowrap">
+              {todayCount} {language === "en" ? "tx" : "transaksi"}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <p className="font-display text-lg sm:text-2xl font-black text-d2-dark tabular-nums leading-none">
+              {maskIDR(todayExpense)}
+            </p>
+            {safeDailySpend > 0 && (
+              <span className="text-[11px] font-bold text-d2-muted tabular-nums">
+                / {maskIDR(safeDailySpend)}
+              </span>
+            )}
+          </div>
+
+          <p className="text-[11px] font-extrabold text-d2-dark/80 truncate">
+            {mood.text}
+          </p>
+
+          {safeDailySpend > 0 && (
+            <div className="h-2 w-full max-w-xs rounded-full border border-d2-dark bg-white overflow-hidden">
+              <div
+                style={{ width: `${dailyPct}%` }}
+                className={cn(
+                  "h-full transition-all duration-300",
+                  isOverDaily
+                    ? "bg-d2-coral"
+                    : dailyPct >= 80
+                    ? "bg-d2-butter-warm"
+                    : "bg-d2-mint"
+                )}
+              />
+            </div>
+          )}
+        </div>
+      </div>
+
+      <Link
+        href="/transactions/new"
+        className="inline-flex items-center justify-center gap-1 rounded-2xl border-2 border-d2-dark bg-d2-dark px-3 py-2.5 text-xs font-black text-white shadow-neo-sm transition-transform duration-75 active:scale-95 shrink-0 whitespace-nowrap"
+      >
+        <Plus size={14} strokeWidth={2.8} />
+        <span className="hidden sm:inline">
+          {language === "en" ? "Log" : "Catat"}
+        </span>
+      </Link>
+    </div>
+  );
+}

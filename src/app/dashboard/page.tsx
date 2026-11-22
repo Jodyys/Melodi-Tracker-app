@@ -21,6 +21,7 @@ import { DashboardCashflowSection } from "@/components/dashboard/DashboardCashfl
 import { DashboardBudgetWidget } from "@/components/dashboard/DashboardBudgetWidget";
 import { DashboardSavingsWidget } from "@/components/dashboard/DashboardSavingsWidget";
 import { DashboardRecentTransactions } from "@/components/dashboard/DashboardRecentTransactions";
+import { TodayExpenseMiniWidget } from "@/components/dashboard/TodayExpenseMiniWidget";
 import { CapyCompanionCard } from "@/components/ui/CapyCompanionCard";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -327,6 +328,14 @@ export default function DashboardPage() {
               ]}
               activeId={activeViewTab}
               onChange={setActiveViewTab}
+            />
+
+            {/* TODAY'S EXPENSE MINI CAPY WIDGET */}
+            <TodayExpenseMiniWidget
+              transactions={transactions}
+              safeDailySpend={capyInsightData.safeDailySpend}
+              maskIDR={maskIDR}
+              language={language}
             />
 
             {/* 3-COLUMN NEOBRUTALIST KPI GRID */}
