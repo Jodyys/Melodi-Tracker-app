@@ -58,7 +58,10 @@ export function TodayExpenseMiniWidget({
     return { todayExpense: total, todayCount: count };
   }, [transactions, todayStr]);
 
-  const isOverDaily = safeDailySpend > 0 && todayExpense > safeDailySpend;
+  const isAlertDaily = todayExpense >= 500_000;
+  const isWarnDaily = todayExpense >= 350_000 && todayExpense < 500_000;
+  const isOverDaily =
+    isAlertDaily || (safeDailySpend > 0 && todayExpense > safeDailySpend);
   const dailyPct =
     safeDailySpend > 0
       ? Math.min(100, Math.round((todayExpense / safeDailySpend) * 100))
@@ -67,24 +70,38 @@ export function TodayExpenseMiniWidget({
   const mood = useMemo(() => {
     if (todayExpense === 0) {
       return {
-        img: "/mascots/capy-float-relax.png",
+        img: "/mascots/capy-onsen.png",
         bg: "bg-d2-mint-light",
         badgeBg: "bg-d2-mint",
         text:
           language === "en"
-            ? "No spending yet today! 🛟"
-            : "Belum jajan hari ini, adem! 🛟",
+            ? "No spending yet today!"
+            : "Belum jajan hari ini, hemat!",
+        widgetText: "Belum jajan hari ini, hemat!",
       };
     }
-    if (isOverDaily) {
+    if (isAlertDaily) {
       return {
-        img: "/mascots/capy-frog-rain.png",
+        img: "/mascots/capy-guard.png",
         bg: "bg-d2-coral-light",
         badgeBg: "bg-d2-coral-card",
         text:
           language === "en"
-            ? "Over daily limit! Slow down 🌧️"
-            : "Lewat batas jajan harian! 🌧️",
+            ? "Over daily limit! Slow down"
+            : "Melewati batas harian!",
+        widgetText: "Melewati batas harian!",
+      };
+    }
+    if (isWarnDaily) {
+      return {
+        img: "/mascots/capy-scooter-ride.png",
+        bg: "bg-d2-butter-light",
+        badgeBg: "bg-d2-butter-warm",
+        text:
+          language === "en"
+            ? "Spending is getting high, slow down!"
+            : "Mulai agak boros, rem ya!",
+        widgetText: "Mulai agak boros, rem ya!",
       };
     }
     return {
@@ -93,17 +110,20 @@ export function TodayExpenseMiniWidget({
       badgeBg: "bg-d2-butter",
       text:
         language === "en"
-          ? "Today's spending is on track 🧋"
-          : "Jajan hari ini masih terkendali 🧋",
+          ? "Today's spending is on track"
+          : "Masih aman terkendali",
+      widgetText: "Masih aman terkendali",
     };
-  }, [todayExpense, isOverDaily, language]);
+  }, [todayExpense, isAlertDaily, isWarnDaily, language]);
 
   useEffect(() => {
     if (typeof window !== "undefined" && window.MelodiAndroid) {
       try {
         const badge = `MELODI • ${format(new Date(), "dd MMM").toUpperCase()}`;
         const subtitle =
-          todayCount > 0 ? `${todayCount} transaksi • ${mood.text}` : mood.text;
+          todayCount > 0
+            ? `${todayCount} transaksi • ${mood.widgetText}`
+            : mood.widgetText;
         if (window.MelodiAndroid.updateWidgetFull) {
           window.MelodiAndroid.updateWidgetFull(
             maskIDR(todayExpense),
@@ -126,7 +146,7 @@ export function TodayExpenseMiniWidget({
   }, [
     todayExpense,
     todayCount,
-    mood.text,
+    mood.widgetText,
     maskIDR,
     monthExpenseFormatted,
     monthNetFormatted,
