@@ -20,51 +20,53 @@ export function DashboardSavingsWidget({
   language = "id",
 }: DashboardSavingsWidgetProps) {
   return (
-    <NeoCard className="p-6 flex flex-col justify-between">
+    <NeoCard className="p-4 sm:p-6 flex flex-col justify-between overflow-hidden">
       <div>
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl border-2 border-d2-dark bg-d2-lavender shadow-neo-sm">
+        <div className="flex items-start justify-between gap-2.5 mb-3.5 sm:mb-4">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-2 border-d2-dark bg-d2-lavender shadow-neo-sm">
               <PiggyBank size={18} />
             </span>
-            <div>
-              <h2 className="font-display text-lg font-black text-d2-dark">
-                {language === "en" ? "Dream Planner & Savings" : "Dream Planner & Tabungan Impian"}
+            <div className="min-w-0">
+              <h2 className="font-display text-base sm:text-lg font-black text-d2-dark leading-tight">
+                {language === "en" ? "Dream Planner" : "Tabungan Impian"}
               </h2>
-              <p className="text-xs font-bold text-d2-muted">
+              <p className="text-[11px] sm:text-xs font-bold text-d2-muted leading-snug mt-0.5">
                 {language === "en"
-                  ? "Future savings goals you accumulate together"
-                  : "Target tabungan masa depan yang kalian kumpulkan berdua"}
+                  ? "Future savings goals together"
+                  : "Target tabungan masa depan berdua"}
               </p>
             </div>
           </div>
           <Link
             href="/savings"
-            className="text-xs font-black text-d2-dark underline whitespace-nowrap shrink-0"
+            className="text-xs font-black text-d2-dark underline whitespace-nowrap shrink-0 pt-1"
           >
             {language === "en" ? "All Dreams →" : "Semua Impian →"}
           </Link>
         </div>
 
         {savingsGoals.length === 0 ? (
-          <div className="rounded-2xl border-2 border-dashed border-d2-dark/30 bg-d2-cream p-5 text-center my-2 flex flex-col items-center">
+          <div className="rounded-2xl border-2 border-dashed border-d2-dark/30 bg-d2-cream p-4 sm:p-5 text-center flex flex-col items-center">
+            <span className="mb-2 inline-flex items-center rounded-full border-2 border-d2-dark bg-white px-3 py-0.5 text-[11px] font-black text-d2-dark shadow-neo-sm">
+              Mau liburan kemana kita? 🛟🏖️
+            </span>
             <CapyAnimatedSticker
               variant="float"
               size="md"
               interactive={true}
-              bubbleText="Mau liburan kemana kita? 🛟🏖️"
-              showBubble={true}
-              className="w-16 h-16 mb-2"
+              showBubble={false}
+              className="w-16 h-16 mb-1.5"
             />
             <p className="font-display text-sm font-black text-d2-dark">
               Belum ada target tabungan bersama
             </p>
-            <p className="mt-1 text-xs font-bold text-d2-muted max-w-sm">
+            <p className="mt-1 text-[11px] sm:text-xs font-bold text-d2-muted max-w-sm leading-snug">
               Mulai rencana tabungan untuk Liburan, Dana Darurat, atau Tabungan Nikah.
             </p>
             <Link
               href="/savings"
-              className="mt-3 inline-flex items-center gap-1.5 rounded-xl border-2 border-d2-dark bg-d2-lavender px-4 py-2 text-xs font-black text-d2-dark shadow-neo-sm hover:bg-purple-300 transition"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-xl border-2 border-d2-dark bg-d2-lavender px-4 py-2 text-xs font-black text-d2-dark shadow-neo-sm active:scale-95 transition-transform duration-75"
             >
               Buat Target Impian
             </Link>

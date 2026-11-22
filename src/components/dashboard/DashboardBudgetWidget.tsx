@@ -30,47 +30,49 @@ export function DashboardBudgetWidget({
   return (
     <NeoCard className="p-4 sm:p-6 flex flex-col justify-between overflow-hidden">
       <div>
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl border-2 border-d2-dark bg-d2-mint shadow-neo-sm">
+        <div className="flex items-start justify-between gap-2.5 mb-3.5 sm:mb-4">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-2 border-d2-dark bg-d2-mint shadow-neo-sm">
               <Target size={18} />
             </span>
-            <div>
-              <h2 className="font-display text-lg font-black text-d2-dark">
+            <div className="min-w-0">
+              <h2 className="font-display text-base sm:text-lg font-black text-d2-dark leading-tight">
                 {language === "en" ? "Budget Progress" : "Progres Budget"}
               </h2>
-              <p className="text-xs font-bold text-d2-muted">
-                Batas aman pengeluaran {format(monthDate, "MMMM yyyy")}
+              <p className="text-[11px] sm:text-xs font-bold text-d2-muted leading-snug mt-0.5">
+                Batas aman {format(monthDate, "MMMM yyyy")}
               </p>
             </div>
           </div>
           <Link
             href="/budget"
-            className="text-xs font-black text-d2-dark underline whitespace-nowrap shrink-0"
+            className="text-xs font-black text-d2-dark underline whitespace-nowrap shrink-0 pt-1"
           >
-            {language === "en" ? "Manage Budget" : "Atur Budget"}
+            {language === "en" ? "Manage" : "Atur Budget"}
           </Link>
         </div>
 
         {!overallBudget ? (
-          <div className="rounded-2xl border-2 border-dashed border-d2-dark/30 bg-d2-cream p-5 text-center my-2 flex flex-col items-center">
+          <div className="rounded-2xl border-2 border-dashed border-d2-dark/30 bg-d2-cream p-4 sm:p-5 text-center flex flex-col items-center">
+            <span className="mb-2 inline-flex items-center rounded-full border-2 border-d2-dark bg-white px-3 py-0.5 text-[11px] font-black text-d2-dark shadow-neo-sm">
+              Sedia budget sebelum boros! 🐸🌧️
+            </span>
             <CapyAnimatedSticker
               variant="frogRain"
               size="md"
               interactive={true}
-              bubbleText="Sedia budget sebelum boros! 🐸🌧️"
-              showBubble={true}
-              className="w-16 h-16 mb-2"
+              showBubble={false}
+              className="w-16 h-16 mb-1.5"
             />
             <p className="font-display text-sm font-black text-d2-dark">
               Belum ada target budget untuk bulan ini
             </p>
-            <p className="mt-1 text-xs font-bold text-d2-muted max-w-sm">
+            <p className="mt-1 text-[11px] sm:text-xs font-bold text-d2-muted max-w-sm leading-snug">
               Pasang batas pengeluaran bulanan agar Capy bisa menghitung batas jajan harian aman kalian!
             </p>
             <Link
               href="/budget"
-              className="mt-3 inline-flex items-center gap-1.5 rounded-xl border-2 border-d2-dark bg-d2-butter px-4 py-2 text-xs font-black text-d2-dark shadow-neo-sm hover:bg-d2-butter-warm transition"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-xl border-2 border-d2-dark bg-d2-butter px-4 py-2 text-xs font-black text-d2-dark shadow-neo-sm active:scale-95 transition-transform duration-75"
             >
               Pasang Budget Bulanan
             </Link>
