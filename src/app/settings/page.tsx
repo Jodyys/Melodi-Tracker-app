@@ -446,6 +446,33 @@ export default function SettingsPage() {
 
               <PwaInstallBanner />
 
+              <a
+                href="https://drive.google.com/drive/folders/1bbNliNtzupSFbVp_qQ5CvxcO09iXNrZa?usp=drive_link"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full flex items-center justify-between gap-2.5 rounded-2xl border-[2.5px] border-d2-dark bg-d2-mint px-3.5 py-3 shadow-neo-sm transition-transform duration-75 active:scale-95"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/mascots/capy-boba-love.png"
+                    alt="Melodi Android APK"
+                    className="h-8 w-8 rounded-xl border-2 border-d2-dark bg-white object-contain shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <p className="font-display text-xs sm:text-sm font-black text-d2-dark truncate">
+                      Download Melodi.apk (Android)
+                    </p>
+                    <p className="text-[11px] font-bold text-d2-dark/80 truncate">
+                      Termasuk Widget Capy Layar Beranda
+                    </p>
+                  </div>
+                </div>
+                <span className="rounded-xl border-2 border-d2-dark bg-white px-2.5 py-1 text-[11px] font-black text-d2-dark shrink-0 whitespace-nowrap">
+                  Buka Drive ↗
+                </span>
+              </a>
+
               <div className="pt-2">
                 <button
                   type="button"
