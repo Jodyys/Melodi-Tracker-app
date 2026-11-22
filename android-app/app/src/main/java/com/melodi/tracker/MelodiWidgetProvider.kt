@@ -52,6 +52,7 @@ class MelodiWidgetProvider : AppWidgetProvider() {
 
             val launchIntent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra("target_path", "/dashboard")
             }
             val pendingIntent = PendingIntent.getActivity(
                 context,
@@ -60,6 +61,18 @@ class MelodiWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
+
+            val quickAddIntent = Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra("target_path", "/transactions/new")
+            }
+            val quickAddPendingIntent = PendingIntent.getActivity(
+                context,
+                1,
+                quickAddIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.widget_cta, quickAddPendingIntent)
 
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }

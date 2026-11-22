@@ -89,7 +89,17 @@ class MainActivity : AppCompatActivity() {
 
         setContentView(webView)
         if (savedInstanceState == null) {
-            webView.loadUrl(APP_URL)
+            val targetPath = intent?.getStringExtra("target_path") ?: "/dashboard"
+            webView.loadUrl("$BASE_URL$targetPath")
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val targetPath = intent.getStringExtra("target_path")
+        if (!targetPath.isNullOrBlank() && this::webView.isInitialized) {
+            webView.loadUrl("$BASE_URL$targetPath")
         }
     }
 
@@ -119,6 +129,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
-        private const val APP_URL = "https://melodi-eta.vercel.app/dashboard"
+        private const val BASE_URL = "https://melodi-eta.vercel.app"
     }
 }

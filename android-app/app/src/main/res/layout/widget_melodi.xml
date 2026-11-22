@@ -4,55 +4,139 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg"
-    android:gravity="center"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:padding="3dp">
 
-    <TextView
-        android:id="@+id/widget_badge"
-        android:layout_width="wrap_content"
+    <!-- Top Coral Header Strip -->
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/widget_pill_bg"
-        android:paddingLeft="8dp"
-        android:paddingTop="2dp"
-        android:paddingRight="8dp"
-        android:paddingBottom="2dp"
-        android:text="MELODI • HARI INI"
-        android:textColor="#141414"
-        android:textSize="9sp"
-        android:textStyle="bold" />
+        android:background="@drawable/widget_header_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="12dp"
+        android:paddingTop="6dp"
+        android:paddingRight="12dp"
+        android:paddingBottom="6dp">
 
-    <ImageView
-        android:id="@+id/widget_capy_icon"
-        android:layout_width="54dp"
-        android:layout_height="54dp"
-        android:layout_marginTop="6dp"
-        android:contentDescription="Capybara Melodi"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_capy_widget" />
+        <TextView
+            android:id="@+id/widget_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/widget_pill_bg"
+            android:paddingLeft="8dp"
+            android:paddingTop="2dp"
+            android:paddingRight="8dp"
+            android:paddingBottom="2dp"
+            android:text="MELODI • HARI INI"
+            android:textColor="#141414"
+            android:textSize="9sp"
+            android:textStyle="bold" />
 
-    <TextView
-        android:id="@+id/widget_amount"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:text="Rp0"
-        android:textColor="#141414"
-        android:textSize="17sp"
-        android:textStyle="bold" />
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="end"
+            android:text="Jajan Hari Ini"
+            android:textColor="#FFFFFF"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
-    <TextView
-        android:id="@+id/widget_subtitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:text="Ketuk untuk buka"
-        android:textColor="#57534E"
-        android:textSize="10sp"
-        android:textStyle="bold" />
+    <!-- Main Body: Animated Capy Flipper on Left + Amount & CTA on Right -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="12dp"
+        android:paddingTop="8dp"
+        android:paddingRight="12dp"
+        android:paddingBottom="8dp">
+
+        <!-- Animated Capybara Mascot Frame (ViewFlipper native animation) -->
+        <ViewFlipper
+            android:id="@+id/widget_capy_flipper"
+            android:layout_width="68dp"
+            android:layout_height="68dp"
+            android:autoStart="true"
+            android:background="@drawable/widget_mascot_bg"
+            android:flipInterval="3200"
+            android:inAnimation="@android:anim/fade_in"
+            android:outAnimation="@android:anim/fade_out"
+            android:padding="6dp">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Capy Vespa"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_capy_scooter" />
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Capy Pelampung"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_capy_relax" />
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Capy Onsen"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_capy_onsen" />
+        </ViewFlipper>
+
+        <!-- Right Info Stack -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/widget_amount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="Rp0"
+                android:textColor="#141414"
+                android:textSize="21sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/widget_subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:text="Belum ada jajan hari ini"
+                android:textColor="#57534E"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/widget_cta"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/widget_cta_bg"
+                android:paddingLeft="10dp"
+                android:paddingTop="3dp"
+                android:paddingRight="10dp"
+                android:paddingBottom="3dp"
+                android:text="+ Catat Cepat"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+    </LinearLayout>
 
 </LinearLayout>
