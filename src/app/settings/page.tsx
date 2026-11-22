@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/BrandLogo";
 import { CoralPageHeader, NeoCard } from "@/components/ui/NeoDesignSystem";
 import { CategoryManagerModal } from "@/components/categories/CategoryManagerModal";
+import { PwaInstallBanner } from "@/components/ui/PwaInstallBanner";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
 import { useLanguage } from "@/hooks/useLanguage";
 import { AVATAR_PALETTE, cn } from "@/utils/cn";
@@ -442,6 +443,8 @@ export default function SettingsPage() {
                   </span>
                 </div>
               </div>
+
+              <PwaInstallBanner />
 
               <div className="pt-2">
                 <button

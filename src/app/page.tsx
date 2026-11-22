@@ -19,6 +19,7 @@ import {
   CapyMiniIcon,
   CoupleCapyLoveIllustration,
 } from "@/components/ui/BrandLogo";
+import { PwaInstallBanner } from "@/components/ui/PwaInstallBanner";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
 import { useLanguage } from "@/hooks/useLanguage";
 
@@ -152,6 +153,10 @@ export default function WelcomePage() {
                     {profile ? "Undang Pasangan" : "Punya Kode Undangan?"}
                   </span>
                 </Link>
+              </div>
+
+              <div className="max-w-md mx-auto lg:mx-0">
+                <PwaInstallBanner />
               </div>
 
               {/* 3-Column Cute Bento Highlights (Side-by-side on Mobile & Desktop!) */}
