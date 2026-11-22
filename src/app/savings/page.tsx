@@ -208,10 +208,10 @@ export default function SavingsGoalsPage() {
         name: editName.trim(),
         target_amount: targetAmount,
         current_amount: currentAmount,
-        target_date: editTargetDate || null,
+        target_date: editTargetDate || undefined,
         icon: editIcon,
         color: editColor,
-        notes: editNotes.trim() || null,
+        notes: editNotes.trim() || undefined,
       });
       setBanner(`Target "${editName.trim()}" berhasil diperbarui!`);
       setEditingGoal(null);
