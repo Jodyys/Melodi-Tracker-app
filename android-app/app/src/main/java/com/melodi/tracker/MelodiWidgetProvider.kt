@@ -25,6 +25,8 @@ class MelodiWidgetProvider : AppWidgetProvider() {
         const val KEY_AMOUNT = "today_amount"
         const val KEY_SUBTITLE = "today_subtitle"
         const val KEY_BADGE = "today_badge"
+        const val KEY_MONTH_EXPENSE = "month_expense"
+        const val KEY_MONTH_NET = "month_net"
 
         fun updateAllWidgets(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
@@ -44,11 +46,15 @@ class MelodiWidgetProvider : AppWidgetProvider() {
             val amount = prefs.getString(KEY_AMOUNT, "Rp0") ?: "Rp0"
             val subtitle = prefs.getString(KEY_SUBTITLE, "Ketuk untuk buka") ?: "Ketuk untuk buka"
             val badge = prefs.getString(KEY_BADGE, "MELODI • HARI INI") ?: "MELODI • HARI INI"
+            val monthExpense = prefs.getString(KEY_MONTH_EXPENSE, "Rp0") ?: "Rp0"
+            val monthNet = prefs.getString(KEY_MONTH_NET, "Rp0") ?: "Rp0"
 
             val views = RemoteViews(context.packageName, R.layout.widget_melodi)
             views.setTextViewText(R.id.widget_badge, badge)
             views.setTextViewText(R.id.widget_amount, amount)
             views.setTextViewText(R.id.widget_subtitle, subtitle)
+            views.setTextViewText(R.id.widget_month_expense, monthExpense)
+            views.setTextViewText(R.id.widget_month_net, monthNet)
 
             val launchIntent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP

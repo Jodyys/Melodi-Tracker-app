@@ -116,11 +116,24 @@ class MainActivity : AppCompatActivity() {
     inner class MelodiAndroidBridge {
         @JavascriptInterface
         fun updateTodayWidget(amountFormatted: String, subtitle: String, badge: String) {
+            updateWidgetFull(amountFormatted, subtitle, badge, "Rp0", "Rp0")
+        }
+
+        @JavascriptInterface
+        fun updateWidgetFull(
+            amountFormatted: String,
+            subtitle: String,
+            badge: String,
+            monthExpense: String,
+            monthNet: String
+        ) {
             val prefs = getSharedPreferences(MelodiWidgetProvider.PREFS_NAME, MODE_PRIVATE)
             prefs.edit()
                 .putString(MelodiWidgetProvider.KEY_AMOUNT, amountFormatted)
                 .putString(MelodiWidgetProvider.KEY_SUBTITLE, subtitle)
                 .putString(MelodiWidgetProvider.KEY_BADGE, badge)
+                .putString(MelodiWidgetProvider.KEY_MONTH_EXPENSE, monthExpense)
+                .putString(MelodiWidgetProvider.KEY_MONTH_NET, monthNet)
                 .apply()
             runOnUiThread {
                 MelodiWidgetProvider.updateAllWidgets(applicationContext)

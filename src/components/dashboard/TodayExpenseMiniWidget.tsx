@@ -15,6 +15,13 @@ declare global {
         subtitle: string,
         badge: string
       ) => void;
+      updateWidgetFull?: (
+        amountFormatted: string,
+        subtitle: string,
+        badge: string,
+        monthExpense: string,
+        monthNet: string
+      ) => void;
     };
   }
 }
@@ -22,6 +29,8 @@ declare global {
 interface TodayExpenseMiniWidgetProps {
   transactions: Transaction[];
   safeDailySpend: number;
+  monthExpenseFormatted?: string;
+  monthNetFormatted?: string;
   maskIDR: (val: number) => string;
   language?: "id" | "en";
 }
@@ -29,6 +38,8 @@ interface TodayExpenseMiniWidgetProps {
 export function TodayExpenseMiniWidget({
   transactions,
   safeDailySpend,
+  monthExpenseFormatted = "Rp0",
+  monthNetFormatted = "Rp0",
   maskIDR,
   language = "id",
 }: TodayExpenseMiniWidgetProps) {
@@ -88,21 +99,38 @@ export function TodayExpenseMiniWidget({
   }, [todayExpense, isOverDaily, language]);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && window.MelodiAndroid?.updateTodayWidget) {
+    if (typeof window !== "undefined" && window.MelodiAndroid) {
       try {
         const badge = `MELODI • ${format(new Date(), "dd MMM").toUpperCase()}`;
         const subtitle =
           todayCount > 0 ? `${todayCount} transaksi • ${mood.text}` : mood.text;
-        window.MelodiAndroid.updateTodayWidget(
-          maskIDR(todayExpense),
-          subtitle,
-          badge
-        );
+        if (window.MelodiAndroid.updateWidgetFull) {
+          window.MelodiAndroid.updateWidgetFull(
+            maskIDR(todayExpense),
+            subtitle,
+            badge,
+            monthExpenseFormatted,
+            monthNetFormatted
+          );
+        } else if (window.MelodiAndroid.updateTodayWidget) {
+          window.MelodiAndroid.updateTodayWidget(
+            maskIDR(todayExpense),
+            subtitle,
+            badge
+          );
+        }
       } catch {
         // Ignore bridge errors
       }
     }
-  }, [todayExpense, todayCount, mood.text, maskIDR]);
+  }, [
+    todayExpense,
+    todayCount,
+    mood.text,
+    maskIDR,
+    monthExpenseFormatted,
+    monthNetFormatted,
+  ]);
 
   return (
     <div

@@ -334,6 +334,8 @@ export default function DashboardPage() {
             <TodayExpenseMiniWidget
               transactions={transactions}
               safeDailySpend={capyInsightData.safeDailySpend}
+              monthExpenseFormatted={maskIDR(combined.totalExpenses)}
+              monthNetFormatted={maskIDR(combined.netCashFlow)}
               maskIDR={maskIDR}
               language={language}
             />
