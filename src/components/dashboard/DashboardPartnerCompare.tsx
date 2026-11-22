@@ -98,7 +98,7 @@ export function DashboardPartnerCompare({
                     p.netCashFlow >= 0 ? "bg-d2-mint" : "bg-d2-coral-light"
                   }`}
                 >
-                  Net: {maskCompactIDR(p.netCashFlow)}
+                  Saldo: {maskCompactIDR(p.netCashFlow)}
                 </span>
               </div>
 
@@ -119,9 +119,9 @@ export function DashboardPartnerCompare({
                     fullWidth: false,
                   },
                   {
-                    label: "Selisih (Net)",
+                    label: "Saldo",
                     amount: maskIDR(p.netCashFlow),
-                    sub: `Sisa cuan ${p.fullName.split(" ")[0]}`,
+                    sub: `Sisa saldo ${p.fullName.split(" ")[0]}`,
                     bg: "bg-d2-butter",
                     fullWidth: true,
                   },

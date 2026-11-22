@@ -144,7 +144,7 @@ export function PdfExportPreviewModal({
               </div>
               <div className="rounded-xl border-2 border-d2-dark bg-d2-butter p-2.5 sm:p-3">
                 <p className="text-[10px] font-black uppercase text-d2-dark/80">
-                  Selisih (Net)
+                  Saldo
                 </p>
                 <p className="mt-0.5 font-display text-sm sm:text-base font-black text-d2-dark">
                   {formatIDR(reportData.netCashFlow)}
@@ -182,7 +182,7 @@ export function PdfExportPreviewModal({
                         </p>
                       </div>
                       <div className="rounded-lg bg-white border border-d2-dark/20 px-2 py-1">
-                        <p className="font-bold text-d2-muted">Selisih</p>
+                        <p className="font-bold text-d2-muted">Saldo</p>
                         <p className="font-black text-d2-dark truncate">
                           {formatIDR(p.netCashFlow)}
                         </p>

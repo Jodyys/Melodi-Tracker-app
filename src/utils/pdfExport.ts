@@ -100,7 +100,7 @@ export async function downloadCoupleReportPdf(
       rgb: [255, 168, 163] as [number, number, number], // Coral Light
     },
     {
-      label: "SELISIH (NET)",
+      label: "SALDO",
       value: formatIDR(data.netCashFlow),
       rgb: [255, 228, 107] as [number, number, number], // Butter
     },
@@ -133,7 +133,7 @@ export async function downloadCoupleReportPdf(
   autoTable(doc, {
     startY: currentY + 3,
     margin: { left: margin, right: margin },
-    head: [["Partner", "Pemasukan", "Pengeluaran", "Selisih (Net)", "Aktivitas"]],
+    head: [["Partner", "Pemasukan", "Pengeluaran", "Saldo", "Aktivitas"]],
     body: data.partnerBreakdowns.map((p) => [
       p.fullName,
       formatIDR(p.incomePaid),

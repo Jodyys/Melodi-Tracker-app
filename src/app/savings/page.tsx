@@ -1,22 +1,23 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { addMonths, differenceInCalendarDays, format, parseISO } from "date-fns";
 import {
   Calendar,
   CheckCircle2,
   HeartHandshake,
+  Pencil,
   PiggyBank,
   Plus,
   Sparkles,
   Trash2,
+  X,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { DeleteConfirmationModal } from "@/components/ui/DeleteConfirmationModal";
 import {
-  CapyAiSummaryCard,
   CoralPageHeader,
   NeoCard,
 } from "@/components/ui/NeoDesignSystem";
@@ -29,6 +30,40 @@ import {
   parseIDRInput,
 } from "@/utils/currency";
 import { SavingsGoal } from "@/types/database";
+
+const CUSTOM_DREAM_PRESETS_KEY = "melodi_custom_dream_presets_v1";
+
+interface DreamPresetItem {
+  id?: string;
+  name: string;
+  icon: string;
+  color: string;
+  suggestedTarget: number;
+  isCustom?: boolean;
+}
+
+const DREAM_ICON_OPTIONS = [
+  "Plane",
+  "ShieldCheck",
+  "Laptop",
+  "Heart",
+  "Home",
+  "Car",
+  "Gift",
+  "Sparkles",
+  "Coins",
+  "ShoppingBag",
+];
+
+const DREAM_COLOR_OPTIONS = [
+  "#5CE18B",
+  "#E6F377",
+  "#DFC5FE",
+  "#F47A75",
+  "#FFE46B",
+  "#A3D8FF",
+  "#FFADCC",
+];
 
 export default function SavingsGoalsPage() {
   const {
@@ -65,27 +100,128 @@ export default function SavingsGoalsPage() {
     useState<SavingsGoal | null>(null);
   const [isDeletingGoal, setIsDeletingGoal] = useState<boolean>(false);
 
-  const summary = useMemo(() => {
-    const totalSaved = savingsGoals.reduce(
-      (acc, g) => acc + Math.round(Number(g.current_amount) || 0),
-      0
-    );
-    const totalTarget = savingsGoals.reduce(
-      (acc, g) => acc + Math.round(Number(g.target_amount) || 0),
-      0
-    );
-    const overallPct =
-      totalTarget > 0
-        ? Math.min(100, Math.round((totalSaved / totalTarget) * 100))
-        : 0;
-    return { totalSaved, totalTarget, overallPct };
-  }, [savingsGoals]);
+  // Edit existing goal state
+  const [editingGoal, setEditingGoal] = useState<SavingsGoal | null>(null);
+  const [editName, setEditName] = useState<string>("");
+  const [editTargetDisplay, setEditTargetDisplay] = useState<string>("");
+  const [editCurrentDisplay, setEditCurrentDisplay] = useState<string>("");
+  const [editTargetDate, setEditTargetDate] = useState<string>("");
+  const [editIcon, setEditIcon] = useState<string>("Plane");
+  const [editColor, setEditColor] = useState<string>("#DFC5FE");
+  const [editNotes, setEditNotes] = useState<string>("");
+  const [isSavingEdit, setIsSavingEdit] = useState<boolean>(false);
 
-  const applyPreset = (preset: (typeof SAVINGS_GOAL_PRESETS)[number]) => {
+  // Custom Dream Planner categories (persisted in localStorage)
+  const [customPresets, setCustomPresets] = useState<DreamPresetItem[]>([]);
+  const [isAddCategoryOpen, setIsAddCategoryOpen] = useState<boolean>(false);
+  const [newCatName, setNewCatName] = useState<string>("");
+  const [newCatIcon, setNewCatIcon] = useState<string>("Sparkles");
+  const [newCatColor, setNewCatColor] = useState<string>("#A3D8FF");
+  const [newCatTargetDisplay, setNewCatTargetDisplay] = useState<string>("");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const raw = localStorage.getItem(CUSTOM_DREAM_PRESETS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) setCustomPresets(parsed);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const persistCustomPresets = (next: DreamPresetItem[]) => {
+    setCustomPresets(next);
+    try {
+      localStorage.setItem(CUSTOM_DREAM_PRESETS_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const allPresets: DreamPresetItem[] = [
+    ...SAVINGS_GOAL_PRESETS.map((p) => ({ ...p, isCustom: false })),
+    ...customPresets,
+  ];
+
+  const applyPreset = (preset: DreamPresetItem) => {
     setName(preset.name);
     setSelectedIcon(preset.icon);
     setSelectedColor(preset.color);
-    setTargetDisplay(formatIDRInputDisplay(preset.suggestedTarget));
+    setTargetDisplay(
+      preset.suggestedTarget > 0
+        ? formatIDRInputDisplay(preset.suggestedTarget)
+        : ""
+    );
+  };
+
+  const handleAddCustomCategory = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = newCatName.trim();
+    if (!trimmed) return;
+    const item: DreamPresetItem = {
+      id: `custom-${Date.now()}`,
+      name: trimmed,
+      icon: newCatIcon,
+      color: newCatColor,
+      suggestedTarget: parseIDRInput(newCatTargetDisplay),
+      isCustom: true,
+    };
+    persistCustomPresets([...customPresets, item]);
+    applyPreset(item);
+    setNewCatName("");
+    setNewCatTargetDisplay("");
+    setIsAddCategoryOpen(false);
+    setBanner(`Kategori Dream Planner "${trimmed}" berhasil ditambahkan!`);
+  };
+
+  const handleDeleteCustomCategory = (id?: string) => {
+    if (!id) return;
+    persistCustomPresets(customPresets.filter((c) => c.id !== id));
+  };
+
+  const openEditGoalModal = (goal: SavingsGoal) => {
+    setEditingGoal(goal);
+    setEditName(goal.name);
+    setEditTargetDisplay(formatIDRInputDisplay(goal.target_amount));
+    setEditCurrentDisplay(
+      goal.current_amount > 0 ? formatIDRInputDisplay(goal.current_amount) : ""
+    );
+    setEditTargetDate(goal.target_date || "");
+    setEditIcon(goal.icon || "Plane");
+    setEditColor(goal.color || "#DFC5FE");
+    setEditNotes(goal.notes || "");
+  };
+
+  const handleSaveEditGoal = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingGoal) return;
+    const targetAmount = parseIDRInput(editTargetDisplay);
+    const currentAmount = parseIDRInput(editCurrentDisplay);
+    if (!editName.trim() || targetAmount <= 0) return;
+
+    setIsSavingEdit(true);
+    try {
+      await editSavingsGoal(editingGoal.id, {
+        name: editName.trim(),
+        target_amount: targetAmount,
+        current_amount: currentAmount,
+        target_date: editTargetDate || null,
+        icon: editIcon,
+        color: editColor,
+        notes: editNotes.trim() || null,
+      });
+      setBanner(`Target "${editName.trim()}" berhasil diperbarui!`);
+      setEditingGoal(null);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Gagal memperbarui target."
+      );
+    } finally {
+      setIsSavingEdit(false);
+    }
   };
 
   const handleCreateGoal = async (e: React.FormEvent) => {
@@ -207,46 +343,7 @@ export default function SavingsGoalsPage() {
               </div>
             )}
 
-            {/* 3-COLUMN KPI SUMMARY FOR GOALS */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="rounded-3xl border-[2.5px] border-d2-dark bg-d2-mint p-5 shadow-neo">
-                <p className="text-xs font-extrabold text-d2-dark">
-                  Total Terkumpul ({savingsGoals.length} Target)
-                </p>
-                <p className="mt-1 font-display text-2xl font-black text-d2-dark">
-                  {formatIDR(summary.totalSaved)}
-                </p>
-              </div>
-              <div className="rounded-3xl border-[2.5px] border-d2-dark bg-d2-coral-light p-5 shadow-neo">
-                <p className="text-xs font-extrabold text-d2-dark">
-                  Total Target Impian
-                </p>
-                <p className="mt-1 font-display text-2xl font-black text-d2-dark">
-                  {formatIDR(summary.totalTarget)}
-                </p>
-              </div>
-              <div className="rounded-3xl border-[2.5px] border-d2-dark bg-d2-butter p-5 shadow-neo">
-                <p className="text-xs font-extrabold text-d2-dark">
-                  Progres Gabungan
-                </p>
-                <p className="mt-1 font-display text-2xl font-black text-d2-dark">
-                  {summary.overallPct}% Tercapai
-                </p>
-              </div>
-            </div>
-
-            <CapyAiSummaryCard
-              title="Capy & Bara Dream Coach"
-              message={
-                savingsGoals.length === 0
-                  ? "Pilih salah satu template impian di bawah (Liburan, Dana Darurat, Tabungan Nikah) dan mulai menabung berdua! 💪"
-                  : `Kalian sudah mengumpulkan ${formatIDR(
-                      summary.totalSaved
-                    )} (${summary.overallPct}% dari total target impian). Sedikit demi sedikit lama-lama jadi bukit! 💖`
-              }
-            />
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
               {/* Left Column: Active Goals */}
               <div className="lg:col-span-7 space-y-4">
                 {savingsGoals.length === 0 ? (
@@ -310,14 +407,24 @@ export default function SavingsGoalsPage() {
                             </div>
                           </div>
 
-                          <button
-                            type="button"
-                            onClick={() => setGoalPendingDelete(goal)}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-xl border-2 border-d2-dark bg-d2-coral-light text-d2-dark"
-                            title="Hapus target"
-                          >
-                            <Trash2 size={14} />
-                          </button>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => openEditGoalModal(goal)}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border-2 border-d2-dark bg-d2-butter text-d2-dark shadow-neo-sm active:scale-95 transition-transform duration-75"
+                              title="Edit target"
+                            >
+                              <Pencil size={14} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setGoalPendingDelete(goal)}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border-2 border-d2-dark bg-d2-coral-light text-d2-dark shadow-neo-sm active:scale-95 transition-transform duration-75"
+                              title="Hapus target"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
                         </div>
 
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -452,24 +559,48 @@ export default function SavingsGoalsPage() {
                   </div>
 
                   <div>
-                    <p className="text-xs font-black uppercase tracking-wider text-d2-muted mb-2">
-                      Template Cepat
-                    </p>
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <p className="text-xs font-black uppercase tracking-wider text-d2-muted">
+                        Kategori / Template Cepat
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setIsAddCategoryOpen(true)}
+                        className="inline-flex items-center gap-1 rounded-full border-2 border-d2-dark bg-d2-mint px-2.5 py-0.5 text-[11px] font-black text-d2-dark shadow-neo-sm active:scale-95 transition-transform duration-75"
+                      >
+                        <Plus size={12} strokeWidth={3} />
+                        <span>Kategori</span>
+                      </button>
+                    </div>
                     <div className="grid grid-cols-2 gap-2">
-                      {SAVINGS_GOAL_PRESETS.map((preset) => (
-                        <button
-                          key={preset.name}
-                          type="button"
-                          onClick={() => applyPreset(preset)}
-                          className="flex items-center gap-2 rounded-xl border-2 border-d2-dark bg-d2-cream p-2 text-left text-xs font-black text-d2-dark transition hover:bg-d2-butter"
+                      {allPresets.map((preset) => (
+                        <div
+                          key={preset.id || preset.name}
+                          className="relative flex items-center"
                         >
-                          <CategoryIcon
-                            iconName={preset.icon}
-                            color={preset.color}
-                            size="sm"
-                          />
-                          <span className="truncate">{preset.name}</span>
-                        </button>
+                          <button
+                            type="button"
+                            onClick={() => applyPreset(preset)}
+                            className="w-full flex items-center gap-2 rounded-xl border-2 border-d2-dark bg-d2-cream p-2 pr-6 text-left text-xs font-black text-d2-dark transition hover:bg-d2-butter"
+                          >
+                            <CategoryIcon
+                              iconName={preset.icon}
+                              color={preset.color}
+                              size="sm"
+                            />
+                            <span className="truncate">{preset.name}</span>
+                          </button>
+                          {preset.isCustom && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteCustomCategory(preset.id)}
+                              aria-label={`Hapus kategori ${preset.name}`}
+                              className="absolute right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-d2-coral-light border border-d2-dark text-d2-dark"
+                            >
+                              <X size={10} strokeWidth={3} />
+                            </button>
+                          )}
+                        </div>
                       ))}
                     </div>
                   </div>
@@ -688,6 +819,272 @@ export default function SavingsGoalsPage() {
             }
           }}
         />
+
+        {/* Edit Goal Modal */}
+        {editingGoal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-d2-dark/65 p-3.5">
+            <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl border-[2.5px] border-d2-dark bg-d2-cream p-4 sm:p-6 shadow-neo-lg space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-display text-base sm:text-lg font-black text-d2-dark">
+                  Edit Target Impian
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setEditingGoal(null)}
+                  className="flex h-8 w-8 items-center justify-center rounded-xl border-2 border-d2-dark bg-white text-d2-dark shrink-0"
+                >
+                  <X size={15} />
+                </button>
+              </div>
+
+              <form onSubmit={handleSaveEditGoal} className="space-y-3">
+                <div>
+                  <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+                    Nama Impian
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    className="w-full rounded-xl border-2 border-d2-dark bg-white px-3.5 py-2 text-sm font-extrabold text-d2-dark focus:outline-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+                      Target (IDR)
+                    </label>
+                    <div className="flex items-center rounded-xl border-2 border-d2-dark bg-white px-2.5 py-2">
+                      <span className="text-xs font-black mr-1">Rp</span>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        required
+                        value={editTargetDisplay}
+                        onChange={(e) => {
+                          const num = parseIDRInput(e.target.value);
+                          setEditTargetDisplay(
+                            num > 0 ? formatIDRInputDisplay(num) : ""
+                          );
+                        }}
+                        className="w-full bg-transparent text-xs sm:text-sm font-black text-d2-dark focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+                      Terkumpul (IDR)
+                    </label>
+                    <div className="flex items-center rounded-xl border-2 border-d2-dark bg-white px-2.5 py-2">
+                      <span className="text-xs font-black mr-1">Rp</span>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        value={editCurrentDisplay}
+                        onChange={(e) => {
+                          const num = parseIDRInput(e.target.value);
+                          setEditCurrentDisplay(
+                            num > 0 ? formatIDRInputDisplay(num) : ""
+                          );
+                        }}
+                        className="w-full bg-transparent text-xs sm:text-sm font-black text-d2-dark focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+                    Target Tanggal
+                  </label>
+                  <input
+                    type="date"
+                    value={editTargetDate}
+                    onChange={(e) => setEditTargetDate(e.target.value)}
+                    className="w-full rounded-xl border-2 border-d2-dark bg-white px-3 py-2 text-xs sm:text-sm font-extrabold text-d2-dark focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+                    Pilih Ikon &amp; Warna
+                  </label>
+                  <div className="flex flex-wrap gap-1.5 mb-2">
+                    {DREAM_ICON_OPTIONS.map((ic) => (
+                      <button
+                        key={ic}
+                        type="button"
+                        onClick={() => setEditIcon(ic)}
+                        className={`rounded-xl p-1 border-2 ${
+                          editIcon === ic
+                            ? "border-d2-dark bg-d2-butter"
+                            : "border-transparent bg-white"
+                        }`}
+                      >
+                        <CategoryIcon iconName={ic} color={editColor} size="sm" />
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {DREAM_COLOR_OPTIONS.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => setEditColor(c)}
+                        style={{ backgroundColor: c }}
+                        className={`h-6 w-6 rounded-full border-2 border-d2-dark ${
+                          editColor === c ? "scale-110 ring-2 ring-d2-dark" : ""
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+                    Catatan (Opsional)
+                  </label>
+                  <input
+                    type="text"
+                    value={editNotes}
+                    onChange={(e) => setEditNotes(e.target.value)}
+                    placeholder="Catatan singkat target ini"
+                    className="w-full rounded-xl border-2 border-d2-dark bg-white px-3 py-2 text-xs sm:text-sm font-bold text-d2-dark focus:outline-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditingGoal(null)}
+                    className="rounded-xl border-2 border-d2-dark bg-white py-2.5 text-xs font-black text-d2-dark"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSavingEdit}
+                    className="rounded-xl border-2 border-d2-dark bg-d2-mint py-2.5 text-xs font-black text-d2-dark shadow-neo-sm disabled:opacity-50"
+                  >
+                    {isSavingEdit ? "Menyimpan..." : "Simpan Perubahan"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* Add Custom Dream Planner Category Modal */}
+        {isAddCategoryOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-d2-dark/65 p-3.5">
+            <div className="w-full max-w-sm rounded-3xl border-[2.5px] border-d2-dark bg-d2-cream p-4 sm:p-5 shadow-neo-lg space-y-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-display text-base font-black text-d2-dark">
+                  Tambah Kategori Dream Planner
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setIsAddCategoryOpen(false)}
+                  className="flex h-8 w-8 items-center justify-center rounded-xl border-2 border-d2-dark bg-white text-d2-dark shrink-0"
+                >
+                  <X size={15} />
+                </button>
+              </div>
+
+              <form onSubmit={handleAddCustomCategory} className="space-y-3">
+                <div>
+                  <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+                    Nama Kategori
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Contoh: Beli Motor, Haji/Umroh, Konser"
+                    value={newCatName}
+                    onChange={(e) => setNewCatName(e.target.value)}
+                    className="w-full rounded-xl border-2 border-d2-dark bg-white px-3 py-2 text-xs sm:text-sm font-extrabold text-d2-dark focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+                    Estimasi Target (Opsional)
+                  </label>
+                  <div className="flex items-center rounded-xl border-2 border-d2-dark bg-white px-2.5 py-2">
+                    <span className="text-xs font-black mr-1">Rp</span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="10.000.000"
+                      value={newCatTargetDisplay}
+                      onChange={(e) => {
+                        const num = parseIDRInput(e.target.value);
+                        setNewCatTargetDisplay(
+                          num > 0 ? formatIDRInputDisplay(num) : ""
+                        );
+                      }}
+                      className="w-full bg-transparent text-xs sm:text-sm font-black text-d2-dark focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+                    Ikon Capybara
+                  </label>
+                  <div className="flex flex-wrap gap-1.5 mb-2">
+                    {DREAM_ICON_OPTIONS.map((ic) => (
+                      <button
+                        key={ic}
+                        type="button"
+                        onClick={() => setNewCatIcon(ic)}
+                        className={`rounded-xl p-1 border-2 ${
+                          newCatIcon === ic
+                            ? "border-d2-dark bg-d2-butter"
+                            : "border-transparent bg-white"
+                        }`}
+                      >
+                        <CategoryIcon iconName={ic} color={newCatColor} size="sm" />
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {DREAM_COLOR_OPTIONS.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => setNewCatColor(c)}
+                        style={{ backgroundColor: c }}
+                        className={`h-6 w-6 rounded-full border-2 border-d2-dark ${
+                          newCatColor === c ? "scale-110 ring-2 ring-d2-dark" : ""
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setIsAddCategoryOpen(false)}
+                    className="rounded-xl border-2 border-d2-dark bg-white py-2.5 text-xs font-black text-d2-dark"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    className="rounded-xl border-2 border-d2-dark bg-d2-mint py-2.5 text-xs font-black text-d2-dark shadow-neo-sm"
+                  >
+                    Simpan Kategori
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
       </div>
     </AppShell>
   );

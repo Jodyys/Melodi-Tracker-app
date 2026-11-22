@@ -56,8 +56,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       href: "/dashboard",
       label: t.navDashboard,
       icon: LayoutDashboard,
-      capySrc: "/mascots/capy-orange-hug.png",
-      capyAlt: "Melodi",
+      capySrc: "/mascots/capy-onsen.png",
+      capyAlt: "Melodi Home",
     },
     {
       href: "/statistics",

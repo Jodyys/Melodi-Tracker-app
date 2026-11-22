@@ -30,7 +30,7 @@ export const translations = {
     // KPI & Summary
     pemasukan: "Pemasukan",
     pengeluaran: "Pengeluaran",
-    selisih: "Selisih",
+    selisih: "Saldo",
     totalGabungan: "Total Gabungan",
     pisahPerPartner: "Pisah Per Partner",
     gabunganBerdua: "Gabungan Berdua",
