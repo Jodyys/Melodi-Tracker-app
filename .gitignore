@@ -23,3 +23,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# Android / Gradle build caches
+android-app/.gradle/
+android-app/build/
+android-app/app/build/
+android-app/local.properties
+
