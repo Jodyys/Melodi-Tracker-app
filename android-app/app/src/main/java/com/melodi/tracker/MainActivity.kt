@@ -22,19 +22,28 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private var pendingCameraUri: Uri? = null
 
     private val fileChooserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         val callback = filePathCallback ?: return@registerForActivityResult
         filePathCallback = null
-        val uris = if (result.resultCode == Activity.RESULT_OK && result.data != null) {
-            WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data)
+        val cameraUri = pendingCameraUri
+        pendingCameraUri = null
+
+        val uris = if (result.resultCode == Activity.RESULT_OK) {
+            if (cameraUri != null && (result.data == null || result.data?.data == null)) {
+                arrayOf(cameraUri)
+            } else {
+                WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data)
+            }
         } else {
             null
         }
@@ -82,6 +91,33 @@ class MainActivity : AppCompatActivity() {
                 ): Boolean {
                     this@MainActivity.filePathCallback?.onReceiveValue(null)
                     this@MainActivity.filePathCallback = filePathCallback
+                    pendingCameraUri = null
+
+                    if (fileChooserParams?.isCaptureEnabled == true) {
+                        try {
+                            val photoFile = File.createTempFile("melodi_scan_", ".jpg", cacheDir)
+                            val uri = FileProvider.getUriForFile(
+                                this@MainActivity,
+                                "${packageName}.fileprovider",
+                                photoFile
+                            )
+                            val cameraIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
+                                putExtra(MediaStore.EXTRA_OUTPUT, uri)
+                                addFlags(
+                                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+                                        Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                )
+                            }
+                            if (cameraIntent.resolveActivity(packageManager) != null) {
+                                pendingCameraUri = uri
+                                fileChooserLauncher.launch(cameraIntent)
+                                return true
+                            }
+                        } catch (_: Exception) {
+                            pendingCameraUri = null
+                        }
+                    }
+
                     val intent = fileChooserParams?.createIntent() ?: return false
                     return try {
                         fileChooserLauncher.launch(intent)
