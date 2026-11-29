@@ -689,6 +689,7 @@ export interface TransactionItemCardProps {
   isDeleting?: boolean;
   compact?: boolean;
   walletName?: string;
+  groupedByDay?: boolean;
 }
 
 export function TransactionItemCard({
@@ -712,8 +713,9 @@ export function TransactionItemCard({
   isDeleting = false,
   compact = false,
   walletName,
+  groupedByDay = false,
 }: TransactionItemCardProps) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const isIncome = type === "income";
 
   const renderReactions = () => {
@@ -733,10 +735,11 @@ export function TransactionItemCard({
             <button
               key={emoji}
               type="button"
+              aria-pressed={isMyReaction}
               onClick={() => onReact(emoji)}
               title={`Reaksi ${emoji}`}
               className={cn(
-                "inline-flex items-center gap-0.5 sm:gap-1 rounded-full px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-black transition-transform duration-75 active:scale-90",
+                "inline-flex min-h-10 min-w-10 justify-center sm:min-h-0 sm:min-w-0 items-center gap-0.5 sm:gap-1 rounded-full px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-black transition-transform duration-75 active:scale-90",
                 isMyReaction
                   ? "border-2 border-d2-dark bg-d2-butter shadow-neo-sm scale-105"
                   : count > 0
@@ -813,8 +816,30 @@ export function TransactionItemCard({
     </div>
   );
 
-  if (compact) {
-    return (
+  const mobileRow = (
+    <details className="group min-w-0 border-b border-d2-dark/15 last:border-0 sm:hidden">
+      <summary className="grid cursor-pointer list-none grid-cols-[2rem_minmax(0,1fr)_1rem] items-start gap-x-3 py-3.5 [&::-webkit-details-marker]:hidden">
+        <CategoryIcon iconName={categoryIcon} color={categoryColor} size="sm" />
+        <div className="min-w-0">
+          <p className="font-display text-sm font-bold leading-snug text-d2-dark [overflow-wrap:anywhere]">{description || categoryName}</p>
+          <p className={cn("mt-0.5 font-display text-base font-extrabold tabular-nums [overflow-wrap:anywhere]", isIncome ? "text-emerald-700" : "text-d2-dark")}>{amountFormatted}</p>
+          <p className="mt-1 text-xs leading-relaxed text-d2-muted [overflow-wrap:anywhere]">
+            {categoryName} · {paidByName}{!groupedByDay && ` · ${occurredOnFormatted}`}
+            {scope === "personal" && (language === "en" ? " · Private" : " · Pribadi")}
+          </p>
+        </div>
+        <ChevronDown aria-hidden="true" size={16} className="mt-1 text-d2-muted group-open:rotate-180" />
+      </summary>
+      <div className="mb-3 space-y-2 rounded-xl bg-d2-cream px-3 py-2 text-xs leading-relaxed text-d2-dark [overflow-wrap:anywhere]">
+        <p>{isIncome ? t.diterimaOleh : t.dibayarOleh} {paidByName} · {t.dicatatOleh} {createdByName}</p>
+        <p>{scope === "personal" ? (language === "en" ? "Private" : "Pribadi") : (language === "en" ? "Shared" : "Bersama")}{walletName && ` · ${walletName}`}</p>
+        {renderReactions()}
+        {renderActionButtons("h-11 w-11")}
+      </div>
+    </details>
+  );
+
+  const desktopCard = compact ? (
       <div className="flex flex-col gap-2.5 rounded-2xl border-[2.5px] border-d2-dark bg-white p-3.5 shadow-neo-sm transition hover:-translate-y-0.5 min-w-0">
         {/* Top Row: Icon + Title/Badges + Actions */}
         <div className="flex items-start justify-between gap-2.5 min-w-0">
@@ -872,10 +897,7 @@ export function TransactionItemCard({
           </span>
         </div>
       </div>
-    );
-  }
-
-  return (
+    ) : (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 rounded-2xl border-[2.5px] border-d2-dark bg-white p-3.5 sm:p-4 shadow-neo-sm transition hover:-translate-y-0.5 min-w-0">
       <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
         <CategoryIcon
@@ -931,4 +953,5 @@ export function TransactionItemCard({
       </div>
     </div>
   );
+  return <>{mobileRow}<div className="hidden min-w-0 sm:block">{desktopCard}</div></>;
 }

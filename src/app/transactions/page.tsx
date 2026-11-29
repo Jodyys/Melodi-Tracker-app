@@ -585,7 +585,7 @@ export default function TransactionsPage() {
                   {groupedByDate.map((group) => (
                     <div key={group.dateKey} className="space-y-2.5">
                       {/* Daily Date Header + Total Pemasukan & Pengeluaran Harian */}
-                      <div className="flex items-center justify-between gap-2 rounded-2xl border-2 border-d2-dark bg-d2-cream px-3 py-2 sm:px-4 sm:py-2.5 shadow-neo-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl bg-d2-cream px-3 py-2 sm:border-2 sm:border-d2-dark sm:px-4 sm:shadow-neo-sm">
                         <div className="flex items-center gap-2 min-w-0">
                           <span className="font-display text-xl sm:text-2xl font-black text-d2-dark leading-none tabular-nums">
                             {group.dayNumber}
@@ -600,7 +600,7 @@ export default function TransactionsPage() {
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-3 sm:gap-5 text-right shrink-0">
+                        <div className="flex max-w-full flex-wrap items-center gap-x-3 gap-y-1 sm:gap-5 sm:text-right [overflow-wrap:anywhere]">
                           <div>
                             <p className="text-[9px] font-extrabold uppercase text-d2-muted leading-none">
                               {language === "en" ? "In" : "Masuk"}
@@ -621,7 +621,7 @@ export default function TransactionsPage() {
                       </div>
 
                       {/* Transactions for this Day */}
-                      <div className="space-y-2.5">
+                      <div className="sm:space-y-2.5">
                         {group.items.map((tx) => {
                           const payerName =
                             tx.payer_profile?.full_name?.split(" ")[0] ||
@@ -633,6 +633,7 @@ export default function TransactionsPage() {
                           return (
                             <TransactionItemCard
                               key={tx.id}
+                              groupedByDay
                               id={tx.id}
                               description={tx.description}
                               amountFormatted={`${

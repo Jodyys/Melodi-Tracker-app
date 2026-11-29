@@ -32,7 +32,7 @@ export function DashboardRecentTransactions({
   onReactTransaction,
   language = "id",
 }: DashboardRecentTransactionsProps) {
-  const [txPartnerFilter, setTxPartnerFilter] = useState<string>("split_columns");
+  const [txPartnerFilter, setTxPartnerFilter] = useState<string>("all");
 
   const latestTransactions = transactions.slice(0, 10);
 
@@ -51,7 +51,7 @@ export function DashboardRecentTransactions({
           <h2 className="font-display text-lg sm:text-xl font-black text-d2-dark">
             {language === "en" ? "Recent Couple Transactions" : "Transaksi Terbaru Pasangan"}
           </h2>
-          <p className="text-xs font-bold text-d2-muted">
+          <p className="hidden sm:block text-xs font-bold text-d2-muted">
             {language === "en"
               ? "Transparent view of who paid and who logged each expense"
               : "Transparan menampilkan siapa yang membayar (Dibayar oleh) dan siapa yang mencatat (Dicatat oleh)"}
@@ -81,8 +81,16 @@ export function DashboardRecentTransactions({
         </div>
       </div>
 
-      {/* FILTER BUTTONS / TAB SELECTION */}
-      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 border-b-2 border-d2-dark/10 pb-3">
+      <label className="flex items-center justify-between gap-3 border-b border-d2-dark/15 pb-3 text-sm font-semibold sm:hidden">
+        {language === "en" ? "Show" : "Tampilkan"}
+        <select value={txPartnerFilter} onChange={event => setTxPartnerFilter(event.target.value)}
+          className="min-h-11 min-w-0 max-w-[65%] rounded-xl border border-d2-dark/30 bg-white px-2">
+          <option value="all">{language === "en" ? "Both partners" : "Berdua"}</option>
+          {members.map(member => <option key={member.user_id} value={member.user_id}>{member.profile?.full_name || "Partner"}</option>)}
+          <option value="split_columns">{language === "en" ? "Group by partner" : "Kelompok per pasangan"}</option>
+        </select>
+      </label>
+      <div className="hidden sm:flex sm:flex-row sm:flex-wrap sm:items-center gap-2 border-b-2 border-d2-dark/10 pb-3">
         <span className="text-[11px] font-black text-d2-muted uppercase tracking-wider shrink-0">
           {language === "en" ? "View:" : "Tampilan:"}
         </span>
@@ -229,6 +237,7 @@ export function DashboardRecentTransactions({
                           }${maskIDR(tx.amount)}`}
                           type={tx.type}
                           scope={tx.scope || "shared"}
+                          walletName={tx.wallet_name}
                           categoryName={cat?.name || "Lainnya"}
                           categoryIcon={cat?.icon}
                           categoryColor={cat?.color}
@@ -263,7 +272,10 @@ export function DashboardRecentTransactions({
         </div>
       ) : (
         /* SINGLE COMBINED OR SINGLE FILTERED LIST */
-        <div className="space-y-3">
+        <div className="sm:space-y-3">
+          {txPartnerFilter !== "all" && !transactionsByPartner[txPartnerFilter]?.length && (
+            <p className="py-3 text-sm text-d2-muted">{language === "en" ? "No transactions for this partner." : "Belum ada transaksi untuk pasangan ini."}</p>
+          )}
           {(txPartnerFilter === "all"
             ? latestTransactions
             : (transactionsByPartner[txPartnerFilter] || []).slice(0, 8)
@@ -287,6 +299,7 @@ export function DashboardRecentTransactions({
                 type={tx.type}
                 scope={tx.scope || "shared"}
                 categoryName={cat?.name || "Lainnya"}
+                walletName={tx.wallet_name}
                 categoryIcon={cat?.icon}
                 categoryColor={cat?.color}
                 occurredOnFormatted={format(
