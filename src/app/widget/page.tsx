@@ -35,6 +35,7 @@ export default function MelodiHomeWidgetPage() {
   const currentMonth = format(now, "yyyy-MM");
   const todayShort = format(now, "dd MMM");
 
+  const daysLeft = getDaysInMonth(now) - now.getDate() + 1;
   const { todayExpense, todayCount, safeDailySpend } = useMemo(() => {
     let total = 0;
     let count = 0;
@@ -55,8 +56,6 @@ export default function MelodiHomeWidgetPage() {
       .filter((t) => t.type === "expense")
       .reduce((acc, t) => acc + Math.round(Number(t.amount) || 0), 0);
 
-    const daysInMonth = getDaysInMonth(now);
-    const daysLeft = Math.max(1, daysInMonth - now.getDate() + 1);
     const dailyLimit =
       overallBudget && overallBudget.amount_limit > monthExpense
         ? Math.round((overallBudget.amount_limit - monthExpense) / daysLeft)
@@ -67,7 +66,7 @@ export default function MelodiHomeWidgetPage() {
       todayCount: count,
       safeDailySpend: dailyLimit,
     };
-  }, [transactions, budgets, todayStr, currentMonth, now]);
+  }, [transactions, budgets, todayStr, currentMonth, daysLeft]);
 
   const isOverDaily = safeDailySpend > 0 && todayExpense > safeDailySpend;
   const dailyPct =

@@ -309,7 +309,7 @@ export function parseReceiptText(
   let cleanRecipient = "";
 
   const recipientMatch = text.match(
-    /(?:ke|penerima|tujuan|kepada|transfer to|merchant|nama merchant|nama toko)\s*:?\s*([a-zA-Z0-9\s.,&'-]{3,60})/i
+    /\b(?:ke|penerima|tujuan|kepada|transfer to|merchant|nama merchant|nama toko)\b\s*:?\s*([a-zA-Z0-9\s.,&'-]{3,60})/i
   );
 
   if (recipientMatch && recipientMatch[1]) {

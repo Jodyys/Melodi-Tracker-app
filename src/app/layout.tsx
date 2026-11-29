@@ -41,10 +41,6 @@ export default function RootLayout({
           href="https://fonts.gstatic.com"
           crossOrigin="anonymous"
         />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
-        />
       </head>
       <body className="font-sans bg-d2-cream text-d2-dark antialiased selection:bg-d2-lavender selection:text-d2-dark">
         <PwaRegister />

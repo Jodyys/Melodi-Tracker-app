@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Check, Copy, HeartHandshake, Sparkles, ArrowRightLeft } from "lucide-react";
+import { Check, Copy, Sparkles } from "lucide-react";
 import { CoupleMember, Transaction } from "@/types/database";
 import { CapyAnimatedSticker, PartnerAvatar } from "@/components/ui/BrandLogo";
 import { formatIDR } from "@/utils/currency";

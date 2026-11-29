@@ -181,9 +181,9 @@ export function CategoryManagerModal({
         }
       }
       setConfirmModal(null);
-    } catch (err: any) {
+    } catch (err) {
       console.error("Category action error:", err);
-      setActionError(err?.message || "Terjadi kesalahan saat memproses kategori.");
+      setActionError(err instanceof Error ? err.message : "Terjadi kesalahan saat memproses kategori.");
     } finally {
       setIsProcessing(false);
     }

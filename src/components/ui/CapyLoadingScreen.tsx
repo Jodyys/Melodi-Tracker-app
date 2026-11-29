@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { CapyMiniIcon, CapyMiniVariant, CoupleCapyLoveIllustration } from "@/components/ui/BrandLogo";
-import { HeartHandshake, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 
 const LOADING_MESSAGES: Array<{ text: string; icon: CapyMiniVariant }> = [
   { text: "Menyiapkan ruang cuan Capy & Bara...", icon: "boba" },

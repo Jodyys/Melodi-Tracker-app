@@ -1,0 +1,4 @@
+[mcp_servers.chrome-devtools]
+command = "cmd.exe"
+args = ["/d", "/c", "npx.cmd", "-y", "--package=node@22", "--package=chrome-devtools-mcp@latest", "--", "chrome-devtools-mcp", "--headless", "--isolated", "--no-usage-statistics"]
+startup_timeout_sec = 120

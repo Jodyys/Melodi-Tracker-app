@@ -1,4 +1,5 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
+import type { LocalDatabaseState } from "@/services/melodiService";
 import fs from "fs";
 import path from "path";
 
@@ -13,7 +14,7 @@ function isLocalDbDisabled(): boolean {
   return hasSupabase || process.env.VERCEL === "1";
 }
 
-function readDiskDb(): Record<string, any> {
+function readDiskDb(): LocalDatabaseState {
   if (!fs.existsSync(DB_FILE_PATH)) {
     return {
       users: [],
@@ -44,7 +45,7 @@ function readDiskDb(): Record<string, any> {
   }
 }
 
-function writeDiskDb(db: Record<string, any>) {
+function writeDiskDb(db: LocalDatabaseState) {
   fs.writeFileSync(DB_FILE_PATH, JSON.stringify(db, null, 2), "utf-8");
 }
 
@@ -125,8 +126,9 @@ export async function POST(req: NextRequest) {
     // 1. Explicit Action: Delete Transaction
     if (body && body.action === "delete_transaction" && body.transactionId) {
       const diskDb = readDiskDb();
+      diskDb.deletedTransactionIds = Array.from(new Set([...(diskDb.deletedTransactionIds ?? []), body.transactionId]));
       diskDb.transactions = (diskDb.transactions || []).filter(
-        (t: any) => t.id !== body.transactionId
+        (t) => t.id !== body.transactionId
       );
       writeDiskDb(diskDb);
       return NextResponse.json({ ok: true, deleted: body.transactionId });
@@ -137,7 +139,10 @@ export async function POST(req: NextRequest) {
       const diskDb = readDiskDb();
       const cat = body.category;
       diskDb.categories = diskDb.categories || [];
-      const idx = diskDb.categories.findIndex((c: any) => c.id === cat.id);
+      if (diskDb.deletedCategoryIds?.includes(cat.id)) {
+        return NextResponse.json({ ok: false, error: "Kategori sudah dihapus." }, { status: 409 });
+      }
+      const idx = diskDb.categories.findIndex((c) => c.id === cat.id);
       if (idx !== -1) {
         diskDb.categories[idx] = {
           ...diskDb.categories[idx],
@@ -154,8 +159,9 @@ export async function POST(req: NextRequest) {
     // Explicit Action: Delete Category
     if (body && body.action === "delete_category" && body.categoryId) {
       const diskDb = readDiskDb();
+      diskDb.deletedCategoryIds = Array.from(new Set([...(diskDb.deletedCategoryIds ?? []), body.categoryId]));
       diskDb.categories = (diskDb.categories || []).filter(
-        (c: any) => c.id !== body.categoryId
+        (c) => c.id !== body.categoryId
       );
       writeDiskDb(diskDb);
       return NextResponse.json({ ok: true, deleted: body.categoryId });
@@ -165,23 +171,24 @@ export async function POST(req: NextRequest) {
     if (body && body.db) {
       const existingDb = readDiskDb();
 
-      // If client notified of explicitly deleted IDs, purge them from disk first
-      let currentTransactions = existingDb.transactions || [];
-      if (body.deletedTransactionIds && Array.isArray(body.deletedTransactionIds)) {
-        const delSet = new Set(body.deletedTransactionIds);
-        currentTransactions = currentTransactions.filter((t: any) => !delSet.has(t.id));
-      }
-
+      const incoming: Partial<LocalDatabaseState> = body.db;
+      const deletedTransactions = new Set<string>([
+        ...(existingDb.deletedTransactionIds ?? []), ...(incoming.deletedTransactionIds ?? []),
+        ...(Array.isArray(body.deletedTransactionIds) ? body.deletedTransactionIds : []),
+      ]);
+      const deletedCategories = new Set([...(existingDb.deletedCategoryIds ?? []), ...(incoming.deletedCategoryIds ?? [])]);
       const merged = {
-        users: mergeLists(existingDb.users, body.db.users),
-        profiles: mergeLists(existingDb.profiles, body.db.profiles),
-        couples: mergeLists(existingDb.couples, body.db.couples),
-        couple_members: mergeCoupleMembers(existingDb.couple_members, body.db.couple_members),
-        categories: body.db.categories?.length ? body.db.categories : existingDb.categories,
-        transactions: mergeLists(currentTransactions, body.db.transactions),
-        budgets: mergeLists(existingDb.budgets, body.db.budgets),
-        savings_goals: mergeLists(existingDb.savings_goals, body.db.savings_goals),
-        invitations: mergeLists(existingDb.invitations, body.db.invitations),
+        deletedTransactionIds: Array.from(deletedTransactions),
+        deletedCategoryIds: Array.from(deletedCategories),
+        users: mergeLists(existingDb.users, incoming.users),
+        profiles: mergeLists(existingDb.profiles, incoming.profiles),
+        couples: mergeLists(existingDb.couples, incoming.couples),
+        couple_members: mergeCoupleMembers(existingDb.couple_members, incoming.couple_members),
+        categories: mergeLists(existingDb.categories, incoming.categories).filter(c => !deletedCategories.has(c.id)),
+        transactions: mergeLists(existingDb.transactions, incoming.transactions).filter(t => !deletedTransactions.has(t.id)),
+        budgets: mergeLists(existingDb.budgets, incoming.budgets),
+        savings_goals: mergeLists(existingDb.savings_goals, incoming.savings_goals),
+        invitations: mergeLists(existingDb.invitations, incoming.invitations),
       };
 
       writeDiskDb(merged);

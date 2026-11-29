@@ -10,6 +10,7 @@ import {
   EyeOff,
   HeartHandshake,
   LayoutDashboard,
+  Menu,
   LogOut,
   PiggyBank,
   Plus,
@@ -24,7 +25,6 @@ import {
 import {
   BrandLogo,
   CapyMiniIcon,
-  CoupleCapyLoveIllustration,
   PartnerAvatar,
 } from "@/components/ui/BrandLogo";
 import { CapyLoadingScreen } from "@/components/ui/CapyLoadingScreen";
@@ -34,6 +34,7 @@ import { useLanguage } from "@/hooks/useLanguage";
 import { cn } from "@/utils/cn";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const mobileMenu = React.useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
   const router = useRouter();
   const { language, toggleLanguage, t } = useLanguage();
@@ -282,7 +283,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-2">
             <div className="flex items-center gap-2 lg:hidden min-w-0">
               <Link href="/dashboard" className="shrink-0">
-                <BrandLogo size="sm" showTagline taglineText="Finance Tracker" />
+                <BrandLogo size="sm" />
               </Link>
             </div>
 
@@ -300,7 +301,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               {lastRealtimeEvent && (
-                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-d2-mint border-2 border-d2-dark px-3 py-1 text-xs font-extrabold text-d2-dark shadow-neo-sm">
+                <span className="hidden xl:inline-flex items-center gap-1.5 rounded-full bg-d2-mint border-2 border-d2-dark px-3 py-1 text-xs font-extrabold text-d2-dark shadow-neo-sm">
                   <Radio size={12} />
                   {t.sinkron}: {lastRealtimeEvent.table}
                 </span>
@@ -311,7 +312,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={toggleLanguage}
                 title={language === "id" ? "Switch to English" : "Ganti ke Bahasa Indonesia"}
-                className="inline-flex items-center justify-center gap-1 rounded-full border-2 border-d2-dark bg-white px-2.5 py-1 text-xs font-black text-d2-dark shadow-neo-sm hover:bg-d2-butter transition active:translate-y-0.5"
+                className="hidden lg:inline-flex items-center justify-center gap-1 rounded-full border-2 border-d2-dark bg-white px-2.5 py-1 text-xs font-black text-d2-dark shadow-neo-sm hover:bg-d2-butter transition active:translate-y-0.5"
               >
                 <span>{language === "id" ? "🇮🇩 ID" : "🇬🇧 EN"}</span>
               </button>
@@ -326,14 +327,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     : "Sensor nominal saldo (Mode Privasi)"
                 }
                 className={cn(
-                  "inline-flex items-center justify-center gap-1.5 rounded-full border-2 border-d2-dark h-8 w-8 sm:h-auto sm:w-auto sm:px-3 sm:py-1 text-xs font-extrabold transition shadow-neo-sm",
+                  "inline-flex items-center justify-center gap-1.5 rounded-full border-2 border-d2-dark h-11 w-11 lg:h-auto lg:w-auto lg:px-3 lg:py-1 text-xs font-extrabold transition shadow-neo-sm",
                   isPrivacyMode
                     ? "bg-d2-butter text-d2-dark"
                     : "bg-white text-d2-dark hover:bg-d2-butter"
                 )}
               >
                 {isPrivacyMode ? <EyeOff size={14} /> : <Eye size={14} />}
-                <span className="hidden sm:inline">
+                <span className="hidden lg:inline">
                   {isPrivacyMode ? t.saldoDisensor : t.sensorSaldo}
                 </span>
               </button>
@@ -342,7 +343,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   href="/invite"
                   title="Ruang Pasangan & Kode Undangan"
-                  className="inline-flex items-center gap-1.5 rounded-full border-2 border-d2-dark bg-white px-2 py-1 sm:px-3 text-xs font-extrabold text-d2-dark shadow-neo-sm"
+                  className="hidden lg:inline-flex items-center gap-1.5 rounded-full border-2 border-d2-dark bg-white px-2 py-1 sm:px-3 text-xs font-extrabold text-d2-dark shadow-neo-sm"
                 >
                   <div className="flex -space-x-1.5">
                     <PartnerAvatar profile={profile} size="xs" />
@@ -358,41 +359,38 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     {couple.name}
                   </span>
                 </Link>
-              ) : (
-                <Link
-                  href="/invite"
-                  title="Undang Pasangan"
-                  className="inline-flex lg:hidden items-center gap-1 rounded-full border-2 border-d2-dark bg-d2-butter px-2.5 py-1 text-[11px] font-black text-d2-dark shadow-neo-sm"
-                >
-                  <UserPlus size={13} />
-                  <span>Invite</span>
-                </Link>
-              )}
-
-              <Link
-                href="/notes"
-                title="Catatan & Alarm Pribadi"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-xl border-2 border-d2-dark bg-d2-butter text-d2-dark shadow-neo-sm active:scale-95 transition-transform duration-75"
-              >
+              ) : null}
+              <Link href="/notes" title={language === "id" ? "Catatan" : "Notes"}
+                className="hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-xl border-2 border-d2-dark bg-d2-butter">
                 <StickyNote size={15} />
               </Link>
-
-              <Link
-                href="/settings"
-                title="Pengaturan & Profil"
-                className="inline-flex lg:hidden h-8 w-8 items-center justify-center rounded-xl border-2 border-d2-dark bg-white text-d2-dark shadow-neo-sm"
-              >
-                <Settings size={14} />
-              </Link>
-
-              <button
-                type="button"
-                onClick={handleLogout}
-                title="Keluar Akun"
-                className="inline-flex lg:hidden h-8 w-8 items-center justify-center rounded-xl border-2 border-d2-dark bg-d2-coral-light text-d2-dark shadow-neo-sm"
-              >
-                <LogOut size={14} />
+              <button type="button" aria-haspopup="dialog" onClick={() => mobileMenu.current?.showModal()}
+                className="inline-flex lg:hidden h-11 items-center gap-2 rounded-xl border-2 border-d2-dark bg-white px-3 text-sm font-bold">
+                <Menu size={18} /> Menu
               </button>
+              <dialog ref={mobileMenu} aria-labelledby="mobile-menu-title"
+                className="m-auto w-[min(90vw,24rem)] rounded-2xl border-2 border-d2-dark bg-d2-cream p-4 text-d2-dark backdrop:bg-black/40"
+                onClick={event => { if (event.target === event.currentTarget) mobileMenu.current?.close(); }}>
+                <div className="flex items-center justify-between">
+                  <h2 id="mobile-menu-title" className="font-display text-lg font-bold">Menu</h2>
+                  <button type="button" aria-label={language === "id" ? "Tutup menu" : "Close menu"}
+                    className="grid h-11 w-11 place-items-center" onClick={() => mobileMenu.current?.close()}><X size={20} /></button>
+                </div>
+                <nav className="divide-y divide-d2-dark/15">
+                  {[
+                    { href: "/savings", label: t.navSavings, icon: PiggyBank },
+                    { href: "/invite", label: t.navInvite, icon: UserPlus },
+                    { href: "/notes", label: language === "id" ? "Catatan & alarm" : "Notes & reminders", icon: StickyNote },
+                    { href: "/settings", label: t.navSettings, icon: Settings },
+                  ].map(({ href, label, icon: Icon }) => (
+                    <Link key={href} href={href} onClick={() => mobileMenu.current?.close()}
+                      className="flex min-h-12 items-center gap-3 px-2 font-semibold"><Icon size={18} />{label}</Link>
+                  ))}
+                  <button type="button" onClick={toggleLanguage} className="min-h-12 w-full text-left px-2 font-semibold">
+                    {language === "id" ? "Bahasa: Indonesia (ID / EN)" : "Language: English (ID / EN)"}
+                  </button>
+                </nav>
+              </dialog>
             </div>
           </div>
         </header>

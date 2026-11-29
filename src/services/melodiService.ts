@@ -49,7 +49,9 @@ interface LocalAuthRecord {
   passwordHash: string;
 }
 
-interface LocalDatabaseState {
+export interface LocalDatabaseState {
+  deletedTransactionIds?: string[];
+  deletedCategoryIds?: string[];
   users: LocalAuthRecord[];
   profiles: Profile[];
   couples: Couple[];
@@ -104,14 +106,14 @@ function readLocalDb(): LocalDatabaseState {
     }
     const parsed = JSON.parse(raw) as Partial<LocalDatabaseState>;
     return {
+      deletedTransactionIds: parsed.deletedTransactionIds,
+      deletedCategoryIds: parsed.deletedCategoryIds,
       users: parsed.users ?? [],
       profiles: parsed.profiles ?? [],
       couples: parsed.couples ?? [],
       couple_members: parsed.couple_members ?? [],
       categories:
-        parsed.categories && parsed.categories.length > 0
-          ? parsed.categories
-          : [...DEFAULT_CATEGORIES],
+        parsed.categories ?? [...DEFAULT_CATEGORIES],
       transactions: parsed.transactions ?? [],
       budgets: parsed.budgets ?? [],
       savings_goals: parsed.savings_goals ?? [],
@@ -165,16 +167,17 @@ function mergeLocalDbs(
     return Array.from(map.values());
   };
 
+  const deletedTransactions = new Set([...(base.deletedTransactionIds ?? []), ...(incoming.deletedTransactionIds ?? [])]);
+  const deletedCategories = new Set([...(base.deletedCategoryIds ?? []), ...(incoming.deletedCategoryIds ?? [])]);
   return {
+    deletedTransactionIds: Array.from(deletedTransactions),
+    deletedCategoryIds: Array.from(deletedCategories),
     users: mergeById(base.users, incoming.users ?? []),
     profiles: mergeById(base.profiles, incoming.profiles ?? []),
     couples: mergeById(base.couples, incoming.couples ?? []),
     couple_members: mergeMembers(base.couple_members, incoming.couple_members ?? []),
-    categories:
-      mergeById(base.categories ?? [], incoming.categories ?? []).length > 0
-        ? mergeById(base.categories ?? [], incoming.categories ?? [])
-        : [...DEFAULT_CATEGORIES],
-    transactions: mergeById(base.transactions, incoming.transactions ?? []),
+    categories: mergeById(base.categories, incoming.categories).filter(c => !deletedCategories.has(c.id)),
+    transactions: mergeById(base.transactions, incoming.transactions).filter(t => !deletedTransactions.has(t.id)),
     budgets: mergeById(base.budgets, incoming.budgets ?? []),
     savings_goals: mergeById(base.savings_goals, incoming.savings_goals ?? []),
     invitations: mergeById(base.invitations, incoming.invitations ?? []),
@@ -189,8 +192,19 @@ async function syncFromServerLocalDb(): Promise<LocalDatabaseState> {
     if (!res.ok) return local;
     const json = await res.json();
     if (json && json.exists && json.db) {
-      const merged = mergeLocalDbs(local, json.db);
+      const merged = mergeLocalDbs(readLocalDb(), json.db);
       window.localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(merged));
+      const server: Partial<LocalDatabaseState> = json.db;
+      const pendingDeletes =
+        merged.deletedTransactionIds?.some(id => !server.deletedTransactionIds?.includes(id)) ||
+        merged.deletedCategoryIds?.some(id => !server.deletedCategoryIds?.includes(id));
+      if (pendingDeletes) {
+        await fetch("/api/local-db", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ db: merged }),
+        });
+      }
       return merged;
     } else if (
       local.couples.length > 0 ||
@@ -1677,9 +1691,9 @@ export async function deleteCoupleTransaction(
 
   // Local RLS Engine: Delete locally and explicitly tell server endpoint
   const db = readLocalDb();
-  db.transactions = db.transactions.filter(
-    (t) => !(t.id === transactionId && t.couple_id === coupleId)
-  );
+  if (!db.transactions.some(t => t.id === transactionId && t.couple_id === coupleId)) return;
+  db.deletedTransactionIds = Array.from(new Set([...(db.deletedTransactionIds ?? []), transactionId]));
+  db.transactions = db.transactions.filter(t => t.id !== transactionId);
 
   // Write locally, skip generic sync to avoid race condition revive
   writeLocalDb(
@@ -2339,6 +2353,7 @@ export async function deleteCoupleCategory(
     // Non-blocking in local mode
   }
 
+  db.deletedCategoryIds = Array.from(new Set([...(db.deletedCategoryIds ?? []), categoryId]));
   db.categories = db.categories.filter((c) => c.id !== categoryId);
   writeLocalDb(
     db,
@@ -2522,7 +2537,7 @@ export function subscribeToCoupleWorkspaceRealtime(
       const res = await fetch("/api/local-db", { cache: "no-store" });
       if (!res.ok) return;
       const text = await res.text();
-      if (lastSnapshot && text !== lastSnapshot) {
+      if (text !== lastSnapshot) {
         onEvent({
           table: "transactions",
           eventType: "UPDATE",

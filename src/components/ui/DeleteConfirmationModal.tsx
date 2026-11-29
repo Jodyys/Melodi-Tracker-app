@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { AlertTriangle, Trash2, X } from "lucide-react";
+import { Trash2, X } from "lucide-react";
 import { CapyMiniIcon } from "@/components/ui/BrandLogo";
 
 interface DeleteConfirmationModalProps {

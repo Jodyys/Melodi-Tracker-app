@@ -2,8 +2,8 @@
 
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, KeyRound, Mail, Sparkles, Zap } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { ArrowRight, KeyRound, Mail, Sparkles } from "lucide-react";
 import {
   BrandLogo,
   CapyMiniIcon,
@@ -14,7 +14,6 @@ import { loginWithEmail } from "@/services/melodiService";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
 
 function LoginContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const redirectTarget = searchParams.get("redirect") || "/dashboard";
   const emailParam = searchParams.get("email") || "";

@@ -109,7 +109,9 @@ export function RecurringBillsCard() {
     setPayingId(bill.id);
     setStatusMsg(null);
     try {
-      const dayStr = String(Math.min(28, bill.due_day)).padStart(2, "0");
+      const [year, month] = selectedMonth.split("-").map(Number);
+      const lastDay = new Date(year, month, 0).getDate();
+      const dayStr = String(Math.min(lastDay, bill.due_day)).padStart(2, "0");
       await addTransaction({
         type: "expense",
         scope: bill.scope,

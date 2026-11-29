@@ -63,6 +63,8 @@ export default function TransactionsPage() {
   const [selectedMemberId, setSelectedMemberId] = useState<string>("all");
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all");
   const [specificDate, setSpecificDate] = useState<string>("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const activeFilters = [selectedScope, selectedType, selectedMemberId, selectedCategoryId].filter(value => value !== "all").length + Number(Boolean(specificDate));
   const [viewMode, setViewMode] = useState<"list" | "calendar">("list");
 
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
@@ -389,8 +391,8 @@ export default function TransactionsPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                <div className="lg:col-span-2 flex items-center rounded-2xl border-2 border-d2-dark bg-d2-cream px-3.5 py-2.5">
+              <div className="space-y-3">
+                <div className="flex items-center rounded-2xl border-2 border-d2-dark bg-d2-cream px-3.5 py-2.5">
                   <Search size={16} className="text-d2-muted mr-2 shrink-0" />
                   <input
                     type="text"
@@ -410,88 +412,102 @@ export default function TransactionsPage() {
                   )}
                 </div>
 
-                <select
-                  value={selectedScope}
-                  onChange={(e) =>
-                    setSelectedScope(
-                      e.target.value as "all" | "shared" | "personal"
-                    )
-                  }
-                  className="rounded-2xl border-2 border-d2-dark bg-[#FFFDF7] px-3 py-2.5 text-xs sm:text-sm font-extrabold text-d2-dark focus:outline-none"
-                >
-                  <option value="all">{language === "en" ? "🌐 All Scopes" : "🌐 Semua Cakupan"}</option>
-                  <option value="shared">{language === "en" ? "👥 Shared (Couple)" : "👥 Bersama Pasangan"}</option>
-                  <option value="personal">{language === "en" ? "🔒 Private (Secret)" : "🔒 Pribadi / Rahasia"}</option>
-                </select>
-
-                <select
-                  value={selectedType}
-                  onChange={(e) =>
-                    setSelectedType(
-                      e.target.value as "all" | "expense" | "income"
-                    )
-                  }
-                  className="rounded-2xl border-2 border-d2-dark bg-white px-3 py-2.5 text-xs sm:text-sm font-extrabold text-d2-dark focus:outline-none"
-                >
-                  <option value="all">{language === "en" ? "All Types" : "Semua Tipe"}</option>
-                  <option value="expense">{language === "en" ? "Expenses Only" : "Pengeluaran Saja"}</option>
-                  <option value="income">{language === "en" ? "Income Only" : "Pemasukan Saja"}</option>
-                </select>
-
-                <select
-                  value={selectedMemberId}
-                  onChange={(e) => setSelectedMemberId(e.target.value)}
-                  className="rounded-2xl border-2 border-d2-dark bg-white px-3 py-2.5 text-xs sm:text-sm font-extrabold text-d2-dark focus:outline-none"
-                >
-                  <option value="all">{language === "en" ? "All Partners" : "Semua Partner"}</option>
-                  {members.map((m) => (
-                    <option key={m.user_id} value={m.user_id}>
-                      {m.profile?.full_name || "Partner"}
-                    </option>
-                  ))}
-                </select>
-
-                <select
-                  value={selectedCategoryId}
-                  onChange={(e) => setSelectedCategoryId(e.target.value)}
-                  className="rounded-2xl border-2 border-d2-dark bg-white px-3 py-2.5 text-xs sm:text-sm font-extrabold text-d2-dark focus:outline-none"
-                >
-                  <option value="all">{language === "en" ? "All Categories" : "Semua Kategori"}</option>
-                  {categories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.name} ({cat.type === "income" ? (language === "en" ? "In" : "Masuk") : (language === "en" ? "Out" : "Keluar")})
-                    </option>
-                  ))}
-                </select>
+                <button type="button" aria-expanded={filtersOpen} aria-controls="transaction-filters"
+                  className="sm:hidden flex min-h-11 w-full items-center justify-between rounded-xl border-2 border-d2-dark px-3 text-sm font-bold"
+                  onClick={() => setFiltersOpen(open => !open)}>
+                  <span>{language === "en" ? "Filters" : "Filter transaksi"}{activeFilters > 0 && ` (${activeFilters})`}</span>
+                  <span aria-hidden="true">{filtersOpen ? "-" : "+"}</span>
+                </button>
               </div>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <label className="relative inline-flex items-center gap-2 rounded-xl border-2 border-d2-dark bg-d2-cream px-3 py-2 text-xs font-extrabold text-d2-dark cursor-pointer">
-                  <Calendar size={14} className="text-d2-coral shrink-0" />
-                  <span>
-                    Tanggal Spesifik:{" "}
-                    <strong className="text-d2-dark">
-                      {specificDate
-                        ? format(parseISO(specificDate), "dd MMM yyyy")
-                        : "Semua Tanggal (Ketuk untuk pilih)"}
-                    </strong>
-                  </span>
-                  <input
-                    type="date"
-                    value={specificDate}
-                    onChange={(e) => setSpecificDate(e.target.value)}
-                    className="absolute inset-0 opacity-0 cursor-pointer"
-                  />
-                </label>
-                {specificDate && (
-                  <button
-                    type="button"
-                    onClick={() => setSpecificDate("")}
-                    className="rounded-xl border-2 border-d2-dark bg-d2-coral-light px-3 py-1.5 text-xs font-black text-d2-dark"
+              <div id="transaction-filters" className={filtersOpen ? "space-y-3" : "hidden sm:block space-y-3"}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <select
+                    aria-label={language === "en" ? "Scope" : "Cakupan"}
+                    value={selectedScope}
+                    onChange={(e) =>
+                      setSelectedScope(
+                        e.target.value as "all" | "shared" | "personal"
+                      )
+                    }
+                    className="rounded-2xl border-2 border-d2-dark bg-[#FFFDF7] px-3 py-2.5 text-xs sm:text-sm font-extrabold text-d2-dark focus:outline-none"
                   >
-                    Reset Tanggal
-                  </button>
-                )}
+                    <option value="all">{language === "en" ? "🌐 All Scopes" : "🌐 Semua Cakupan"}</option>
+                    <option value="shared">{language === "en" ? "👥 Shared (Couple)" : "👥 Bersama Pasangan"}</option>
+                    <option value="personal">{language === "en" ? "🔒 Private (Secret)" : "🔒 Pribadi / Rahasia"}</option>
+                  </select>
+
+                  <select
+                    aria-label={language === "en" ? "Type" : "Jenis transaksi"}
+                    value={selectedType}
+                    onChange={(e) =>
+                      setSelectedType(
+                        e.target.value as "all" | "expense" | "income"
+                      )
+                    }
+                    className="rounded-2xl border-2 border-d2-dark bg-white px-3 py-2.5 text-xs sm:text-sm font-extrabold text-d2-dark focus:outline-none"
+                  >
+                    <option value="all">{language === "en" ? "All Types" : "Semua Tipe"}</option>
+                    <option value="expense">{language === "en" ? "Expenses Only" : "Pengeluaran Saja"}</option>
+                    <option value="income">{language === "en" ? "Income Only" : "Pemasukan Saja"}</option>
+                  </select>
+
+                  <select
+                    aria-label={language === "en" ? "Partner" : "Pasangan"}
+                    value={selectedMemberId}
+                    onChange={(e) => setSelectedMemberId(e.target.value)}
+                    className="rounded-2xl border-2 border-d2-dark bg-white px-3 py-2.5 text-xs sm:text-sm font-extrabold text-d2-dark focus:outline-none"
+                  >
+                    <option value="all">{language === "en" ? "All Partners" : "Semua Partner"}</option>
+                    {members.map((m) => (
+                      <option key={m.user_id} value={m.user_id}>
+                        {m.profile?.full_name || "Partner"}
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    aria-label={language === "en" ? "Category" : "Kategori"}
+                    value={selectedCategoryId}
+                    onChange={(e) => setSelectedCategoryId(e.target.value)}
+                    className="rounded-2xl border-2 border-d2-dark bg-white px-3 py-2.5 text-xs sm:text-sm font-extrabold text-d2-dark focus:outline-none"
+                  >
+                    <option value="all">{language === "en" ? "All Categories" : "Semua Kategori"}</option>
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name} ({cat.type === "income" ? (language === "en" ? "In" : "Masuk") : (language === "en" ? "Out" : "Keluar")})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <label className="relative inline-flex items-center gap-2 rounded-xl border-2 border-d2-dark bg-d2-cream px-3 py-2 text-xs font-extrabold text-d2-dark cursor-pointer">
+                    <Calendar size={14} className="text-d2-coral shrink-0" />
+                    <span>
+                      Tanggal Spesifik:{" "}
+                      <strong className="text-d2-dark">
+                        {specificDate
+                          ? format(parseISO(specificDate), "dd MMM yyyy")
+                          : "Semua Tanggal (Ketuk untuk pilih)"}
+                      </strong>
+                    </span>
+                    <input
+                      type="date"
+                      value={specificDate}
+                      onChange={(e) => setSpecificDate(e.target.value)}
+                      className="absolute inset-0 opacity-0 cursor-pointer"
+                    />
+                  </label>
+                  {specificDate && (
+                    <button
+                      type="button"
+                      onClick={() => setSpecificDate("")}
+                      className="rounded-xl border-2 border-d2-dark bg-d2-coral-light px-3 py-1.5 text-xs font-black text-d2-dark"
+                    >
+                      Reset Tanggal
+                    </button>
+                  )}
+                </div>
               </div>
             </NeoCard>
 

@@ -4,23 +4,17 @@ import React, { useRef, useState } from "react";
 import {
   Camera,
   Check,
-  FileText,
   Image as ImageIcon,
   Loader2,
-  RefreshCw,
   Sparkles,
-  UploadCloud,
-  Wand2,
   X,
   Edit2,
 } from "lucide-react";
 import { createWorker } from "tesseract.js";
 import { Category, TransactionType } from "@/types/database";
 import {
-  CapyLaptopIllustration,
   CapyMiniIcon,
 } from "@/components/ui/BrandLogo";
-import { formatIDR } from "@/utils/currency";
 import { parseReceiptText, ParsedReceiptData } from "@/utils/receiptParser";
 import { useLanguage } from "@/hooks/useLanguage";
 import { cn } from "@/utils/cn";
@@ -105,7 +99,7 @@ export function ReceiptScannerModal({
   categories,
   onApplyParsedData,
 }: ReceiptScannerModalProps) {
-  const { language, t } = useLanguage();
+  const { language } = useLanguage();
   const fileGalleryInputRef = useRef<HTMLInputElement>(null);
   const fileCameraInputRef = useRef<HTMLInputElement>(null);
 

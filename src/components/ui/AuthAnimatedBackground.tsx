@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import React from "react";
 
 /**
@@ -29,7 +30,7 @@ export function AuthAnimatedBackground() {
       {/* Floating Neo-Brutalist Mini Stickers & Badges (Visible on Mobile & Desktop) */}
       <div className="absolute top-16 left-3 sm:top-24 sm:left-10 animate-capy-float opacity-85">
         <div className="rounded-2xl border-2 border-d2-dark bg-d2-butter px-2.5 py-1.5 shadow-neo-sm -rotate-6 flex items-center gap-1.5">
-          <img
+          <Image width={36} height={36}
             src="/mascots/capy-boba-love.png"
             alt=""
             className="h-7 w-7 sm:h-9 sm:w-9 object-contain"
@@ -51,7 +52,7 @@ export function AuthAnimatedBackground() {
 
       <div className="absolute bottom-24 left-4 sm:bottom-28 sm:left-14 animate-capy-sip opacity-85">
         <div className="rounded-2xl border-2 border-d2-dark bg-d2-lavender px-2.5 py-1.5 shadow-neo-sm rotate-3 flex items-center gap-1.5">
-          <img
+          <Image width={36} height={36}
             src="/mascots/capy-hold-love.png"
             alt=""
             className="h-7 w-7 sm:h-9 sm:w-9 object-contain"
@@ -64,7 +65,7 @@ export function AuthAnimatedBackground() {
 
       <div className="absolute bottom-16 right-4 sm:bottom-20 sm:right-14 animate-capy-bounce opacity-85">
         <div className="rounded-2xl border-2 border-d2-dark bg-d2-coral-light px-2.5 py-1.5 shadow-neo-sm -rotate-6 flex items-center gap-1.5">
-          <img
+          <Image width={36} height={36}
             src="/mascots/capy-scooter-ride.png"
             alt=""
             className="h-7 w-7 sm:h-9 sm:w-9 object-contain"

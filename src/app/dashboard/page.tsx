@@ -323,7 +323,7 @@ export default function DashboardPage() {
                 { id: "cashflow", label: language === "en" ? "Cash Flow" : "Arus Kas", emoji: "💵" },
                 {
                   id: "partners",
-                  label: language === "en" ? "Wealth & Partner Shares" : "Kekayaan & Porsi Partner",
+                  label: language === "en" ? "Partner shares" : "Porsi pasangan",
                   emoji: "🪙",
                 },
               ]}
