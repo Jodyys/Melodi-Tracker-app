@@ -16,6 +16,7 @@ import {
   Radio,
   Settings,
   Sparkles,
+  StickyNote,
   Target,
   UserPlus,
   X,
@@ -367,6 +368,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <span>Invite</span>
                 </Link>
               )}
+
+              <Link
+                href="/notes"
+                title="Catatan & Alarm Pribadi"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-xl border-2 border-d2-dark bg-d2-butter text-d2-dark shadow-neo-sm active:scale-95 transition-transform duration-75"
+              >
+                <StickyNote size={15} />
+              </Link>
 
               <Link
                 href="/settings"

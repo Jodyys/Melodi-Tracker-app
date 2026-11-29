@@ -293,6 +293,47 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun scheduleNoteReminder(
+            alarmId: Int,
+            title: String,
+            body: String,
+            triggerAtMillis: Long
+        ): Boolean {
+            return try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    val granted = ContextCompat.checkSelfPermission(
+                        this@MainActivity,
+                        Manifest.permission.POST_NOTIFICATIONS
+                    ) == PackageManager.PERMISSION_GRANTED
+                    if (!granted) {
+                        runOnUiThread {
+                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    }
+                }
+                NoteReminderReceiver.schedule(
+                    applicationContext,
+                    alarmId,
+                    title,
+                    body,
+                    triggerAtMillis
+                )
+                true
+            } catch (_: Exception) {
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun cancelNoteReminder(alarmId: Int) {
+            try {
+                NoteReminderReceiver.cancel(applicationContext, alarmId)
+            } catch (_: Exception) {
+                // Ignore cancel errors
+            }
+        }
+
+        @JavascriptInterface
         fun authenticateBiometric() {
             runOnUiThread {
                 try {
