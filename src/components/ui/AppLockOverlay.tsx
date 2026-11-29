@@ -104,7 +104,7 @@ export function AppLockOverlay({ onSignOut }: AppLockOverlayProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-d2-cream p-5 select-none">
+    <div data-app-locked className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-d2-cream p-5 select-none">
       <div className="w-full max-w-xs rounded-3xl border-[2.5px] border-d2-dark bg-white p-6 shadow-neo-lg text-center space-y-5">
         <div className="flex flex-col items-center gap-2">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-d2-dark bg-d2-butter shadow-neo-sm">

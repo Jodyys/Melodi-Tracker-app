@@ -298,6 +298,15 @@ class MainActivity : AppCompatActivity() {
             title: String,
             body: String,
             triggerAtMillis: Long
+        ): Boolean = scheduleNoteAlarm(alarmId, title, body, triggerAtMillis, false)
+
+        @JavascriptInterface
+        fun scheduleDailyNoteReminder(
+            alarmId: Int, title: String, body: String, triggerAtMillis: Long
+        ): Boolean = scheduleNoteAlarm(alarmId, title, body, triggerAtMillis, true)
+
+        private fun scheduleNoteAlarm(
+            alarmId: Int, title: String, body: String, triggerAtMillis: Long, repeatDaily: Boolean
         ): Boolean {
             return try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -316,7 +325,8 @@ class MainActivity : AppCompatActivity() {
                     alarmId,
                     title,
                     body,
-                    triggerAtMillis
+                    triggerAtMillis,
+                    repeatDaily
                 )
                 true
             } catch (_: Exception) {

@@ -583,7 +583,7 @@ export default function TransactionsPage() {
               ) : (
                 <div className="space-y-5">
                   {groupedByDate.map((group) => (
-                    <div key={group.dateKey} className="space-y-2.5">
+                    <div key={group.dateKey} className="space-y-1 rounded-2xl border-2 border-d2-dark/30 bg-white p-3 sm:p-4">
                       {/* Daily Date Header + Total Pemasukan & Pengeluaran Harian */}
                       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl bg-d2-cream px-3 py-2 sm:border-2 sm:border-d2-dark sm:px-4 sm:shadow-neo-sm">
                         <div className="flex items-center gap-2 min-w-0">
@@ -621,7 +621,7 @@ export default function TransactionsPage() {
                       </div>
 
                       {/* Transactions for this Day */}
-                      <div className="sm:space-y-2.5">
+                      <div className="space-y-1">
                         {group.items.map((tx) => {
                           const payerName =
                             tx.payer_profile?.full_name?.split(" ")[0] ||

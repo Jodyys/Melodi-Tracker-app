@@ -283,7 +283,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-2">
             <div className="flex items-center gap-2 lg:hidden min-w-0">
               <Link href="/dashboard" className="shrink-0">
-                <BrandLogo size="sm" />
+                <BrandLogo size="sm" showTagline taglineText={language === "id" ? "Cuan Berdua" : "Couple Finance"} />
               </Link>
             </div>
 
@@ -380,7 +380,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   {[
                     { href: "/savings", label: t.navSavings, icon: PiggyBank },
                     { href: "/invite", label: t.navInvite, icon: UserPlus },
-                    { href: "/notes", label: language === "id" ? "Catatan & alarm" : "Notes & reminders", icon: StickyNote },
+                    { href: "/notes", label: "Notes", icon: StickyNote },
                     { href: "/settings", label: t.navSettings, icon: Settings },
                   ].map(({ href, label, icon: Icon }) => (
                     <Link key={href} href={href} onClick={() => mobileMenu.current?.close()}

@@ -817,7 +817,7 @@ export function TransactionItemCard({
   );
 
   const mobileRow = (
-    <details className="group min-w-0 border-b border-d2-dark/15 last:border-0 sm:hidden">
+    <details className={cn("group min-w-0 sm:hidden", !groupedByDay && "border-b border-d2-dark/15 last:border-0")}>
       <summary className="grid cursor-pointer list-none grid-cols-[2rem_minmax(0,1fr)_1rem] items-start gap-x-3 py-3.5 [&::-webkit-details-marker]:hidden">
         <CategoryIcon iconName={categoryIcon} color={categoryColor} size="sm" />
         <div className="min-w-0">
@@ -898,7 +898,10 @@ export function TransactionItemCard({
         </div>
       </div>
     ) : (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 rounded-2xl border-[2.5px] border-d2-dark bg-white p-3.5 sm:p-4 shadow-neo-sm transition hover:-translate-y-0.5 min-w-0">
+    <div className={cn(
+      "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 min-w-0",
+      groupedByDay ? "py-3" : "rounded-2xl border-[2.5px] border-d2-dark bg-white p-3.5 sm:p-4 shadow-neo-sm transition hover:-translate-y-0.5"
+    )}>
       <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
         <CategoryIcon
           iconName={categoryIcon}

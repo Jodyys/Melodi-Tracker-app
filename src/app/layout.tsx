@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { CoupleWorkspaceProvider } from "@/hooks/useCoupleWorkspace";
 import { LanguageProvider } from "@/hooks/useLanguage";
+import { NoteAlarmPopup } from "@/components/notes/NoteAlarmPopup";
 import { PwaRegister } from "@/components/ui/PwaRegister";
 
 export const viewport: Viewport = {
@@ -44,6 +45,7 @@ export default function RootLayout({
       </head>
       <body className="font-sans bg-d2-cream text-d2-dark antialiased selection:bg-d2-lavender selection:text-d2-dark">
         <PwaRegister />
+        <NoteAlarmPopup />
         <LanguageProvider>
           <CoupleWorkspaceProvider>{children}</CoupleWorkspaceProvider>
         </LanguageProvider>
