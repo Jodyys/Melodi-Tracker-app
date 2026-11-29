@@ -22,6 +22,7 @@ import { DashboardBudgetWidget } from "@/components/dashboard/DashboardBudgetWid
 import { DashboardSavingsWidget } from "@/components/dashboard/DashboardSavingsWidget";
 import { DashboardRecentTransactions } from "@/components/dashboard/DashboardRecentTransactions";
 import { TodayExpenseMiniWidget } from "@/components/dashboard/TodayExpenseMiniWidget";
+import { WalletBalancesCard } from "@/components/dashboard/WalletBalancesCard";
 import { CapyCompanionCard } from "@/components/ui/CapyCompanionCard";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -378,6 +379,12 @@ export default function DashboardPage() {
 
             {/* INTERACTIVE ANIMATED CAPY COMPANION */}
             <CapyCompanionCard initialVariant="scooter" />
+
+            {/* SALDO PER DOMPET & TRANSFER ANTAR DOMPET */}
+            <WalletBalancesCard
+              transactions={transactions}
+              maskIDR={maskIDR}
+            />
 
             {/* STATISTIK SUMMARY CARD */}
             <NeoCard className="p-4 sm:p-6">

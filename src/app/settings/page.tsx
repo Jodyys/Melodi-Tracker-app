@@ -24,6 +24,7 @@ import { CategoryManagerModal } from "@/components/categories/CategoryManagerMod
 import { DeleteConfirmationModal } from "@/components/ui/DeleteConfirmationModal";
 import { PwaInstallBanner } from "@/components/ui/PwaInstallBanner";
 import { WidgetPhotoSettingsCard } from "@/components/settings/WidgetPhotoSettingsCard";
+import { SecurityAndReminderCard } from "@/components/settings/SecurityAndReminderCard";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
 import { useLanguage } from "@/hooks/useLanguage";
 import { AVATAR_PALETTE, cn } from "@/utils/cn";
@@ -443,6 +444,8 @@ export default function SettingsPage() {
               <PwaInstallBanner />
 
               <WidgetPhotoSettingsCard />
+
+              <SecurityAndReminderCard />
 
               <a
                 href="https://drive.google.com/drive/folders/1bbNliNtzupSFbVp_qQ5CvxcO09iXNrZa?usp=drive_link"

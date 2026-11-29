@@ -27,6 +27,7 @@ import {
   PartnerAvatar,
 } from "@/components/ui/BrandLogo";
 import { CapyLoadingScreen } from "@/components/ui/CapyLoadingScreen";
+import { AppLockOverlay } from "@/components/ui/AppLockOverlay";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
 import { useLanguage } from "@/hooks/useLanguage";
 import { cn } from "@/utils/cn";
@@ -121,6 +122,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-d2-cream text-d2-dark flex flex-col lg:flex-row overflow-x-hidden">
+      <AppLockOverlay onSignOut={handleLogout} />
       {/* DESKTOP SIDEBAR */}
       <aside className="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 border-r-[2.5px] border-d2-dark bg-white z-30">
         <div className="p-6 border-b-[2.5px] border-d2-dark bg-d2-cream">

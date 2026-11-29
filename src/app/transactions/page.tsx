@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { TransactionForm } from "@/components/transactions/TransactionForm";
+import { MonthlyCalendarView } from "@/components/transactions/MonthlyCalendarView";
 import {
   CoralPageHeader,
   NeoCard,
@@ -62,6 +63,7 @@ export default function TransactionsPage() {
   const [selectedMemberId, setSelectedMemberId] = useState<string>("all");
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all");
   const [specificDate, setSpecificDate] = useState<string>("");
+  const [viewMode, setViewMode] = useState<"list" | "calendar">("list");
 
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
   const [txToDelete, setTxToDelete] = useState<Transaction | null>(null);
@@ -493,8 +495,58 @@ export default function TransactionsPage() {
               </div>
             </NeoCard>
 
-            {/* TRANSACTIONS LIST */}
-            <NeoCard className="p-5 sm:p-6">
+            {/* TRANSACTIONS LIST / CALENDAR */}
+            <NeoCard className="p-4 sm:p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="inline-flex rounded-xl border-2 border-d2-dark bg-d2-cream p-0.5 shadow-neo-sm">
+                  <button
+                    type="button"
+                    onClick={() => setViewMode("list")}
+                    className={`rounded-lg px-3 py-1 text-xs font-black transition ${
+                      viewMode === "list"
+                        ? "bg-d2-dark text-white"
+                        : "text-d2-dark"
+                    }`}
+                  >
+                    Daftar Harian
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode("calendar")}
+                    className={`rounded-lg px-3 py-1 text-xs font-black transition ${
+                      viewMode === "calendar"
+                        ? "bg-d2-dark text-white"
+                        : "text-d2-dark"
+                    }`}
+                  >
+                    Kalender
+                  </button>
+                </div>
+                {specificDate && (
+                  <button
+                    type="button"
+                    onClick={() => setSpecificDate("")}
+                    className="rounded-lg border-2 border-d2-dark bg-d2-coral-light px-2.5 py-1 text-[11px] font-black text-d2-dark"
+                  >
+                    Semua Tanggal
+                  </button>
+                )}
+              </div>
+
+              {viewMode === "calendar" && (
+                <MonthlyCalendarView
+                  selectedMonth={selectedMonth}
+                  transactions={transactions.filter((tx) =>
+                    selectedScope === "all"
+                      ? true
+                      : (tx.scope || "shared") === selectedScope
+                  )}
+                  selectedDate={specificDate}
+                  onSelectDate={(d) => setSpecificDate(d)}
+                  isPrivacyMode={isPrivacyMode}
+                />
+              )}
+
               {filteredTransactions.length === 0 ? (
                 <div className="rounded-2xl border-2 border-dashed border-d2-dark/30 bg-d2-cream p-10 text-center">
                   <p className="font-display text-lg font-black text-d2-dark">

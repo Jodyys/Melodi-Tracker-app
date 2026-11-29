@@ -1,9 +1,11 @@
 package com.melodi.tracker
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ContentValues
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -22,6 +24,9 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 
 class MainActivity : AppCompatActivity() {
@@ -29,6 +34,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingCameraUri: Uri? = null
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { _ ->
+        // Permission result handled gracefully
+    }
 
     private val fileChooserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -257,6 +268,64 @@ class MainActivity : AppCompatActivity() {
                     ).show()
                 }
                 false
+            }
+        }
+
+        @JavascriptInterface
+        fun setDailyReminder(enabled: Boolean, hour: Int, minute: Int): Boolean {
+            return try {
+                if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    val granted = ContextCompat.checkSelfPermission(
+                        this@MainActivity,
+                        Manifest.permission.POST_NOTIFICATIONS
+                    ) == PackageManager.PERMISSION_GRANTED
+                    if (!granted) {
+                        runOnUiThread {
+                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    }
+                }
+                DailyReminderReceiver.schedule(applicationContext, enabled, hour, minute)
+                true
+            } catch (_: Exception) {
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun authenticateBiometric() {
+            runOnUiThread {
+                try {
+                    val biometricManager = BiometricManager.from(this@MainActivity)
+                    val authenticators =
+                        BiometricManager.Authenticators.BIOMETRIC_WEAK or
+                            BiometricManager.Authenticators.DEVICE_CREDENTIAL
+                    if (biometricManager.canAuthenticate(authenticators) != BiometricManager.BIOMETRIC_SUCCESS) {
+                        return@runOnUiThread
+                    }
+                    val executor = ContextCompat.getMainExecutor(this@MainActivity)
+                    val prompt = BiometricPrompt(
+                        this@MainActivity,
+                        executor,
+                        object : BiometricPrompt.AuthenticationCallback() {
+                            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                                super.onAuthenticationSucceeded(result)
+                                webView.evaluateJavascript(
+                                    "window.__melodiBiometricResult && window.__melodiBiometricResult(true);",
+                                    null
+                                )
+                            }
+                        }
+                    )
+                    val info = BiometricPrompt.PromptInfo.Builder()
+                        .setTitle("Buka Kunci Melodi")
+                        .setSubtitle("Gunakan sidik jari atau kunci layar HP")
+                        .setAllowedAuthenticators(authenticators)
+                        .build()
+                    prompt.authenticate(info)
+                } catch (_: Exception) {
+                    // Fallback to 4-digit PIN inside web UI
+                }
             }
         }
     }
