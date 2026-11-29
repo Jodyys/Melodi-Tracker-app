@@ -116,6 +116,7 @@ export default function TransactionsPage() {
     periodMode,
     specificDate,
     selectedMonth,
+    selectedScope,
     selectedType,
     selectedMemberId,
     selectedCategoryId,
@@ -126,6 +127,75 @@ export default function TransactionsPage() {
     () => calculateCombinedTotals(filteredTransactions),
     [filteredTransactions]
   );
+
+  const groupedByDate = useMemo(() => {
+    const ID_DAYS = [
+      "Minggu",
+      "Senin",
+      "Selasa",
+      "Rabu",
+      "Kamis",
+      "Jumat",
+      "Sabtu",
+    ];
+    const EN_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+    const map = new Map<
+      string,
+      {
+        dateKey: string;
+        dayNumber: string;
+        monthYear: string;
+        dayName: string;
+        totalIncome: number;
+        totalExpense: number;
+        items: Transaction[];
+      }
+    >();
+
+    for (const tx of filteredTransactions) {
+      const dateKey = (tx.occurred_on || "").slice(0, 10) || "unknown";
+      let group = map.get(dateKey);
+      if (!group) {
+        let dayNumber = "--";
+        let monthYear = "";
+        let dayName = "";
+        try {
+          const parsed = parseISO(dateKey);
+          dayNumber = format(parsed, "dd");
+          monthYear = format(parsed, "MM.yyyy");
+          dayName =
+            language === "en"
+              ? EN_DAYS[parsed.getDay()]
+              : ID_DAYS[parsed.getDay()];
+        } catch {
+          dayNumber = dateKey;
+        }
+        group = {
+          dateKey,
+          dayNumber,
+          monthYear,
+          dayName,
+          totalIncome: 0,
+          totalExpense: 0,
+          items: [],
+        };
+        map.set(dateKey, group);
+      }
+
+      const amt = Math.round(Number(tx.amount) || 0);
+      if (tx.type === "income") {
+        group.totalIncome += amt;
+      } else {
+        group.totalExpense += amt;
+      }
+      group.items.push(tx);
+    }
+
+    return Array.from(map.values()).sort((a, b) =>
+      b.dateKey.localeCompare(a.dateKey)
+    );
+  }, [filteredTransactions, language]);
 
   const handleUpdateTransaction = async (values: TransactionFormValues) => {
     if (!editingTx) return;
@@ -443,42 +513,89 @@ export default function TransactionsPage() {
                   </Link>
                 </div>
               ) : (
-                <div className="space-y-3">
-                  {filteredTransactions.map((tx) => {
-                    const payerName =
-                      tx.payer_profile?.full_name?.split(" ")[0] || "Partner";
-                    const creatorName =
-                      tx.creator_profile?.full_name?.split(" ")[0] || "Partner";
+                <div className="space-y-5">
+                  {groupedByDate.map((group) => (
+                    <div key={group.dateKey} className="space-y-2.5">
+                      {/* Daily Date Header + Total Pemasukan & Pengeluaran Harian */}
+                      <div className="flex items-center justify-between gap-2 rounded-2xl border-2 border-d2-dark bg-d2-cream px-3 py-2 sm:px-4 sm:py-2.5 shadow-neo-sm">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="font-display text-xl sm:text-2xl font-black text-d2-dark leading-none tabular-nums">
+                            {group.dayNumber}
+                          </span>
+                          <div className="flex flex-col leading-tight">
+                            <span className="text-[10px] font-bold text-d2-muted tabular-nums">
+                              {group.monthYear}
+                            </span>
+                            <span className="inline-flex w-fit rounded-md border border-d2-dark bg-d2-dark px-1.5 py-0.5 text-[9.5px] font-black text-white leading-none mt-0.5">
+                              {group.dayName}
+                            </span>
+                          </div>
+                        </div>
 
-                    return (
-                      <TransactionItemCard
-                        key={tx.id}
-                        id={tx.id}
-                        description={tx.description}
-                        amountFormatted={`${
-                          tx.type === "income" ? "+" : "-"
-                        }${maskIDR(tx.amount)}`}
-                        type={tx.type}
-                        scope={tx.scope || "shared"}
-                        categoryName={tx.category?.name || "Kategori"}
-                        categoryIcon={tx.category?.icon}
-                        categoryColor={tx.category?.color}
-                        occurredOnFormatted={format(
-                          parseISO(tx.occurred_on),
-                          "dd MMM yyyy"
-                        )}
-                        paidByName={payerName}
-                        paidByEmoji={tx.payer_profile?.avatar_emoji}
-                        createdByName={creatorName}
-                        reactions={tx.reactions}
-                        onReact={(emoji) => reactToTransaction(tx.id, emoji)}
-                        currentUserId={profile?.id}
-                        onEdit={() => setEditingTx(tx)}
-                        onDelete={(id) => handleDeleteTransaction(id)}
-                        walletName={tx.wallet_name}
-                      />
-                    );
-                  })}
+                        <div className="flex items-center gap-3 sm:gap-5 text-right shrink-0">
+                          <div>
+                            <p className="text-[9px] font-extrabold uppercase text-d2-muted leading-none">
+                              {language === "en" ? "In" : "Masuk"}
+                            </p>
+                            <p className="font-display text-xs sm:text-sm font-black text-[#0D7A3E] tabular-nums mt-0.5">
+                              {maskIDR(group.totalIncome)}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[9px] font-extrabold uppercase text-d2-muted leading-none">
+                              {language === "en" ? "Out" : "Keluar"}
+                            </p>
+                            <p className="font-display text-xs sm:text-sm font-black text-[#D9383A] tabular-nums mt-0.5">
+                              {maskIDR(group.totalExpense)}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Transactions for this Day */}
+                      <div className="space-y-2.5">
+                        {group.items.map((tx) => {
+                          const payerName =
+                            tx.payer_profile?.full_name?.split(" ")[0] ||
+                            "Partner";
+                          const creatorName =
+                            tx.creator_profile?.full_name?.split(" ")[0] ||
+                            "Partner";
+
+                          return (
+                            <TransactionItemCard
+                              key={tx.id}
+                              id={tx.id}
+                              description={tx.description}
+                              amountFormatted={`${
+                                tx.type === "income" ? "+" : "-"
+                              }${maskIDR(tx.amount)}`}
+                              type={tx.type}
+                              scope={tx.scope || "shared"}
+                              categoryName={tx.category?.name || "Kategori"}
+                              categoryIcon={tx.category?.icon}
+                              categoryColor={tx.category?.color}
+                              occurredOnFormatted={format(
+                                parseISO(tx.occurred_on),
+                                "dd MMM yyyy"
+                              )}
+                              paidByName={payerName}
+                              paidByEmoji={tx.payer_profile?.avatar_emoji}
+                              createdByName={creatorName}
+                              reactions={tx.reactions}
+                              onReact={(emoji) =>
+                                reactToTransaction(tx.id, emoji)
+                              }
+                              currentUserId={profile?.id}
+                              onEdit={() => setEditingTx(tx)}
+                              onDelete={(id) => handleDeleteTransaction(id)}
+                              walletName={tx.wallet_name}
+                            />
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
             </NeoCard>
