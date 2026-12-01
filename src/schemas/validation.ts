@@ -65,7 +65,7 @@ export const transactionSchema = z.object({
   type: z.enum(["income", "expense"], {
     required_error: "Please select transaction type",
   }),
-  scope: z.enum(["shared", "personal"]).default("personal"),
+  scope: z.enum(["shared", "personal"]).default("shared"),
   amount: z
     .number({
       required_error: "Amount is required",

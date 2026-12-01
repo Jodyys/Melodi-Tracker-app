@@ -101,6 +101,7 @@ export interface SavingsGoal {
   created_at: string;
   updated_at: string;
   /** Cumulative savings contribution per partner user ID */
+  withdrawn_amount?: number;
   contributions?: Record<string, number>;
 }
 

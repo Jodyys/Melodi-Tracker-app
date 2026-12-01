@@ -273,7 +273,7 @@ export function SummaryKpiGrid({
             </span>
             <span className="text-xs font-bold text-d2-muted">
               {kpiMode === "combined"
-                ? "(Total Berdua + Rincian Porsi)"
+                ? "(Transaksi bersama)"
                 : `(Khusus Porsi ${selectedPartner?.name.split(" ")[0]})`}
             </span>
           </div>

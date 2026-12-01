@@ -91,6 +91,8 @@ export default function SavingsGoalsPage() {
   const [activeGoalForContribution, setActiveGoalForContribution] =
     useState<SavingsGoal | null>(null);
   const [contributionDisplay, setContributionDisplay] = useState<string>("");
+  const [savingMovement, setSavingMovement] = useState(false);
+  const [movementError, setMovementError] = useState("");
   const [contributionMode, setContributionMode] = useState<"add" | "withdraw">(
     "add"
   );
@@ -212,7 +214,7 @@ export default function SavingsGoalsPage() {
         icon: editIcon,
         color: editColor,
         notes: editNotes.trim() || undefined,
-      });
+      }, editingGoal.updated_at);
       setBanner(`Target "${editName.trim()}" berhasil diperbarui!`);
       setEditingGoal(null);
     } catch (err) {
@@ -269,30 +271,37 @@ export default function SavingsGoalsPage() {
 
   const handleContributionSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeGoalForContribution) return;
-
+    if (!activeGoalForContribution || !profile || savingMovement) return;
+    const goal = activeGoalForContribution;
     const delta = parseIDRInput(contributionDisplay);
     if (delta <= 0) return;
-
-    const nextAmount =
-      contributionMode === "add"
-        ? activeGoalForContribution.current_amount + delta
-        : Math.max(0, activeGoalForContribution.current_amount - delta);
-
-    const prevContribs = activeGoalForContribution.contributions || {};
-    const nextContribs = { ...prevContribs };
-    if (profile?.id) {
-      const prevUserAmt = nextContribs[profile.id] || 0;
-      nextContribs[profile.id] =
-        contributionMode === "add"
-          ? prevUserAmt + delta
-          : Math.max(0, prevUserAmt - delta);
+    const withdrawing = contributionMode === "withdraw";
+    if (withdrawing && delta > goal.current_amount) {
+      setMovementError("Jumlah penarikan melebihi saldo tabungan.");
+      return;
     }
-
-    await editSavingsGoal(activeGoalForContribution.id, {
-      current_amount: nextAmount,
-      contributions: nextContribs,
-    });
+    setMovementError("");
+    setSavingMovement(true);
+    try {
+      const update = withdrawing
+        ? {
+            current_amount: goal.current_amount - delta,
+            withdrawn_amount: Number(goal.withdrawn_amount ?? 0) + delta,
+          }
+        : {
+            current_amount: goal.current_amount + delta,
+            contributions: {
+              ...goal.contributions,
+              [profile.id]: (goal.contributions?.[profile.id] ?? 0) + delta,
+            },
+          };
+      await editSavingsGoal(goal.id, update, goal.updated_at);
+    } catch (error) {
+      setMovementError(error instanceof Error ? error.message : "Gagal menyimpan perubahan.");
+      return;
+    } finally {
+      setSavingMovement(false);
+    }
 
     setBanner(
       `${
@@ -456,6 +465,12 @@ export default function SavingsGoalsPage() {
                           </div>
                         </div>
 
+                        {!!goal.withdrawn_amount && (
+                          <p className="text-xs font-bold text-d2-muted">
+                            Total ditarik dari tabungan: {formatIDR(goal.withdrawn_amount)}
+                          </p>
+                        )}
+
                         {/* Partner Contribution Breakdown */}
                         {goal.contributions && Object.keys(goal.contributions).length > 0 && (
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -515,6 +530,7 @@ export default function SavingsGoalsPage() {
                               type="button"
                               onClick={() => {
                                 setActiveGoalForContribution(goal);
+                                setMovementError("");
                                 setContributionMode("add");
                                 setContributionDisplay("");
                               }}
@@ -529,6 +545,7 @@ export default function SavingsGoalsPage() {
                                 type="button"
                                 onClick={() => {
                                   setActiveGoalForContribution(goal);
+                                  setMovementError("");
                                   setContributionMode("withdraw");
                                   setContributionDisplay("");
                                 }}
@@ -735,6 +752,7 @@ export default function SavingsGoalsPage() {
               </p>
 
               <form onSubmit={handleContributionSubmit} className="space-y-4">
+                {movementError && <p role="alert" className="text-sm font-bold text-red-700">{movementError}</p>}
                 <div className="flex items-center rounded-2xl border-2 border-d2-dark bg-d2-cream px-4 py-3">
                   <span className="font-display text-lg font-black mr-2">
                     Rp
@@ -781,6 +799,7 @@ export default function SavingsGoalsPage() {
                   </button>
                   <button
                     type="submit"
+                    disabled={savingMovement}
                     className="rounded-2xl border-2 border-d2-dark bg-d2-mint px-5 py-2.5 font-display text-xs font-black text-d2-dark shadow-neo-sm"
                   >
                     {contributionMode === "add"

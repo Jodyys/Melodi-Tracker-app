@@ -2053,7 +2053,9 @@ export async function updateCoupleSavingsGoal(
     color: string;
     notes: string;
     contributions: Record<string, number>;
-  }>
+    withdrawn_amount: number;
+  }>,
+  expectedUpdatedAt?: string
 ): Promise<SavingsGoal> {
   const supabase = getSupabaseBrowserClient();
 
@@ -2069,16 +2071,15 @@ export async function updateCoupleSavingsGoal(
   if (updates.icon !== undefined) patch.icon = updates.icon;
   if (updates.color !== undefined) patch.color = updates.color;
   if (updates.notes !== undefined) patch.notes = updates.notes.trim();
+  if (updates.withdrawn_amount !== undefined) patch.withdrawn_amount = updates.withdrawn_amount;
   if (updates.contributions !== undefined) patch.contributions = updates.contributions;
 
   if (supabase) {
-    const { data, error } = await supabase
-      .from("savings_goals")
-      .update(patch)
-      .eq("id", goalId)
-      .eq("couple_id", coupleId)
-      .select("*")
-      .single();
+    let query = supabase.from("savings_goals").update(patch)
+      .eq("id", goalId).eq("couple_id", coupleId);
+    if (expectedUpdatedAt) query = query.eq("updated_at", expectedUpdatedAt);
+    const { data, error } = await query.select("*").maybeSingle();
+    if (!error && !data) throw new Error("Saldo berubah. Buka ulang target dan coba lagi.");
 
     if (error) throw new Error(error.message);
     return {
@@ -2096,6 +2097,9 @@ export async function updateCoupleSavingsGoal(
     (g) => g.id === goalId && g.couple_id === coupleId
   );
   if (idx === -1) throw new Error("Savings goal not found.");
+
+  if (expectedUpdatedAt && db.savings_goals[idx].updated_at !== expectedUpdatedAt)
+    throw new Error("Saldo berubah. Buka ulang target dan coba lagi.");
 
   db.savings_goals[idx] = {
     ...db.savings_goals[idx],

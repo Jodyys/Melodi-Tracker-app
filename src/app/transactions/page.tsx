@@ -59,7 +59,7 @@ export default function TransactionsPage() {
   >("all");
   const [selectedScope, setSelectedScope] = useState<
     "all" | "shared" | "personal"
-  >("all");
+  >("shared");
   const [selectedMemberId, setSelectedMemberId] = useState<string>("all");
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all");
   const [specificDate, setSpecificDate] = useState<string>("");

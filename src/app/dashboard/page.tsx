@@ -22,7 +22,6 @@ import { DashboardBudgetWidget } from "@/components/dashboard/DashboardBudgetWid
 import { DashboardSavingsWidget } from "@/components/dashboard/DashboardSavingsWidget";
 import { DashboardRecentTransactions } from "@/components/dashboard/DashboardRecentTransactions";
 import { TodayExpenseMiniWidget } from "@/components/dashboard/TodayExpenseMiniWidget";
-import { WalletBalancesCard } from "@/components/dashboard/WalletBalancesCard";
 import { CapyCompanionCard } from "@/components/ui/CapyCompanionCard";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -87,23 +86,28 @@ export default function DashboardPage() {
     }
   };
 
+  const sharedTransactions = useMemo(
+    () => transactions.filter((tx) => tx.scope !== "personal"),
+    [transactions]
+  );
+
   const monthTransactions = useMemo(() => {
-    if (periodMode === "all") return transactions;
+    if (periodMode === "all") return sharedTransactions;
     const [selYear, selMonthNum] = selectedMonth.split("-").map(Number);
     if (periodMode === "year") {
-      return transactions.filter((tx) =>
+      return sharedTransactions.filter((tx) =>
         tx.occurred_on.startsWith(`${selYear}-`)
       );
     }
     if (periodMode === "quarter") {
       const targetQuarter = Math.floor((selMonthNum - 1) / 3);
-      return transactions.filter((tx) => {
+      return sharedTransactions.filter((tx) => {
         const [y, m] = tx.occurred_on.split("-").map(Number);
         return y === selYear && Math.floor((m - 1) / 3) === targetQuarter;
       });
     }
-    return filterTransactionsByMonth(transactions, selectedMonth);
-  }, [transactions, selectedMonth, periodMode]);
+    return filterTransactionsByMonth(sharedTransactions, selectedMonth);
+  }, [sharedTransactions, selectedMonth, periodMode]);
 
   const combined = useMemo(
     () => calculateCombinedTotals(monthTransactions),
@@ -333,7 +337,7 @@ export default function DashboardPage() {
 
             {/* TODAY'S EXPENSE MINI CAPY WIDGET */}
             <TodayExpenseMiniWidget
-              transactions={transactions}
+              transactions={sharedTransactions}
               safeDailySpend={capyInsightData.safeDailySpend}
               monthExpenseFormatted={maskIDR(combined.totalExpenses)}
               monthNetFormatted={maskIDR(combined.netCashFlow)}
@@ -379,12 +383,6 @@ export default function DashboardPage() {
 
             {/* INTERACTIVE ANIMATED CAPY COMPANION */}
             <CapyCompanionCard initialVariant="scooter" />
-
-            {/* SALDO PER DOMPET & TRANSFER ANTAR DOMPET */}
-            <WalletBalancesCard
-              transactions={transactions}
-              maskIDR={maskIDR}
-            />
 
             {/* STATISTIK SUMMARY CARD */}
             <NeoCard className="p-4 sm:p-6">
@@ -473,7 +471,7 @@ export default function DashboardPage() {
 
             {/* RECENT TRANSACTIONS COMPONENT */}
             <DashboardRecentTransactions
-              transactions={transactions}
+              transactions={sharedTransactions}
               members={members}
               categories={categories}
               currentUserId={profile?.id}

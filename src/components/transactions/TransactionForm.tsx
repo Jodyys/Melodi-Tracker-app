@@ -211,7 +211,7 @@ export function TransactionForm({
     resolver: zodResolver(transactionSchema),
     defaultValues: {
       type: defaultType,
-      scope: initialTransaction?.scope ?? "personal",
+      scope: initialTransaction?.scope ?? "shared",
       amount: initialTransaction?.amount ?? 0,
       category_id: defaultCategory,
       paid_by: initialTransaction?.paid_by ?? currentProfile.id,

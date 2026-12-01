@@ -158,7 +158,9 @@ interface CoupleWorkspaceContextValue {
       color: string;
       notes: string;
       contributions: Record<string, number>;
-    }>
+      withdrawn_amount: number;
+    }>,
+    expectedUpdatedAt?: string
   ) => Promise<SavingsGoal>;
   removeSavingsGoal: (goalId: string) => Promise<void>;
   saveProfile: (updates: {
@@ -600,18 +602,11 @@ export function CoupleWorkspaceProvider({
   const editSavingsGoal = useCallback(
     async (
       goalId: string,
-      updates: Partial<{
-        name: string;
-        target_amount: number;
-        current_amount: number;
-        target_date: string | null;
-        icon: string;
-        color: string;
-        notes: string;
-      }>
+      updates: Parameters<typeof updateCoupleSavingsGoal>[2],
+      expectedUpdatedAt?: string
     ) => {
       if (!couple) throw new Error("No active couple workspace.");
-      const goal = await updateCoupleSavingsGoal(couple.id, goalId, updates);
+      const goal = await updateCoupleSavingsGoal(couple.id, goalId, updates, expectedUpdatedAt);
       await loadData(true);
       return goal;
     },
