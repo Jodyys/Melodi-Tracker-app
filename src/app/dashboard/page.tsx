@@ -337,7 +337,9 @@ export default function DashboardPage() {
 
             {/* TODAY'S EXPENSE MINI CAPY WIDGET */}
             <TodayExpenseMiniWidget
-              transactions={sharedTransactions}
+              transactions={transactions.filter(
+                (tx) => tx.paid_by === profile?.id
+              )}
               safeDailySpend={capyInsightData.safeDailySpend}
               monthExpenseFormatted={maskIDR(combined.totalExpenses)}
               monthNetFormatted={maskIDR(combined.netCashFlow)}
