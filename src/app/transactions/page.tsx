@@ -344,7 +344,24 @@ export default function TransactionsPage() {
         ) : (
           <>
             {/* 3-COLUMN KPI SUMMARY */}
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Tampilkan transaksi per orang">
+              {[{ id: "all", name: "Semua" }, ...members.map((member) => ({
+                id: member.user_id,
+                name: member.profile?.full_name || "Partner",
+              }))].map((person) => (
+                <button
+                  key={person.id}
+                  type="button"
+                  aria-pressed={selectedMemberId === person.id}
+                  onClick={() => setSelectedMemberId(person.id)}
+                  className={`rounded-xl border-2 border-d2-dark px-4 py-2 text-sm font-black ${selectedMemberId === person.id ? "bg-d2-dark text-white" : "bg-white text-d2-dark"}`}
+                >
+                  {person.name}
+                </button>
+              ))}
+            </div>
             <SummaryKpiGrid
+              ownerLabel={selectedMemberId === "all" ? "Total Berdua" : members.find((member) => member.user_id === selectedMemberId)?.profile?.full_name || "Partner"}
               incomeFormatted={maskIDR(filteredSummary.totalIncome)}
               expenseFormatted={maskIDR(filteredSummary.totalExpenses)}
               netFormatted={maskIDR(filteredSummary.netCashFlow)}

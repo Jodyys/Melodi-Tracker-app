@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -210,6 +210,7 @@ export interface SummaryKpiPartnerItem {
 }
 
 interface SummaryKpiGridProps {
+  ownerLabel?: string;
   incomeFormatted?: string;
   expenseFormatted?: string;
   netFormatted?: string;
@@ -225,6 +226,7 @@ interface SummaryKpiGridProps {
 }
 
 export function SummaryKpiGrid({
+  ownerLabel = "Total Berdua",
   incomeFormatted,
   expenseFormatted,
   netFormatted,
@@ -324,7 +326,7 @@ export function SummaryKpiGrid({
                 {effectiveIncomeLabel}
               </p>
               <span className="rounded-full border border-d2-dark bg-white/90 px-2 py-0.5 text-[10px] font-black text-d2-dark">
-                {selectedPartner ? selectedPartner.name.split(" ")[0] : "Total Berdua"}
+                {selectedPartner ? selectedPartner.name.split(" ")[0] : ownerLabel}
               </span>
             </div>
 
@@ -357,7 +359,7 @@ export function SummaryKpiGrid({
                 {effectiveExpenseLabel}
               </p>
               <span className="rounded-full border border-d2-dark bg-white/90 px-2 py-0.5 text-[10px] font-black text-d2-dark">
-                {selectedPartner ? selectedPartner.name.split(" ")[0] : "Total Berdua"}
+                {selectedPartner ? selectedPartner.name.split(" ")[0] : ownerLabel}
               </span>
             </div>
 
@@ -404,7 +406,7 @@ export function SummaryKpiGrid({
                 )}
               </div>
               <span className="rounded-full border border-d2-dark bg-white/90 px-2 py-0.5 text-[10px] font-black text-d2-dark">
-                {selectedPartner ? selectedPartner.name.split(" ")[0] : "Total Berdua"}
+                {selectedPartner ? selectedPartner.name.split(" ")[0] : ownerLabel}
               </span>
             </div>
 
