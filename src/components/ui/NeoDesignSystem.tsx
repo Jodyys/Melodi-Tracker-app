@@ -243,7 +243,7 @@ export function SummaryKpiGrid({
   const { t } = useLanguage();
   const effectiveIncomeLabel = incomeLabel || t.pemasukan;
   const effectiveExpenseLabel = expenseLabel || t.pengeluaran;
-  const effectiveNetLabel = netLabel || "Sisa Saldo Kas";
+  const effectiveNetLabel = netLabel || "Sisa Saldo";
   // Default to clean "combined" view
   const [kpiMode, setKpiMode] = React.useState<string>("combined");
 
@@ -317,12 +317,12 @@ export function SummaryKpiGrid({
       )}
 
       {/* 3 KPI CARDS */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4">
         {/* Card 1: Pemasukan (Mint Green) */}
-        <div className="rounded-2xl sm:rounded-3xl border-[2.5px] border-d2-dark bg-d2-mint p-4 sm:p-5 shadow-neo flex flex-col justify-between">
+        <div className="rounded-2xl sm:rounded-3xl border-[2.5px] border-d2-dark bg-d2-mint p-3 sm:p-5 shadow-neo flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs sm:text-sm font-black text-d2-dark uppercase tracking-wider">
+              <p className="text-[10px] sm:text-sm font-black text-d2-dark uppercase tracking-wider">
                 {effectiveIncomeLabel}
               </p>
               <span className="rounded-full border border-d2-dark bg-white/90 px-2 py-0.5 text-[10px] font-black text-d2-dark">
@@ -330,7 +330,7 @@ export function SummaryKpiGrid({
               </span>
             </div>
 
-            <p className="mt-2 font-display text-xl sm:text-2xl font-black text-d2-dark break-words leading-tight">
+            <p className="mt-2 font-display text-base sm:text-2xl font-black text-d2-dark break-words leading-tight">
               {selectedPartner ? selectedPartner.incomeFormatted : displayIncome}
             </p>
           </div>
@@ -352,10 +352,10 @@ export function SummaryKpiGrid({
         </div>
 
         {/* Card 2: Pengeluaran (Coral Salmon) */}
-        <div className="rounded-2xl sm:rounded-3xl border-[2.5px] border-d2-dark bg-d2-coral-card p-4 sm:p-5 shadow-neo flex flex-col justify-between">
+        <div className="rounded-2xl sm:rounded-3xl border-[2.5px] border-d2-dark bg-d2-coral-card p-3 sm:p-5 shadow-neo flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs sm:text-sm font-black text-d2-dark uppercase tracking-wider">
+              <p className="text-[10px] sm:text-sm font-black text-d2-dark uppercase tracking-wider">
                 {effectiveExpenseLabel}
               </p>
               <span className="rounded-full border border-d2-dark bg-white/90 px-2 py-0.5 text-[10px] font-black text-d2-dark">
@@ -363,7 +363,7 @@ export function SummaryKpiGrid({
               </span>
             </div>
 
-            <p className="mt-2 font-display text-xl sm:text-2xl font-black text-d2-dark break-words leading-tight">
+            <p className="mt-2 font-display text-base sm:text-2xl font-black text-d2-dark break-words leading-tight">
               {selectedPartner ? selectedPartner.expenseFormatted : displayExpense}
             </p>
           </div>
@@ -385,11 +385,11 @@ export function SummaryKpiGrid({
         </div>
 
         {/* Card 3: Selisih / Sisa Saldo (Butter Yellow) */}
-        <div className="rounded-2xl sm:rounded-3xl border-[2.5px] border-d2-dark bg-d2-butter p-4 sm:p-5 shadow-neo flex flex-col justify-between">
+        <div className="col-span-2 sm:col-span-1 rounded-2xl sm:rounded-3xl border-[2.5px] border-d2-dark bg-d2-butter p-3 sm:p-5 shadow-neo flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
-                <p className="text-xs sm:text-sm font-black text-d2-dark uppercase tracking-wider">
+                <p className="text-[10px] sm:text-sm font-black text-d2-dark uppercase tracking-wider">
                   {effectiveNetLabel}
                 </p>
                 {onTogglePrivacy && (
@@ -410,7 +410,7 @@ export function SummaryKpiGrid({
               </span>
             </div>
 
-            <p className="mt-2 font-display text-xl sm:text-2xl font-black text-d2-dark break-words leading-tight">
+            <p className="mt-2 font-display text-lg sm:text-2xl font-black text-d2-dark break-words leading-tight">
               {selectedPartner ? selectedPartner.netFormatted : displayNet}
             </p>
           </div>

@@ -344,7 +344,7 @@ export default function TransactionsPage() {
         ) : (
           <>
             {/* 3-COLUMN KPI SUMMARY */}
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Tampilkan transaksi per orang">
+            <div className="flex w-full gap-2 sm:w-auto" role="group" aria-label="Tampilkan transaksi per orang">
               {[{ id: "all", name: "Semua" }, ...members.map((member) => ({
                 id: member.user_id,
                 name: member.profile?.full_name || "Partner",
@@ -354,7 +354,7 @@ export default function TransactionsPage() {
                   type="button"
                   aria-pressed={selectedMemberId === person.id}
                   onClick={() => setSelectedMemberId(person.id)}
-                  className={`rounded-xl border-2 border-d2-dark px-4 py-2 text-sm font-black ${selectedMemberId === person.id ? "bg-d2-dark text-white" : "bg-white text-d2-dark"}`}
+                  className={`min-w-0 flex-1 rounded-xl border-2 border-d2-dark px-3 py-2 text-xs font-black sm:flex-none sm:px-4 sm:text-sm ${selectedMemberId === person.id ? "bg-d2-dark text-white" : "bg-white text-d2-dark"}`}
                 >
                   {person.name}
                 </button>
@@ -365,6 +365,7 @@ export default function TransactionsPage() {
               incomeFormatted={maskIDR(filteredSummary.totalIncome)}
               expenseFormatted={maskIDR(filteredSummary.totalExpenses)}
               netFormatted={maskIDR(filteredSummary.netCashFlow)}
+              netLabel="Sisa Saldo"
               isPrivacyMode={isPrivacyMode}
               onTogglePrivacy={togglePrivacyMode}
             />
