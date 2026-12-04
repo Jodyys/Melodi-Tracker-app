@@ -687,6 +687,7 @@ export interface TransactionItemCardProps {
   onReact?: (emoji: string) => void;
   currentUserId?: string;
   onEdit?: () => void;
+  onToggleHidden?: () => void;
   onDelete?: (txId: string) => void;
   isDeleting?: boolean;
   compact?: boolean;
@@ -711,6 +712,7 @@ export function TransactionItemCard({
   onReact,
   currentUserId,
   onEdit,
+  onToggleHidden,
   onDelete,
   isDeleting = false,
   compact = false,
@@ -763,9 +765,24 @@ export function TransactionItemCard({
   };
 
   const renderActionButtons = (sizeClass = "h-9 w-9", iconSize = 15) => {
-    if (!onEdit && !onDelete) return null;
+    if (!onEdit && !onToggleHidden && !onDelete) return null;
     return (
       <div className="flex items-center gap-1.5 shrink-0">
+        {onToggleHidden && (
+          <button
+            type="button"
+            onClick={onToggleHidden}
+            aria-label={scope === "personal" ? "Tampilkan ke pasangan" : "Sembunyikan dari pasangan"}
+            title={scope === "personal" ? "Tampilkan ke pasangan" : "Sembunyikan dari pasangan"}
+            className={cn(
+              "flex items-center justify-center rounded-xl border-2 border-d2-dark text-d2-dark shadow-neo-sm transition-transform duration-75 hover:-translate-y-0.5 active:translate-y-[1px] active:scale-95 active:shadow-none",
+              scope === "personal" ? "bg-d2-lavender" : "bg-white",
+              sizeClass
+            )}
+          >
+            {scope === "personal" ? <Eye size={iconSize} /> : <EyeOff size={iconSize} />}
+          </button>
+        )}
         {onEdit && (
           <button
             type="button"

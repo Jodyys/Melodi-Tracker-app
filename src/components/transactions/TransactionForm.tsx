@@ -15,7 +15,6 @@ import {
   Settings2,
   Sparkles,
   UserCheck,
-  Users,
   Wand2,
 } from "lucide-react";
 import {
@@ -410,75 +409,6 @@ export function TransactionForm({
           )}
         </div>
       )}
-
-      {/* 0.5. CAKUPAN KEUANGAN: BERSAMA VS PRIBADI */}
-      <div className="rounded-3xl border-[2.5px] border-d2-dark bg-[#FFFDF7] p-3.5 sm:p-4 shadow-neo-sm space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-xl border-2 border-d2-dark bg-d2-butter text-xs font-black shadow-neo-sm shrink-0">
-              {selectedScope === "personal" ? "🔒" : "👥"}
-            </span>
-            <div>
-              <span className="block text-xs font-black uppercase tracking-wider text-d2-dark">
-                {language === "en" ? "Financial Scope" : "Cakupan Keuangan"}
-              </span>
-              <p className="text-[11px] font-bold text-d2-muted">
-                {selectedScope === "personal"
-                  ? language === "en"
-                    ? "Private: Only visible to you, 100% hidden from partner"
-                    : "Pribadi: Hanya bisa dilihat olehmu, rahasia dari pasangan!"
-                  : language === "en"
-                  ? "Shared: Visible to both partners in couple workspace"
-                  : "Bersama: Terbuka untuk berdua di ruang pasangan"}
-              </p>
-            </div>
-          </div>
-
-          <span
-            className={cn(
-              "rounded-full border-2 border-d2-dark px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider shrink-0",
-              selectedScope === "personal"
-                ? "bg-d2-lavender text-d2-dark"
-                : "bg-d2-mint text-d2-dark"
-            )}
-          >
-            {selectedScope === "personal" ? "🔒 Rahasia / Pribadi" : "👥 Bersama Pasangan"}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setValue("scope", "personal", { shouldValidate: true });
-              setValue("paid_by", currentProfile.id, { shouldValidate: true });
-            }}
-            className={cn(
-              "flex items-center justify-center gap-2 rounded-2xl border-2 p-2.5 text-xs sm:text-sm font-black transition active:translate-y-0.5",
-              selectedScope === "personal"
-                ? "border-d2-dark bg-d2-lavender text-d2-dark shadow-neo-sm"
-                : "border-d2-dark/20 bg-white text-d2-muted hover:border-d2-dark"
-            )}
-          >
-            <Lock size={14} strokeWidth={2.6} className="shrink-0" />
-            <span>Keuangan Pribadi 🔒</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setValue("scope", "shared", { shouldValidate: true })}
-            className={cn(
-              "flex items-center justify-center gap-2 rounded-2xl border-2 p-2.5 text-xs sm:text-sm font-black transition active:translate-y-0.5",
-              selectedScope === "shared"
-                ? "border-d2-dark bg-d2-mint text-d2-dark shadow-neo-sm"
-                : "border-d2-dark/20 bg-white text-d2-muted hover:border-d2-dark"
-            )}
-          >
-            <Users size={15} strokeWidth={2.6} className="shrink-0" />
-            <span>Keuangan Bersama</span>
-          </button>
-        </div>
-      </div>
 
       {/* 1. Transaction Type Selector */}
       <div>

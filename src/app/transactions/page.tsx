@@ -59,7 +59,7 @@ export default function TransactionsPage() {
   >("all");
   const [selectedScope, setSelectedScope] = useState<
     "all" | "shared" | "personal"
-  >("shared");
+  >("all");
   const [selectedMemberId, setSelectedMemberId] = useState<string>("all");
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all");
   const [specificDate, setSpecificDate] = useState<string>("");
@@ -674,6 +674,16 @@ export default function TransactionsPage() {
                               }
                               currentUserId={profile?.id}
                               onEdit={() => setEditingTx(tx)}
+                              onToggleHidden={tx.created_by === profile?.id ? () => editTransaction(tx.id, {
+                                type: tx.type,
+                                scope: tx.scope === "personal" ? "shared" : "personal",
+                                amount: tx.amount,
+                                category_id: tx.category_id,
+                                paid_by: tx.paid_by,
+                                description: tx.description,
+                                occurred_on: tx.occurred_on,
+                                wallet_name: tx.wallet_name,
+                              }) : undefined}
                               onDelete={(id) => handleDeleteTransaction(id)}
                               walletName={tx.wallet_name}
                             />
