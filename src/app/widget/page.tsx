@@ -115,7 +115,7 @@ export default function MelodiHomeWidgetPage() {
               mood.pillBg
             )}
           >
-            <span>Melodi</span>
+            <span>Couple Tracker</span>
             <span>•</span>
             <span>{todayShort}</span>
           </span>
@@ -138,7 +138,7 @@ export default function MelodiHomeWidgetPage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/mascots/capy-hold-love.png"
-              alt="Memuat Melodi"
+              alt="Memuat Couple Tracker"
               className="h-16 w-16 object-contain animate-capy-bounce"
             />
             <p className="font-display text-xs font-black text-d2-dark">
@@ -150,7 +150,7 @@ export default function MelodiHomeWidgetPage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/mascots/capy-hold-love.png"
-              alt="Masuk Melodi"
+              alt="Masuk Couple Tracker"
               className="h-16 w-16 object-contain"
             />
             <p className="text-[11px] font-extrabold text-d2-dark leading-tight">
@@ -160,7 +160,7 @@ export default function MelodiHomeWidgetPage() {
               href="/login?redirect=/widget"
               className="rounded-xl border-2 border-d2-dark bg-d2-dark px-3.5 py-1.5 text-xs font-black text-white shadow-neo-sm"
             >
-              Masuk Melodi
+              Masuk Couple Tracker
             </Link>
           </div>
         ) : (

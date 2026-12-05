@@ -117,7 +117,7 @@ export default function PersonalNotesPage() {
     const scheduled = !note.done && note.remindAt && noteAlarmTime(note, true) > Date.now();
     const nativeScheduled = scheduled && scheduleNativeAlarm(note);
     setBanner(scheduled
-      ? nativeScheduled ? "Notes disimpan dan alarm HP dijadwalkan." : "Notes disimpan. Pop-up muncul saat Melodi terbuka."
+      ? nativeScheduled ? "Notes disimpan dan alarm HP dijadwalkan." : "Notes disimpan. Pop-up muncul saat Couple Tracker terbuka."
       : "Notes disimpan.");
     resetForm();
   };
@@ -238,7 +238,7 @@ export default function PersonalNotesPage() {
               )}
               {!hasAndroidAlarm && (
                 <p className="mt-1 text-[10.5px] font-bold text-d2-muted">
-                  Pop-up muncul saat Melodi terbuka.
+                  Pop-up muncul saat Couple Tracker terbuka.
                 </p>
               )}
             </div>

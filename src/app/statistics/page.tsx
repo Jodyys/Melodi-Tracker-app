@@ -197,7 +197,7 @@ export default function StatisticsPage() {
         periodMode === "all"
           ? "Semua Periode"
           : format(parseISO(`${selectedMonth}-01`), "MMMM yyyy"),
-      fileName: `Melodi-report-${selectedMonth}`,
+      fileName: `Couple-Tracker-report-${selectedMonth}`,
       totalIncome: periodTotals.totalIncome,
       totalExpense: periodTotals.totalExpenses,
       netCashFlow: periodTotals.netCashFlow,

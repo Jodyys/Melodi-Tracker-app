@@ -174,7 +174,7 @@ function RegisterContent() {
       <AuthAnimatedBackground />
       <div className="relative z-10 mx-auto w-full max-w-6xl flex items-center justify-between">
         <Link href="/">
-          <BrandLogo size="md" showTagline />
+          <BrandLogo size="md" />
         </Link>
         <Link
           href={`/login${
@@ -199,7 +199,7 @@ function RegisterContent() {
           </div>
 
           <h1 className="font-display text-2xl sm:text-3xl font-black text-d2-dark">
-            Daftar Akun Melodi
+            Daftar Couple Tracker
           </h1>
           <p className="mt-1 text-sm font-bold text-d2-muted">
             Masing-masing partner mendaftar akun sendiri, lalu terhubung ke satu
@@ -414,7 +414,7 @@ function RegisterContent() {
           )}
 
           <p className="mt-6 text-center text-xs font-bold text-d2-muted">
-            Sudah punya akun Melodi?{" "}
+            Sudah punya akun Couple Tracker?{" "}
             <Link
               href={`/login${
                 redirectTarget !== "/dashboard"
@@ -430,7 +430,7 @@ function RegisterContent() {
       </div>
 
       <div className="text-center text-xs font-extrabold text-d2-muted">
-        Melodi — Atur Cuan Berdua Tanpa Drama.
+        Couple Tracker
       </div>
     </div>
   );

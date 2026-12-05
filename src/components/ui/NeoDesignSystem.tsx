@@ -258,6 +258,67 @@ export function SummaryKpiGrid({
   const displayNet =
     netFormatted ?? (isPrivacyMode ? "Rp ••••••" : formatIDR(netCashFlow));
 
+  if (uniquePartnerSplits.length > 0) {
+    return (
+      <div className="space-y-3">
+        <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2">
+          {uniquePartnerSplits.map((partner) => (
+            <section
+              key={partner.userId}
+              className="rounded-2xl sm:rounded-3xl border-[2.5px] border-d2-dark bg-white p-3 sm:p-4 shadow-neo-sm"
+            >
+              <h3 className="mb-2.5 font-display text-base font-black text-d2-dark sm:text-lg">
+                {partner.name}
+              </h3>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <div className="rounded-xl border-2 border-d2-dark bg-d2-mint p-2.5 sm:p-3">
+                  <p className="text-[10px] font-black uppercase text-d2-dark sm:text-xs">
+                    {effectiveIncomeLabel}
+                  </p>
+                  <p className="mt-1 break-words font-display text-sm font-black text-d2-dark sm:text-base">
+                    {partner.incomeFormatted}
+                  </p>
+                </div>
+                <div className="rounded-xl border-2 border-d2-dark bg-d2-coral-card p-2.5 sm:p-3">
+                  <p className="text-[10px] font-black uppercase text-d2-dark sm:text-xs">
+                    {effectiveExpenseLabel}
+                  </p>
+                  <p className="mt-1 break-words font-display text-sm font-black text-d2-dark sm:text-base">
+                    {partner.expenseFormatted}
+                  </p>
+                </div>
+                <div className="col-span-2 flex items-center justify-between gap-2 rounded-xl border-2 border-d2-dark bg-d2-butter p-2.5 sm:col-span-1 sm:block sm:p-3">
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-[10px] font-black uppercase text-d2-dark sm:text-xs">
+                      {effectiveNetLabel}
+                    </p>
+                    {onTogglePrivacy && (
+                      <button
+                        type="button"
+                        onClick={onTogglePrivacy}
+                        title={isPrivacyMode ? "Tampilkan nominal" : "Sensor nominal saldo"}
+                        aria-label={isPrivacyMode ? "Tampilkan nominal" : "Sensor nominal saldo"}
+                        className="text-d2-dark/70 hover:text-d2-dark"
+                      >
+                        {isPrivacyMode ? <EyeOff size={14} /> : <Eye size={14} />}
+                      </button>
+                    )}
+                  </div>
+                  <p className="break-words font-display text-sm font-black text-d2-dark sm:mt-1 sm:text-base">
+                    {partner.netFormatted}
+                  </p>
+                </div>
+              </div>
+            </section>
+          ))}
+        </div>
+        <p className="text-center text-xs font-bold text-d2-muted">
+          Sisa Saldo = Pemasukan dikurangi Pengeluaran periode ini
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-3">
       {/* 3 KPI CARDS */}
@@ -493,7 +554,7 @@ export function CoralPageHeader({
           ) : (
             <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-d2-dark bg-d2-butter px-2.5 py-0.5 text-[11px] sm:text-xs font-extrabold text-d2-dark mb-1 shadow-neo-sm">
               <CapyMiniIcon variant="cool" size={16} />
-              <span>Melodi Couple Tracker</span>
+              <span>Couple Tracker</span>
             </span>
           )}
           <h1 className="font-display text-xl sm:text-4xl font-extrabold text-white tracking-tight drop-shadow-sm break-words leading-tight">

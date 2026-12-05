@@ -223,13 +223,13 @@ export default function DashboardPage() {
 
   const pdfReportData = useMemo(
     () => ({
-      title: "Melodi Financial Report",
+      title: "Couple Tracker Financial Report",
       coupleName: couple?.name || "Ruang Cuan Pasangan",
       periodLabel:
         periodMode === "all"
           ? "Semua Periode"
           : format(parseISO(`${selectedMonth}-01`), "MMMM yyyy"),
-      fileName: `Melodi-dashboard-${selectedMonth}`,
+      fileName: `Couple-Tracker-dashboard-${selectedMonth}`,
       totalIncome: combined.totalIncome,
       totalExpense: combined.totalExpenses,
       netCashFlow: combined.netCashFlow,

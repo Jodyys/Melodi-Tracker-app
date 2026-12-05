@@ -111,7 +111,7 @@ export function AppLockOverlay({ onSignOut }: AppLockOverlayProps) {
             <Lock size={24} className="text-d2-dark" />
           </div>
           <h2 className="font-display text-lg font-black text-d2-dark">
-            Melodi Terkunci
+            Couple Tracker Terkunci
           </h2>
           <p className="text-xs font-bold text-d2-muted">
             Masukkan 4 digit PIN untuk melanjutkan

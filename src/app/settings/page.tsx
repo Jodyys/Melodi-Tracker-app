@@ -457,12 +457,12 @@ export default function SettingsPage() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src="/mascots/capy-boba-love.png"
-                    alt="Melodi Android APK"
+                    alt="Couple Tracker Android APK"
                     className="h-8 w-8 rounded-xl border-2 border-d2-dark bg-white object-contain shrink-0"
                   />
                   <div className="min-w-0">
                     <p className="font-display text-xs sm:text-sm font-black text-d2-dark truncate">
-                      Update Melodi.apk
+                      Update Couple Tracker.apk
                     </p>
                     <p className="text-[11px] font-bold text-d2-dark/80 truncate">
                       Download APK terbaru via Drive
@@ -481,7 +481,7 @@ export default function SettingsPage() {
                   className="w-full flex items-center justify-center gap-2 rounded-2xl border-2 border-d2-dark bg-d2-coral-light py-3 px-4 text-xs font-black text-d2-dark shadow-neo-sm transition hover:-translate-y-0.5"
                 >
                   <LogOut size={15} />
-                  <span>Keluar dari Akun Melodi</span>
+                  <span>Keluar dari Akun Couple Tracker</span>
                 </button>
               </div>
             </NeoCard>

@@ -49,7 +49,7 @@ export function CapyLoadingScreen() {
         {/* Brand Title */}
         <div className="space-y-1">
           <h1 className="font-display text-2xl sm:text-3xl font-black text-d2-dark tracking-tight">
-            Melo<span className="text-d2-coral">di</span>
+            Melodi<span className="text-d2-coral"> - Couple Tracker</span>
           </h1>
           <p className="text-xs sm:text-sm font-extrabold text-d2-muted">
             Finance Tracker

@@ -81,12 +81,12 @@ export function PwaInstallBanner({ className = "" }: { className?: string }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/icons/icon-192.png"
-            alt="Melodi App"
+            alt="Couple Tracker App"
             className="h-9 w-9 rounded-xl border-2 border-d2-dark bg-d2-cream shrink-0"
           />
           <div className="min-w-0">
             <p className="font-display text-xs sm:text-sm font-black text-d2-dark truncate">
-              Install Aplikasi Melodi
+              Install Couple Tracker
             </p>
             <p className="text-[11px] font-bold text-d2-dark/80 truncate">
               Buka lebih cepat &amp; full-screen di HP

@@ -108,7 +108,7 @@ export function SecurityAndReminderCard() {
     } else {
       setReminderStatus(
         enabled
-          ? `Tersimpan (${timeStr}). Update ke Melodi.apk v1.8.0 untuk notifikasi otomatis di HP.`
+          ? `Tersimpan (${timeStr}). Update Couple Tracker v1.8.0 untuk notifikasi otomatis di HP.`
           : "Pengingat harian dimatikan."
       );
     }
@@ -129,8 +129,8 @@ export function SecurityAndReminderCard() {
               </p>
               <p className="text-[11px] font-bold text-d2-dark/80 leading-snug">
                 {hasPin
-                  ? "Aktif — minta PIN / sidik jari saat buka Melodi"
-                  : "Lindungi aplikasi Melodi dengan PIN 4 digit"}
+                  ? "Aktif — minta PIN / sidik jari saat buka Couple Tracker"
+                  : "Lindungi Couple Tracker dengan PIN 4 digit"}
               </p>
             </div>
           </div>
@@ -215,7 +215,7 @@ export function SecurityAndReminderCard() {
               <p className="text-[11px] font-bold text-d2-dark/80 leading-snug">
                 {hasAndroidReminder
                   ? "Notifikasi otomatis di HP tiap malam"
-                  : "Notifikasi otomatis via Melodi.apk Android"}
+                  : "Notifikasi otomatis via aplikasi Android Couple Tracker"}
               </p>
             </div>
           </div>

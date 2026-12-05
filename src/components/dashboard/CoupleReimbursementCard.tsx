@@ -90,7 +90,7 @@ export function CoupleReimbursementCard({
 
   const handleCopyNote = () => {
     if (!settlement.creditor || !settlement.debtor) return;
-    const text = `🦫 Catatan Reimburse Melodi:
+    const text = `🦫 Catatan Reimburse Couple Tracker:
 ${settlement.debtor.profile?.full_name.split(" ")[0]} ➡️ ${settlement.creditor.profile?.full_name.split(" ")[0]}
 Jumlah Talangan: ${formatIDR(settlement.transferAmount)}
 (Kas Bersama: Total ${formatIDR(totalSharedExpenses)}, bagi 2 masing-masing ${formatIDR(settlement.fairSharePerPerson)}) ✨`;

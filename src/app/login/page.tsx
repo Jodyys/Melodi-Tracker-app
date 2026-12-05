@@ -112,7 +112,7 @@ function LoginContent() {
       <AuthAnimatedBackground />
       <div className="relative z-10 mx-auto w-full max-w-6xl flex items-center justify-between">
         <Link href="/">
-          <BrandLogo size="md" showTagline />
+          <BrandLogo size="md" />
         </Link>
         <Link
           href={`/register${
@@ -137,7 +137,7 @@ function LoginContent() {
           </div>
 
           <h1 className="font-display text-2xl sm:text-3xl font-black text-d2-dark">
-            Masuk ke Melodi
+            Masuk ke Couple Tracker
           </h1>
           <p className="mt-1 text-sm font-bold text-d2-muted">
             Atur Cuan Berdua Tanpa Drama. Masuk untuk memantau ruang cuan
@@ -252,7 +252,7 @@ function LoginContent() {
           </form>
 
           <p className="mt-6 text-center text-xs font-bold text-d2-muted">
-            Belum punya akun Melodi?{" "}
+            Belum punya akun Couple Tracker?{" "}
             <Link
               href={`/register${
                 redirectTarget !== "/dashboard"
@@ -268,7 +268,7 @@ function LoginContent() {
       </div>
 
       <div className="text-center text-xs font-extrabold text-d2-muted">
-        Melodi — Atur Cuan Berdua Tanpa Drama.
+        Couple Tracker
       </div>
     </div>
   );

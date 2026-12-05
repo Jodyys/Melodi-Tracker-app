@@ -60,7 +60,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       label: t.navDashboard,
       icon: LayoutDashboard,
       capySrc: "/mascots/capy-onsen.png",
-      capyAlt: "Melodi Home",
+      capyAlt: "Couple Tracker Home",
     },
     {
       href: "/statistics",
@@ -129,7 +129,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <aside className="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 border-r-[2.5px] border-d2-dark bg-white z-30">
         <div className="p-6 border-b-[2.5px] border-d2-dark bg-d2-cream">
           <Link href="/dashboard">
-            <BrandLogo size="md" showTagline taglineText="Finance Tracker" />
+            <BrandLogo size="md" />
           </Link>
         </div>
 
@@ -290,7 +290,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="hidden lg:flex items-center gap-2 text-xs font-extrabold text-d2-dark">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white border-2 border-d2-dark px-3.5 py-1 text-d2-dark shadow-neo-sm">
                 <CapyMiniIcon variant="boss" size={18} />
-                <span>Melodi • {t.tagline}</span>
+                <span>Couple Tracker • {t.tagline}</span>
               </span>
               {!isLiveSupabase && (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-d2-butter border-2 border-d2-dark px-3 py-1 text-d2-dark shadow-neo-sm">

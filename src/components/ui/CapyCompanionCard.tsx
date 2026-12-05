@@ -44,7 +44,7 @@ const COMPANION_TIPS: Record<
   bobaSip: {
     title: "Capy Boba: Jajan Tanpa Suudzon",
     quote:
-      "Jajan boba favorit bareng doi tetap sah, yang penting tercatat di Melodi dan masuk pos hiburan! 🧋🤎",
+      "Jajan boba favorit bareng doi tetap sah, yang penting tercatat di Couple Tracker dan masuk pos hiburan! 🧋🤎",
     badge: "Self Reward",
     bgBadge: "bg-d2-coral-light",
   },

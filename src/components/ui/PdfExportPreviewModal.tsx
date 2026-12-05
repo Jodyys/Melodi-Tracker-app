@@ -110,7 +110,7 @@ export function PdfExportPreviewModal({
             <div className="rounded-2xl border-2 border-d2-dark bg-d2-coral p-3.5 sm:p-4 text-white flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-display text-sm sm:text-lg font-black leading-tight">
-                  Melodi - {reportData.title}
+                  Couple Tracker - {reportData.title}
                 </p>
                 <p className="text-[11px] sm:text-xs font-bold text-white/95 mt-1 truncate">
                   Ruang Pasangan: {reportData.coupleName}

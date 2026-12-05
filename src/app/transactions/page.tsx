@@ -252,7 +252,7 @@ export default function TransactionsPage() {
         periodMode === "all"
           ? "Semua Periode"
           : format(parseISO(`${selectedMonth}-01`), "MMMM yyyy"),
-      fileName: `Melodi-transaksi-${selectedMonth}`,
+      fileName: `Couple-Tracker-transaksi-${selectedMonth}`,
       totalIncome: filteredSummary.totalIncome,
       totalExpense: filteredSummary.totalExpenses,
       netCashFlow: filteredSummary.netCashFlow,
@@ -364,6 +364,15 @@ export default function TransactionsPage() {
               netLabel="Sisa Saldo"
               isPrivacyMode={isPrivacyMode}
               onTogglePrivacy={togglePrivacyMode}
+              partnerSplits={partnerBreakdowns
+                .filter((partner) => selectedMemberId === "all" || partner.userId === selectedMemberId)
+                .map((partner) => ({
+                  userId: partner.userId,
+                  name: partner.fullName.split(" ")[0],
+                  incomeFormatted: maskIDR(partner.incomePaid),
+                  expenseFormatted: maskIDR(partner.expensePaid),
+                  netFormatted: maskIDR(partner.netCashFlow),
+                }))}
             />
 
             {/* SEARCH & FILTER BAR */}
@@ -387,7 +396,7 @@ export default function TransactionsPage() {
                     onClick={() =>
                       exportTransactionsToCSV(
                         filteredTransactions,
-                        `Melodi-${selectedMonth}`
+                        `Couple-Tracker-${selectedMonth}`
                       )
                     }
                     className="inline-flex items-center gap-1.5 rounded-full border-2 border-d2-dark bg-d2-mint px-3.5 py-1.5 text-xs font-black text-d2-dark shadow-neo-sm transition-transform duration-75 active:scale-95 disabled:opacity-40"

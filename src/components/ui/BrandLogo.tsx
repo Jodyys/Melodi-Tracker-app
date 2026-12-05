@@ -471,11 +471,11 @@ export function BrandLogo({
             textClass
           )}
         >
-          Melo<span className="text-d2-coral">di</span>
+          Melodi<span className="text-d2-coral"> - Couple Tracker</span>
         </span>
         {showTagline && (
           <span className="block text-[10px] sm:text-[11px] font-bold text-d2-muted leading-tight mt-0.5 whitespace-nowrap">
-            {taglineText || "Finance Tracker"}
+            {taglineText || ""}
           </span>
         )}
       </div>

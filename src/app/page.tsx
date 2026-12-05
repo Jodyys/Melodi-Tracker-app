@@ -34,7 +34,7 @@ export default function WelcomePage() {
       <header className="border-b-[2.5px] border-d2-dark bg-white lg:bg-white/95 lg:backdrop-blur-md sticky top-0 z-20">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-4 lg:px-8">
           <div className="min-w-0 shrink">
-            <BrandLogo size="sm" showTagline taglineText={t.tagline} />
+            <BrandLogo size="sm" />
           </div>
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             {/* Language Switcher */}
@@ -122,7 +122,7 @@ export default function WelcomePage() {
               </h1>
 
               <p className="text-xs sm:text-lg font-bold text-d2-muted max-w-xl mx-auto lg:mx-0 leading-relaxed">
-                <strong className="text-d2-dark">Melodi</strong> (
+                <strong className="text-d2-dark">Couple Tracker</strong> (
                 <span className="italic text-d2-dark/90">
                   {t.tagline}
                 </span>
@@ -211,7 +211,7 @@ export default function WelcomePage() {
                         Report Bulanan
                       </h3>
                       <p className="text-xs font-bold text-white/90">
-                        Insight keuangan pasanganmu dari Melodi
+                        Insight keuangan pasanganmu dari Couple Tracker
                       </p>
                     </div>
                     <CapyLaptopIllustration className="w-20 h-16 shrink-0" />
@@ -282,7 +282,7 @@ export default function WelcomePage() {
             <div className="text-center max-w-2xl mx-auto mb-12">
               <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-d2-dark bg-d2-butter px-3.5 py-1 text-xs font-black text-d2-dark mb-3 shadow-neo-sm">
                 <Sparkles size={13} />
-                <span>Kenapa Pasangan Suka Melodi?</span>
+                <span>Kenapa Pasangan Suka Couple Tracker?</span>
               </span>
               <h2 className="font-display text-3xl font-black text-d2-dark inline-flex items-center justify-center gap-2 flex-wrap">
                 <span>Atur Keuangan Berdua Tanpa Drama</span>
@@ -355,11 +355,11 @@ export default function WelcomePage() {
       {/* Footer */}
       <footer className="border-t-[2.5px] border-d2-dark bg-d2-cream py-8">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <BrandLogo size="sm" showTagline taglineText={t.tagline} />
+          <BrandLogo size="sm" />
           <div className="flex items-center gap-2 text-xs font-extrabold text-d2-muted">
             <Lock size={13} />
             <span className="inline-flex items-center gap-1.5">
-              Melodi <CapyMiniIcon variant="boba" size={18} /> • {t.tagline}
+              Couple Tracker <CapyMiniIcon variant="boba" size={18} /> • {t.tagline}
             </span>
           </div>
         </div>
