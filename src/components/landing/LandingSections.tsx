@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, BarChart3, Check, ClipboardList, EyeOff, ShoppingCart, Target, TrendingUp, TrendingDown, Utensils } from "lucide-react";
+import { ArrowRight, BarChart3, ClipboardList, EyeOff, ShoppingCart, Target, TrendingUp, TrendingDown, Utensils } from "lucide-react";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
 
 export function LandingSections() {

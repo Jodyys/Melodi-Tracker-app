@@ -1,6 +1,6 @@
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import type { DreamPlannerSettings, SavingsGoal } from "@/types/database";
-import { assertActiveMemberLocal, createUUID, getLocalSessionUserId, readLocalDb, syncFromServerLocalDb, writeLocalDb } from "./localStore";
+import type { SavingsGoal } from "@/types/database";
+import { assertActiveMemberLocal, createUUID, getLocalSessionUserId, readLocalDb, writeLocalDb } from "./localStore";
 
 // ============================================================================
 // SAVINGS GOALS SERVICES

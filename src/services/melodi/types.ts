@@ -1,6 +1,6 @@
 import type {
   Budget, Category, Couple, CoupleMember, DreamPlannerSettings, Invitation,
-  InvitationPreview, Profile, SavingsGoal, Transaction,
+  Profile, SavingsGoal, Transaction,
 } from "@/types/database";
 
 export interface RealtimePayloadInfo {

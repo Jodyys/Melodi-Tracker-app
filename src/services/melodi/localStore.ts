@@ -1,6 +1,5 @@
-import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { DEFAULT_CATEGORIES } from "@/utils/categories";
-import type { Budget, Category, CoupleMember, DreamPlannerSettings, Invitation, Profile, SavingsGoal, Transaction } from "@/types/database";
+import type { CoupleMember, DreamPlannerSettings } from "@/types/database";
 import type { LocalDatabaseState, RealtimePayloadInfo } from "./types";
 
 export const LOCAL_DB_KEY = "melodi_pg_store_v1";

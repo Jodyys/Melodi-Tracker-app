@@ -1,6 +1,6 @@
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { Profile } from "@/types/database";
-import { createUUID, getLocalSessionUserId, readLocalDb, setLocalSessionUserId, syncFromServerLocalDb, writeLocalDb } from "./localStore";
+import { createUUID, getLocalSessionUserId, setLocalSessionUserId, syncFromServerLocalDb, writeLocalDb } from "./localStore";
 
 // ============================================================================
 // AUTHENTICATION & PROFILE SERVICES

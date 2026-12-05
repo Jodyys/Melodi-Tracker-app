@@ -1,6 +1,6 @@
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { Transaction, TransactionScope } from "@/types/database";
-import { assertActiveMemberLocal, createUUID, getLocalSessionUserId, readLocalDb, syncFromServerLocalDb, writeLocalDb } from "./localStore";
+import { assertActiveMemberLocal, createUUID, getLocalSessionUserId, readLocalDb, writeLocalDb } from "./localStore";
 
 // ============================================================================
 // TRANSACTION CRUD SERVICES (With strict membership & paid_by validation)

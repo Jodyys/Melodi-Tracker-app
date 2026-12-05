@@ -1,6 +1,6 @@
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { Budget } from "@/types/database";
-import { assertActiveMemberLocal, createUUID, getLocalSessionUserId, readLocalDb, syncFromServerLocalDb, writeLocalDb } from "./localStore";
+import { assertActiveMemberLocal, createUUID, getLocalSessionUserId, readLocalDb, writeLocalDb } from "./localStore";
 
 // ============================================================================
 // BUDGET MANAGEMENT SERVICES

@@ -2,8 +2,8 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { Category, Couple, CoupleMember, DreamPlannerSettings, Invitation, InvitationPreview, Profile, SavingsGoal, Transaction, Budget } from "@/types/database";
 import { DEFAULT_CATEGORIES } from "@/utils/categories";
 import { generateInviteCode } from "@/utils/cn";
-import { assertActiveMemberLocal, createUUID, emptyDreamPlannerSettings, getLocalSessionUserId, readLocalDb, setLocalSessionUserId, syncFromServerLocalDb, writeLocalDb } from "./localStore";
-import type { LocalDatabaseState, WorkspaceBundle } from "./types";
+import { assertActiveMemberLocal, createUUID, emptyDreamPlannerSettings, getLocalSessionUserId, readLocalDb, syncFromServerLocalDb, writeLocalDb } from "./localStore";
+import type { WorkspaceBundle } from "./types";
 
 // ============================================================================
 // COUPLE WORKSPACE & INVITATION SERVICES

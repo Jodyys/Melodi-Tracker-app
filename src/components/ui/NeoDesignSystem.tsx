@@ -653,7 +653,7 @@ export function TransactionItemCard({
   walletName,
   groupedByDay = false,
 }: TransactionItemCardProps) {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   const isIncome = type === "income";
 
   const renderReactions = () => {
