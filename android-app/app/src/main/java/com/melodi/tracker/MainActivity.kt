@@ -32,6 +32,7 @@ import androidx.core.content.FileProvider
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
+    private var showWelcomeOnResume = false
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingCameraUri: Uri? = null
 
@@ -148,12 +149,27 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onStop() {
+        super.onStop()
+        // Returning from the launcher starts with the three welcome slides.
+        showWelcomeOnResume = filePathCallback == null
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (showWelcomeOnResume && filePathCallback == null && this::webView.isInitialized) {
+            showWelcomeOnResume = false
+            webView.loadUrl("$BASE_URL/")
+        }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         val targetPath = intent.getStringExtra("target_path")
-        if (!targetPath.isNullOrBlank() && this::webView.isInitialized) {
-            webView.loadUrl("$BASE_URL$targetPath")
+        showWelcomeOnResume = false
+        if (this::webView.isInitialized) {
+            webView.loadUrl("$BASE_URL${targetPath ?: "/"}")
         }
     }
 

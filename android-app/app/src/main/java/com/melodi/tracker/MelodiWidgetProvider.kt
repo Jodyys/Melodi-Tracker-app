@@ -24,6 +24,9 @@ class MelodiWidgetProvider : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            updateAllWidgets(context)
+        }
         if (intent.action == ACTION_TOGGLE_PRIVACY) {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             val current = prefs.getBoolean(KEY_IS_HIDDEN, false)
