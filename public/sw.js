@@ -1,4 +1,4 @@
-const CACHE_NAME = "melodi-static-v4";
+const CACHE_NAME = "melodi-static-v5";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -7,8 +7,8 @@ self.addEventListener("install", (event) => {
       .then((cache) =>
         cache.addAll([
           "/manifest.json",
-          "/icons/icon-192.png?v=4",
-          "/icons/icon-512.png?v=4",
+          "/icons/icon-192.png?v=5",
+          "/icons/icon-512.png?v=5",
         ])
       )
       .catch(() => undefined)

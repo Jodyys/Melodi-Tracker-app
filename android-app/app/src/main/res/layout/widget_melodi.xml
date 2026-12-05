@@ -6,23 +6,6 @@
     android:background="@drawable/widget_bg"
     android:clipToOutline="true">
 
-    <ImageView
-        android:id="@+id/widget_photo_background"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="Foto widget berdua"
-        android:scaleType="fitXY"
-        android:visibility="gone" />
-
-    <ImageView
-        android:id="@+id/widget_photo_scrim"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="@null"
-        android:background="@drawable/widget_photo_scrim"
-        android:scaleType="fitXY"
-        android:visibility="gone" />
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -91,6 +74,17 @@
             android:orientation="horizontal"
             android:paddingTop="7dp"
             android:paddingBottom="7dp">
+
+            <ImageView
+                android:id="@+id/widget_photo_background"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:layout_marginRight="9dp"
+                android:background="@drawable/widget_mascot_bg"
+                android:contentDescription="Foto pasangan"
+                android:padding="3dp"
+                android:scaleType="fitXY"
+                android:visibility="gone" />
 
             <FrameLayout
                 android:id="@+id/widget_mascot_fallback_box"

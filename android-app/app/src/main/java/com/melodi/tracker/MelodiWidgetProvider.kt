@@ -123,11 +123,11 @@ class MelodiWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        /** Crop a couple photo to the widget's landscape shape and round its corners. */
-        private fun getWidgetBackgroundBitmap(source: Bitmap): Bitmap {
-            val targetWidth = 840
-            val targetHeight = 420
-            val targetRatio = targetWidth.toFloat() / targetHeight
+        /** Crop the uploaded couple photo into a framed square thumbnail. */
+        private fun getWidgetPhotoBitmap(source: Bitmap): Bitmap {
+            val targetWidth = 512
+            val targetHeight = 512
+            val targetRatio = 1f
             val sourceRatio = source.width.toFloat() / source.height
             val src = if (sourceRatio > targetRatio) {
                 val width = (source.height * targetRatio).toInt().coerceAtMost(source.width)
@@ -191,34 +191,27 @@ class MelodiWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_alert_title, alertCfg.alertTitle)
             views.setTextViewText(R.id.widget_alert_desc, alertCfg.alertDesc)
 
-            // Use the uploaded couple photo as a full-bleed widget background.
+            // Keep the uploaded photo in its own frame beside the widget summary.
             val photoFile = File(context.filesDir, PHOTO_FILENAME)
             if (photoFile.exists()) {
                 try {
                     val decoded = BitmapFactory.decodeFile(photoFile.absolutePath)
                     if (decoded != null) {
-                        val background = getWidgetBackgroundBitmap(decoded)
-                        views.setImageViewBitmap(R.id.widget_photo_background, background)
+                        val photo = getWidgetPhotoBitmap(decoded)
+                        views.setImageViewBitmap(R.id.widget_photo_background, photo)
                         views.setViewVisibility(R.id.widget_photo_background, View.VISIBLE)
-                        views.setViewVisibility(R.id.widget_photo_scrim, View.VISIBLE)
                         views.setViewVisibility(R.id.widget_mascot_fallback_box, View.GONE)
-                        views.setTextColor(R.id.widget_today_label, Color.WHITE)
-                        views.setTextColor(R.id.widget_amount, Color.WHITE)
-                        views.setTextColor(R.id.widget_subtitle, Color.parseColor("#B7F7D4"))
                         decoded.recycle()
                     } else {
                         views.setViewVisibility(R.id.widget_photo_background, View.GONE)
-                        views.setViewVisibility(R.id.widget_photo_scrim, View.GONE)
                         views.setViewVisibility(R.id.widget_mascot_fallback_box, View.VISIBLE)
                     }
                 } catch (_: Exception) {
                     views.setViewVisibility(R.id.widget_photo_background, View.GONE)
-                    views.setViewVisibility(R.id.widget_photo_scrim, View.GONE)
                     views.setViewVisibility(R.id.widget_mascot_fallback_box, View.VISIBLE)
                 }
             } else {
                 views.setViewVisibility(R.id.widget_photo_background, View.GONE)
-                views.setViewVisibility(R.id.widget_photo_scrim, View.GONE)
                 views.setViewVisibility(R.id.widget_mascot_fallback_box, View.VISIBLE)
             }
 

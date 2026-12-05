@@ -97,6 +97,31 @@ export const CAPY_CATEGORY_STICKERS = [
 export function getCategoryCapySrc(iconName?: string, categoryName?: string): string | null {
   if (!iconName && !categoryName) return "/mascots/categories/capy-cat-cocoa.png";
 
+  const normalizedCategory = categoryName?.trim().toLowerCase();
+  const legacyDefaultSticker: Record<string, { sticker: string; art: string }> = {
+    bills: { sticker: "capy:bed", art: "bills" },
+    education: { sticker: "capy:painter", art: "education" },
+    entertainment: { sticker: "capy:guitar", art: "entertainment" },
+    "food & drinks": { sticker: "capy:watermelon", art: "food-drinks" },
+    health: { sticker: "capy:muscle", art: "health" },
+    "personal care": { sticker: "capy:rapunzel", art: "personal-care" },
+    shopping: { sticker: "capy:cool", art: "shopping" },
+    transportation: { sticker: "capy:car", art: "transportation" },
+    travel: { sticker: "capy:scuba", art: "travel" },
+    salary: { sticker: "capy:elvis", art: "salary" },
+    bonus: { sticker: "capy:party", art: "bonus" },
+    business: { sticker: "capy:superhero", art: "business" },
+    gift: { sticker: "capy:kisses", art: "gift" },
+    freelance: { sticker: "capy:headphones", art: "freelance" },
+  };
+
+  // Old seeded categories stored their default mascot as a capy:* sticker id.
+  // Map only that exact default pairing so user-selected stickers stay intact.
+  const legacyDefault = normalizedCategory ? legacyDefaultSticker[normalizedCategory] : undefined;
+  if (legacyDefault && iconName === legacyDefault.sticker) {
+    return `/mascots/categories/category-${legacyDefault.art}.png?v=5`;
+  }
+
   // 1. Exact preset id matching: e.g. "capy:watermelon"
   if (iconName?.startsWith("capy:")) {
     const found = CAPY_CATEGORY_STICKERS.find((s) => s.id === iconName);
@@ -112,7 +137,6 @@ export function getCategoryCapySrc(iconName?: string, categoryName?: string): st
 
   // Dedicated generated artwork for the built-in expense and income categories.
   // Custom Capy stickers above still take precedence when a user picks one.
-  const normalizedCategory = categoryName?.trim().toLowerCase();
   const defaultCategoryArt: Record<string, string> = {
     bills: "bills",
     education: "education",
@@ -131,10 +155,10 @@ export function getCategoryCapySrc(iconName?: string, categoryName?: string): st
   };
   if (normalizedCategory === "other") {
     const otherArt = iconName?.toLowerCase().includes("coins") ? "income-other" : "expense-other";
-    return `/mascots/categories/category-${otherArt}.png`;
+    return `/mascots/categories/category-${otherArt}.png?v=5`;
   }
   const categoryArt = normalizedCategory ? defaultCategoryArt[normalizedCategory] : undefined;
-  if (categoryArt) return `/mascots/categories/category-${categoryArt}.png`;
+  if (categoryArt) return `/mascots/categories/category-${categoryArt}.png?v=5`;
 
   // 3. Smart semantic fallback by iconName & categoryName
   const cleanIcon = iconName?.toLowerCase() || "";
