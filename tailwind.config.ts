@@ -22,6 +22,10 @@ const config: Config = {
           mint: "#5CE18B",
           "mint-dark": "#1F9D55",
           "mint-light": "#E5FCEE",
+          // Tosca accent for navigation and balance summaries
+          tosca: "#76D8CA",
+          "tosca-dark": "#167D75",
+          "tosca-light": "#E1F7F3",
           // Soft Lavender (AI Summary Card & Highlights)
           lavender: "#DFC5FE",
           "lavender-dark": "#6D41C7",

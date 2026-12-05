@@ -228,7 +228,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 className={cn(
                   "group flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-extrabold transition active:scale-95 touch-manipulation select-none",
                   isActive
-                    ? "border-[2.5px] border-d2-dark bg-d2-butter text-d2-dark shadow-neo-sm"
+                    ? "border-[2.5px] border-d2-dark bg-d2-tosca-light text-d2-dark shadow-neo-sm"
                     : "border-2 border-transparent text-d2-muted hover:border-d2-dark/30 hover:bg-d2-cream hover:text-d2-dark"
                 )}
               >
@@ -452,7 +452,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             prefetch={true}
             className="flex flex-col items-center justify-center -mt-5 active:scale-95 touch-manipulation select-none"
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-[2.5px] border-d2-dark bg-d2-butter text-d2-dark shadow-neo-sm transition active:translate-y-0.5">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-[2.5px] border-d2-dark bg-d2-tosca text-d2-dark shadow-neo-sm transition active:translate-y-0.5">
               <Plus size={24} strokeWidth={3} />
             </div>
             <span className="mt-1 text-[10px] font-black text-d2-dark">

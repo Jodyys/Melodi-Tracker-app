@@ -204,7 +204,7 @@ export default function BudgetPage() {
         ) : (
           <>
             <section aria-label="Ringkasan budget" className="space-y-3">
-              <div className="rounded-3xl border-[2.5px] border-d2-dark bg-d2-mint p-4 shadow-neo-sm sm:p-6">
+              <div className="rounded-3xl border-[2.5px] border-d2-dark bg-d2-tosca p-4 shadow-neo-sm sm:p-6">
                 <div className="mb-4 flex items-center justify-between gap-3">
                   <div>
                     <p className="text-xs font-black uppercase tracking-wide">Sisa Budget per Orang</p>

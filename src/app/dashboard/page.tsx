@@ -319,7 +319,7 @@ export default function DashboardPage() {
               {partnerBreakdowns.map((partner) => (
                 <section key={partner.userId} className="rounded-3xl border-[2.5px] border-d2-dark bg-white p-4 shadow-neo-sm sm:p-5">
                   <h2 className="mb-3 font-display text-lg font-black">{partner.fullName}</h2>
-                  <div className="rounded-2xl border-2 border-d2-dark bg-d2-butter p-3">
+                  <div className="rounded-2xl border-2 border-d2-dark bg-d2-tosca p-3">
                     <div className="text-xs font-black uppercase tracking-wide">Sisa Saldo</div>
                     <div className="mt-1 font-display text-2xl font-black tabular-nums">{maskIDR(partner.netCashFlow)}</div>
                   </div>
