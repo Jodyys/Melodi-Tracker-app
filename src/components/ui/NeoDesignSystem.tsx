@@ -210,7 +210,6 @@ export interface SummaryKpiPartnerItem {
 }
 
 interface SummaryKpiGridProps {
-  ownerLabel?: string;
   incomeFormatted?: string;
   expenseFormatted?: string;
   netFormatted?: string;
@@ -226,7 +225,6 @@ interface SummaryKpiGridProps {
 }
 
 export function SummaryKpiGrid({
-  ownerLabel = "Total Berdua",
   incomeFormatted,
   expenseFormatted,
   netFormatted,
@@ -244,9 +242,6 @@ export function SummaryKpiGrid({
   const effectiveIncomeLabel = incomeLabel || t.pemasukan;
   const effectiveExpenseLabel = expenseLabel || t.pengeluaran;
   const effectiveNetLabel = netLabel || "Sisa Saldo";
-  // Default to clean "combined" view
-  const [kpiMode, setKpiMode] = React.useState<string>("combined");
-
   // Defensively deduplicate partner splits by userId
   const uniquePartnerSplits = React.useMemo(() => {
     const map = new Map<string, (typeof partnerSplits)[0]>();
@@ -263,59 +258,8 @@ export function SummaryKpiGrid({
   const displayNet =
     netFormatted ?? (isPrivacyMode ? "Rp ••••••" : formatIDR(netCashFlow));
 
-  const selectedPartner = uniquePartnerSplits.find((p) => p.userId === kpiMode);
-
   return (
     <div className="space-y-3">
-      {uniquePartnerSplits.length > 0 && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs font-black uppercase tracking-wider text-d2-dark">
-              Tampilan Ringkasan:
-            </span>
-            <span className="text-xs font-bold text-d2-muted">
-              {kpiMode === "combined"
-                ? "(Transaksi bersama)"
-                : `(Khusus Porsi ${selectedPartner?.name.split(" ")[0]})`}
-            </span>
-          </div>
-
-          {/* Clean 3-Tab Selector: Gabungan Berdua, Partner A, Partner B */}
-          <div className="inline-flex items-center gap-1 rounded-2xl border-2 border-d2-dark bg-[#FFFDF7] p-1 shadow-neo-sm w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={() => setKpiMode("combined")}
-              className={cn(
-                "flex-1 sm:flex-none rounded-xl px-3 py-1.5 text-xs font-black transition text-center",
-                kpiMode === "combined"
-                  ? "bg-d2-dark text-white shadow-neo-sm"
-                  : "text-d2-muted hover:text-d2-dark hover:bg-d2-cream"
-              )}
-            >
-              👥 Gabungan Berdua
-            </button>
-            {uniquePartnerSplits.map((p) => {
-              const isSelected = kpiMode === p.userId;
-              return (
-                <button
-                  key={`tab-${p.userId}`}
-                  type="button"
-                  onClick={() => setKpiMode(p.userId)}
-                  className={cn(
-                    "flex-1 sm:flex-none rounded-xl px-3 py-1.5 text-xs font-black transition text-center",
-                    isSelected
-                      ? "bg-d2-butter border border-d2-dark text-d2-dark shadow-neo-sm"
-                      : "text-d2-muted hover:text-d2-dark hover:bg-d2-cream"
-                  )}
-                >
-                  {p.name}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
       {/* 3 KPI CARDS */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4">
         {/* Card 1: Pemasukan (Mint Green) */}
@@ -325,18 +269,15 @@ export function SummaryKpiGrid({
               <p className="text-[10px] sm:text-sm font-black text-d2-dark uppercase tracking-wider">
                 {effectiveIncomeLabel}
               </p>
-              <span className="rounded-full border border-d2-dark bg-white/90 px-2 py-0.5 text-[10px] font-black text-d2-dark">
-                {selectedPartner ? selectedPartner.name.split(" ")[0] : ownerLabel}
-              </span>
             </div>
 
             <p className="mt-2 font-display text-base sm:text-2xl font-black text-d2-dark break-words leading-tight">
-              {selectedPartner ? selectedPartner.incomeFormatted : displayIncome}
+              {displayIncome}
             </p>
           </div>
 
-          {/* Partner Breakdown Underneath (Only in Combined view) */}
-          {kpiMode === "combined" && uniquePartnerSplits.length > 0 && (
+          {/* Partner Breakdown */}
+          {uniquePartnerSplits.length > 0 && (
             <div className="mt-3 pt-2.5 border-t border-d2-dark/15 flex flex-wrap items-center justify-between gap-1.5">
               {uniquePartnerSplits.map((p) => (
                 <div
@@ -358,18 +299,15 @@ export function SummaryKpiGrid({
               <p className="text-[10px] sm:text-sm font-black text-d2-dark uppercase tracking-wider">
                 {effectiveExpenseLabel}
               </p>
-              <span className="rounded-full border border-d2-dark bg-white/90 px-2 py-0.5 text-[10px] font-black text-d2-dark">
-                {selectedPartner ? selectedPartner.name.split(" ")[0] : ownerLabel}
-              </span>
             </div>
 
             <p className="mt-2 font-display text-base sm:text-2xl font-black text-d2-dark break-words leading-tight">
-              {selectedPartner ? selectedPartner.expenseFormatted : displayExpense}
+              {displayExpense}
             </p>
           </div>
 
-          {/* Partner Breakdown Underneath (Only in Combined view) */}
-          {kpiMode === "combined" && uniquePartnerSplits.length > 0 && (
+          {/* Partner Breakdown */}
+          {uniquePartnerSplits.length > 0 && (
             <div className="mt-3 pt-2.5 border-t border-d2-dark/15 flex flex-wrap items-center justify-between gap-1.5">
               {uniquePartnerSplits.map((p) => (
                 <div
@@ -405,18 +343,15 @@ export function SummaryKpiGrid({
                   </button>
                 )}
               </div>
-              <span className="rounded-full border border-d2-dark bg-white/90 px-2 py-0.5 text-[10px] font-black text-d2-dark">
-                {selectedPartner ? selectedPartner.name.split(" ")[0] : ownerLabel}
-              </span>
             </div>
 
             <p className="mt-2 font-display text-lg sm:text-2xl font-black text-d2-dark break-words leading-tight">
-              {selectedPartner ? selectedPartner.netFormatted : displayNet}
+              {displayNet}
             </p>
           </div>
 
-          {/* Partner Breakdown Underneath (Only in Combined view) */}
-          {kpiMode === "combined" && uniquePartnerSplits.length > 0 && (
+          {/* Partner Breakdown */}
+          {uniquePartnerSplits.length > 0 && (
             <div className="mt-3 pt-2.5 border-t border-d2-dark/15 flex flex-wrap items-center justify-between gap-1.5">
               {uniquePartnerSplits.map((p) => (
                 <div
@@ -726,7 +661,7 @@ export function TransactionItemCard({
     if (!onReact) return null;
     return (
       <div className="flex flex-wrap items-center gap-1">
-        {(["❤️", "🦫", "💸", "😂", "👍"] as const).map((emoji) => {
+        {(["❤️", "🙌", "💸", "😂", "👍"] as const).map((emoji) => {
           const reactionUsers = Object.entries(reactions || {})
             .filter(([, val]) => val === emoji)
             .map(([uId]) => uId);
@@ -837,16 +772,16 @@ export function TransactionItemCard({
 
   const mobileRow = (
     <details className={cn("group min-w-0 sm:hidden", !groupedByDay && "border-b border-d2-dark/15 last:border-0")}>
-      <summary className="grid cursor-pointer list-none grid-cols-[2rem_minmax(0,1fr)_1rem] items-start gap-x-3 py-3.5 [&::-webkit-details-marker]:hidden">
+      <summary className="grid cursor-pointer list-none grid-cols-[2rem_minmax(0,1fr)_auto_1rem] items-center gap-x-2.5 py-2.5 [&::-webkit-details-marker]:hidden">
         <CategoryIcon iconName={categoryIcon} color={categoryColor} size="sm" />
         <div className="min-w-0">
-          <p className="font-display text-sm font-bold leading-snug text-d2-dark [overflow-wrap:anywhere]">{description || categoryName}</p>
-          <p className={cn("mt-0.5 font-display text-base font-extrabold tabular-nums [overflow-wrap:anywhere]", isIncome ? "text-emerald-700" : "text-d2-dark")}>{amountFormatted}</p>
-          <p className="mt-1 text-xs leading-relaxed text-d2-muted [overflow-wrap:anywhere]">
+          <p className="line-clamp-2 font-display text-sm font-bold leading-snug text-d2-dark [overflow-wrap:anywhere]">{description || categoryName}</p>
+          <p className="mt-0.5 text-[11px] leading-snug text-d2-muted [overflow-wrap:anywhere]">
             {categoryName} · {paidByName}{!groupedByDay && ` · ${occurredOnFormatted}`}
             {scope === "personal" && (language === "en" ? " · Private" : " · Pribadi")}
           </p>
         </div>
+        <p className={cn("font-display text-sm font-extrabold tabular-nums whitespace-nowrap", isIncome ? "text-emerald-700" : "text-d2-dark")}>{amountFormatted}</p>
         <ChevronDown aria-hidden="true" size={16} className="mt-1 text-d2-muted group-open:rotate-180" />
       </summary>
       <div className="mb-3 space-y-2 rounded-xl bg-d2-cream px-3 py-2 text-xs leading-relaxed text-d2-dark [overflow-wrap:anywhere]">

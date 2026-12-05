@@ -389,17 +389,18 @@ export default function SavingsGoalsPage() {
                       : null;
 
                     return (
-                      <NeoCard key={goal.id} className="p-6 space-y-4">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex items-center gap-3.5">
+                      <NeoCard key={goal.id} className="p-4 sm:p-6 space-y-4">
+                        <div className="flex items-start justify-between gap-2 sm:gap-3">
+                          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
                             <CategoryIcon
                               iconName={goal.icon}
                               color={goal.color}
-                              size="lg"
+                              size="sm"
+                              className="!h-10 !w-10 sm:!h-12 sm:!w-12"
                             />
                             <div>
                               <div className="flex items-center gap-2">
-                                <h3 className="font-display text-xl font-black text-d2-dark">
+                                <h3 className="font-display text-base sm:text-xl font-black text-d2-dark">
                                   {goal.name}
                                 </h3>
                                 {pct >= 100 && (

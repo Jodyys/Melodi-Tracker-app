@@ -345,23 +345,19 @@ export default function TransactionsPage() {
           <>
             {/* 3-COLUMN KPI SUMMARY */}
             <div className="flex w-full gap-2 sm:w-auto" role="group" aria-label="Tampilkan transaksi per orang">
-              {[{ id: "all", name: "Semua" }, ...members.map((member) => ({
-                id: member.user_id,
-                name: member.profile?.full_name || "Partner",
-              }))].map((person) => (
+              {members.map((member) => (
                 <button
-                  key={person.id}
+                  key={member.user_id}
                   type="button"
-                  aria-pressed={selectedMemberId === person.id}
-                  onClick={() => setSelectedMemberId(person.id)}
-                  className={`min-w-0 flex-1 rounded-xl border-2 border-d2-dark px-3 py-2 text-xs font-black sm:flex-none sm:px-4 sm:text-sm ${selectedMemberId === person.id ? "bg-d2-dark text-white" : "bg-white text-d2-dark"}`}
+                  aria-pressed={selectedMemberId === member.user_id}
+                  onClick={() => setSelectedMemberId(selectedMemberId === member.user_id ? "all" : member.user_id)}
+                  className={`min-w-0 flex-1 rounded-xl border-2 border-d2-dark px-3 py-2 text-xs font-black sm:flex-none sm:px-4 sm:text-sm ${selectedMemberId === member.user_id ? "bg-d2-dark text-white" : "bg-white text-d2-dark"}`}
                 >
-                  {person.name}
+                  {member.profile?.full_name || "Partner"}
                 </button>
               ))}
             </div>
             <SummaryKpiGrid
-              ownerLabel={selectedMemberId === "all" ? "Total Berdua" : members.find((member) => member.user_id === selectedMemberId)?.profile?.full_name || "Partner"}
               incomeFormatted={maskIDR(filteredSummary.totalIncome)}
               expenseFormatted={maskIDR(filteredSummary.totalExpenses)}
               netFormatted={maskIDR(filteredSummary.netCashFlow)}
@@ -467,20 +463,6 @@ export default function TransactionsPage() {
                     <option value="all">{language === "en" ? "All Types" : "Semua Tipe"}</option>
                     <option value="expense">{language === "en" ? "Expenses Only" : "Pengeluaran Saja"}</option>
                     <option value="income">{language === "en" ? "Income Only" : "Pemasukan Saja"}</option>
-                  </select>
-
-                  <select
-                    aria-label={language === "en" ? "Partner" : "Pasangan"}
-                    value={selectedMemberId}
-                    onChange={(e) => setSelectedMemberId(e.target.value)}
-                    className="rounded-2xl border-2 border-d2-dark bg-white px-3 py-2.5 text-xs sm:text-sm font-extrabold text-d2-dark focus:outline-none"
-                  >
-                    <option value="all">{language === "en" ? "All Partners" : "Semua Partner"}</option>
-                    {members.map((m) => (
-                      <option key={m.user_id} value={m.user_id}>
-                        {m.profile?.full_name || "Partner"}
-                      </option>
-                    ))}
                   </select>
 
                   <select

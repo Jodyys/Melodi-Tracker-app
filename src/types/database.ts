@@ -65,7 +65,7 @@ export interface Transaction {
   category?: Category;
   creator_profile?: Profile;
   payer_profile?: Profile;
-  /** Emoji reactions by user ID: { [userId]: "❤️" | "🦫" | "💸" | "😂" | "👍" } */
+  /** Emoji reactions by user ID: { [userId]: "❤️" | "🙌" | "💸" | "😂" | "👍" } */
   reactions?: Record<string, string>;
   /** Optional wallet / payment source label (e.g. "Cash", "BCA", "Bank Jago", "GoPay") */
   wallet_name?: string;
