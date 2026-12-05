@@ -143,7 +143,7 @@ class MainActivity : AppCompatActivity() {
 
         setContentView(webView)
         if (savedInstanceState == null) {
-            val targetPath = intent?.getStringExtra("target_path") ?: "/dashboard"
+            val targetPath = intent?.getStringExtra("target_path") ?: "/"
             webView.loadUrl("$BASE_URL$targetPath")
         }
     }
