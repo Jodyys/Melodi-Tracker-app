@@ -105,6 +105,24 @@ export interface SavingsGoal {
   contributions?: Record<string, number>;
 }
 
+export interface DreamPlannerPresetTemplate {
+  id: string;
+  name: string;
+  icon: string;
+  color: string;
+  suggestedTarget: number;
+  isCustom?: boolean;
+}
+
+export interface DreamPlannerSettings {
+  couple_id: string;
+  custom_presets: DreamPlannerPresetTemplate[];
+  preset_overrides: Record<string, DreamPlannerPresetTemplate>;
+  hidden_preset_ids: string[];
+  updated_by?: string;
+  updated_at: string;
+}
+
 export interface RecurringBill {
   id: string;
   couple_id: string;

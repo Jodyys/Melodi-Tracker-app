@@ -28,6 +28,7 @@ import {
   PartnerAvatar,
 } from "@/components/ui/BrandLogo";
 import { CapyLoadingScreen } from "@/components/ui/CapyLoadingScreen";
+import { CapyNavIcon } from "@/components/ui/CapyNavIcon";
 import { AppLockOverlay } from "@/components/ui/AppLockOverlay";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -59,49 +60,53 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       href: "/dashboard",
       label: t.navDashboard,
       icon: LayoutDashboard,
-      capySrc: "/mascots/capy-onsen.png",
+      capySrc: "/mascots/capy-couple-boba-new.png",
       capyAlt: "Couple Tracker Home",
+      capyKind: "home" as const,
     },
     {
       href: "/statistics",
       label: t.navReport,
       icon: BarChart3,
-      capySrc: "/mascots/capy-laptop.png",
+      capySrc: "/mascots/nav-capy-strip.png",
       capyAlt: "Capy Laptop Report",
+      capyKind: "report" as const,
     },
     {
       href: "/transactions",
       label: t.navTransactions,
       icon: ArrowLeftRight,
-      capySrc: "/mascots/capy-fries-snack.png",
+      capySrc: "/mascots/nav-capy-strip.png",
       capyAlt: "Capy Transaksi Belanja",
+      capyKind: "transactions" as const,
     },
     {
       href: "/budget",
       label: t.navBudget,
       icon: Target,
-      capySrc: "/mascots/capy-frog-rain.png",
+      capySrc: "/mascots/nav-capy-strip.png",
       capyAlt: "Capy Budget Payung Kodok",
+      capyKind: "budget" as const,
     },
     {
       href: "/savings",
       label: t.navSavings,
       icon: PiggyBank,
-      capySrc: "/mascots/capy-float-relax.png",
+      capySrc: "/mascots/onboarding-goals.png",
       capyAlt: "Capy Dream Planner Pelampung",
     },
     {
       href: "/invite",
       label: t.navInvite,
       icon: UserPlus,
-      capySrc: "/mascots/capy-boba-love.png",
+      capySrc: "/mascots/capy-couple-boba-new.png",
       capyAlt: "Capy Ruang Pasangan",
     },
     {
       href: "/settings",
       label: t.navSettings,
       icon: Settings,
-      capySrc: "/mascots/capy-scooter-ride.png",
+      capySrc: "/icons/icon-192.png?v=3",
       capyAlt: "Capy Pengaturan Vespa",
     },
   ];
@@ -236,13 +241,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       : "bg-white/80 group-hover:bg-white"
                   )}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={item.capySrc}
-                    alt={item.capyAlt}
-                    draggable={false}
-                    className="h-7 w-7 object-contain select-none"
-                  />
+                  {"capyKind" in item && item.capyKind ? <CapyNavIcon kind={item.capyKind} className="h-7 w-7" /> : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={item.capySrc} alt={item.capyAlt} draggable={false} className="h-7 w-7 object-contain select-none" />
+                  )}
                 </div>
                 <span className="truncate">{item.label}</span>
               </Link>
@@ -283,15 +285,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-2">
             <div className="flex items-center gap-2 lg:hidden min-w-0">
               <Link href="/dashboard" className="shrink-0">
-                <BrandLogo size="sm" showTagline taglineText={language === "id" ? "Cuan Berdua" : "Couple Finance"} />
+                <BrandLogo size="sm" />
               </Link>
             </div>
 
             <div className="hidden lg:flex items-center gap-2 text-xs font-extrabold text-d2-dark">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white border-2 border-d2-dark px-3.5 py-1 text-d2-dark shadow-neo-sm">
-                <CapyMiniIcon variant="boss" size={18} />
-                <span>Couple Tracker • {t.tagline}</span>
-              </span>
+              <BrandLogo size="sm" />
               {!isLiveSupabase && (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-d2-butter border-2 border-d2-dark px-3 py-1 text-d2-dark shadow-neo-sm">
                   {t.modeLokalAktif}
@@ -414,15 +413,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 : "text-d2-muted hover:text-d2-dark"
             )}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/mascots/capy-orange-hug.png"
-              alt="Home"
-              className={cn(
-                "h-6 w-6 object-contain select-none transition-transform",
-                pathname === "/dashboard" && "scale-110 drop-shadow-sm"
-              )}
-            />
+            <CapyNavIcon kind="home" className={pathname === "/dashboard" ? "scale-110" : ""} />
             <span
               className={cn(
                 "mt-0.5 leading-tight",
@@ -443,17 +434,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 : "text-d2-muted hover:text-d2-dark"
             )}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/mascots/capy-frog-rain.png"
-              alt="Budget"
-              className={cn(
-                "h-6 w-6 object-contain select-none transition-transform",
-                (pathname.startsWith("/budget") ||
-                  pathname.startsWith("/savings")) &&
-                  "scale-110 drop-shadow-sm"
-              )}
-            />
+            <CapyNavIcon kind="budget" className={pathname.startsWith("/budget") || pathname.startsWith("/savings") ? "scale-110" : ""} />
             <span
               className={cn(
                 "mt-0.5 leading-tight",
@@ -490,17 +471,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 : "text-d2-muted hover:text-d2-dark"
             )}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/mascots/capy-fries-snack.png"
-              alt="Transaksi"
-              className={cn(
-                "h-6 w-6 object-contain select-none transition-transform",
-                pathname.startsWith("/transactions") &&
-                  pathname !== "/transactions/new" &&
-                  "scale-110 drop-shadow-sm"
-              )}
-            />
+            <CapyNavIcon kind="transactions" className={pathname.startsWith("/transactions") && pathname !== "/transactions/new" ? "scale-110" : ""} />
             <span
               className={cn(
                 "mt-0.5 leading-tight",
@@ -523,16 +494,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 : "text-d2-muted hover:text-d2-dark"
             )}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/mascots/capy-laptop.png"
-              alt="Report"
-              className={cn(
-                "h-6 w-6 object-contain select-none transition-transform",
-                pathname.startsWith("/statistics") &&
-                  "scale-110 drop-shadow-sm"
-              )}
-            />
+            <CapyNavIcon kind="report" className={pathname.startsWith("/statistics") ? "scale-110" : ""} />
             <span
               className={cn(
                 "mt-0.5 leading-tight",

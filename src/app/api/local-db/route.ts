@@ -25,6 +25,7 @@ function readDiskDb(): LocalDatabaseState {
       transactions: [],
       budgets: [],
       savings_goals: [],
+      dream_planner_settings: [],
       invitations: [],
     };
   }
@@ -40,6 +41,7 @@ function readDiskDb(): LocalDatabaseState {
       transactions: [],
       budgets: [],
       savings_goals: [],
+      dream_planner_settings: [],
       invitations: [],
     };
   }
@@ -87,6 +89,21 @@ function mergeCoupleMembers<T extends { couple_id: string; user_id: string }>(
   for (const item of incoming) {
     if (item && item.couple_id && item.user_id) {
       map.set(`${item.couple_id}:${item.user_id}`, item);
+    }
+  }
+  return Array.from(map.values());
+}
+
+function mergeDreamPlannerSettings<T extends { couple_id: string; updated_at?: string }>(
+  existing: T[] = [],
+  incoming: T[] = []
+): T[] {
+  const map = new Map<string, T>();
+  for (const item of [...existing, ...incoming]) {
+    if (!item?.couple_id) continue;
+    const previous = map.get(item.couple_id);
+    if (!previous || (item.updated_at || "") >= (previous.updated_at || "")) {
+      map.set(item.couple_id, item);
     }
   }
   return Array.from(map.values());
@@ -188,6 +205,10 @@ export async function POST(req: NextRequest) {
         transactions: mergeLists(existingDb.transactions, incoming.transactions).filter(t => !deletedTransactions.has(t.id)),
         budgets: mergeLists(existingDb.budgets, incoming.budgets),
         savings_goals: mergeLists(existingDb.savings_goals, incoming.savings_goals),
+        dream_planner_settings: mergeDreamPlannerSettings(
+          existingDb.dream_planner_settings,
+          incoming.dream_planner_settings
+        ),
         invitations: mergeLists(existingDb.invitations, incoming.invitations),
       };
 

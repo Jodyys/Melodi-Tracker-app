@@ -13,18 +13,18 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Melodi - Couple Tracker",
+  title: "Melodi Couple Tracker",
   description:
     "Aplikasi pengatur keuangan pasangan modern Gen Z bersama maskot Capy & Bara. Catat pemasukan, pengeluaran, budget, dan impian berdua secara real-time.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Melodi - Couple Tracker",
+    title: "Melodi Couple Tracker",
   },
   icons: {
-    icon: "/icons/icon-192.png",
-    apple: "/icons/icon-192.png",
+    icon: "/icons/icon-192.png?v=3",
+    apple: "/icons/icon-192.png?v=3",
   },
 };
 

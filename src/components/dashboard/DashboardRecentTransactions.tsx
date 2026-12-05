@@ -6,6 +6,8 @@ import { format, parseISO } from "date-fns";
 import { Camera, Plus } from "lucide-react";
 import { Category, CoupleMember, Transaction } from "@/types/database";
 import { PartnerAvatar } from "@/components/ui/BrandLogo";
+import { CapyNavIcon } from "@/components/ui/CapyNavIcon";
+import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import {
   NeoCard,
   TransactionItemCard,
@@ -20,6 +22,7 @@ interface DashboardRecentTransactionsProps {
   onDeleteTransaction: (id: string) => void;
   onReactTransaction?: (id: string, emoji: string) => void;
   language?: "id" | "en";
+  compact?: boolean;
 }
 
 export function DashboardRecentTransactions({
@@ -31,10 +34,32 @@ export function DashboardRecentTransactions({
   onDeleteTransaction,
   onReactTransaction,
   language = "id",
+  compact = false,
 }: DashboardRecentTransactionsProps) {
   const [txPartnerFilter, setTxPartnerFilter] = useState<string>("all");
 
   const latestTransactions = transactions.slice(0, 10);
+
+  if (compact) {
+    return (
+      <NeoCard className="space-y-3 !p-4 sm:!p-5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-d2-coral-light"><CapyNavIcon kind="transactions" className="h-8 w-8" /></span>
+            <h2 className="font-display text-lg font-black">Transaksi terbaru</h2>
+          </div>
+          <Link href="/transactions" className="shrink-0 text-xs font-black underline underline-offset-4">Lihat semua</Link>
+        </div>
+        {latestTransactions.length === 0 ? <p className="text-sm font-semibold text-d2-muted">Belum ada transaksi.</p> : latestTransactions.slice(0, 3).map(tx => (
+          <Link key={tx.id} href="/transactions" className="flex items-center gap-3 rounded-2xl border-2 border-d2-dark/15 bg-d2-cream p-2.5 transition hover:border-d2-dark">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-d2-dark bg-white"><CategoryIcon iconName={tx.category?.icon || "Wallet"} categoryName={tx.category?.name} color={tx.category?.color} size="sm" className="h-full w-full border-0 shadow-none" /></span>
+            <span className="min-w-0 flex-1"><span className="block truncate text-sm font-black">{tx.description}</span><span className="block truncate text-xs font-semibold text-d2-muted">{tx.category?.name || "Transaksi"} · {tx.payer_profile?.full_name?.split(" ")[0] || "Pasangan"}</span></span>
+            <span className={`shrink-0 text-sm font-black ${tx.type === "income" ? "text-emerald-700" : "text-d2-dark"}`}>{tx.type === "income" ? "+" : "-"}{maskIDR(Number(tx.amount))}</span>
+          </Link>
+        ))}
+      </NeoCard>
+    );
+  }
 
   // Group transactions by payer
   const transactionsByPartner: Record<string, Transaction[]> = {};

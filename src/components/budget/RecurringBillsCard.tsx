@@ -7,6 +7,12 @@ import { RecurringBill } from "@/types/database";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { NeoCard } from "@/components/ui/NeoDesignSystem";
 import {
+  createCoupleRecurringBill,
+  deleteCoupleRecurringBill,
+  fetchCoupleRecurringBills,
+  updateCoupleRecurringBill,
+} from "@/services/melodiService";
+import {
   formatIDR,
   formatIDRInputDisplay,
   parseIDRInput,
@@ -20,11 +26,10 @@ export function RecurringBillsCard() {
     categories,
     selectedMonth,
     addTransaction,
+    lastRealtimeEvent,
   } = useCoupleWorkspace();
 
   const expenseCategories = categories.filter((c) => c.type === "expense");
-  const storageKey = couple ? `melodi_recurring_bills_${couple.id}` : null;
-
   const [bills, setBills] = useState<RecurringBill[]>([]);
   const [isAdding, setIsAdding] = useState(false);
   const [billName, setBillName] = useState("");
@@ -36,17 +41,18 @@ export function RecurringBillsCard() {
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!storageKey) return;
-    try {
-      const raw = localStorage.getItem(storageKey);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) setBills(parsed);
-      }
-    } catch {
-      // Ignore storage errors
+    if (!couple?.id) {
+      setBills([]);
+      return;
     }
-  }, [storageKey]);
+    let active = true;
+    fetchCoupleRecurringBills(couple.id)
+      .then((data) => { if (active) setBills(data); })
+      .catch((error: unknown) => {
+        if (active) setStatusMsg(error instanceof Error ? error.message : "Tagihan gagal dimuat.");
+      });
+    return () => { active = false; };
+  }, [couple?.id, lastRealtimeEvent?.table, lastRealtimeEvent?.timestamp]);
 
   useEffect(() => {
     if (!categoryId && expenseCategories.length > 0) {
@@ -63,18 +69,7 @@ export function RecurringBillsCard() {
     }
   }, [paidBy, profile?.id]);
 
-  const persistBills = (next: RecurringBill[]) => {
-    setBills(next);
-    if (storageKey) {
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(next));
-      } catch {
-        // Ignore storage errors
-      }
-    }
-  };
-
-  const handleAddBill = (e: React.FormEvent) => {
+  const handleAddBill = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!couple || !profile) return;
     const amt = parseIDRInput(amountDisplay);
@@ -96,12 +91,17 @@ export function RecurringBillsCard() {
       updated_at: now,
     };
 
-    persistBills([newBill, ...bills]);
-    setBillName("");
-    setAmountDisplay("");
-    setDueDay("1");
-    setIsAdding(false);
-    setStatusMsg(`Tagihan rutin "${newBill.name}" berhasil ditambahkan!`);
+    try {
+      const saved = await createCoupleRecurringBill(newBill);
+      setBills((current) => [saved, ...current]);
+      setBillName("");
+      setAmountDisplay("");
+      setDueDay("1");
+      setIsAdding(false);
+      setStatusMsg(`Tagihan rutin "${saved.name}" berhasil ditambahkan!`);
+    } catch (error) {
+      setStatusMsg(error instanceof Error ? error.message : "Tagihan gagal disimpan.");
+    }
   };
 
   const handlePayOneClick = async (bill: RecurringBill) => {
@@ -121,18 +121,27 @@ export function RecurringBillsCard() {
         description: bill.name,
         occurred_on: `${selectedMonth}-${dayStr}`,
       });
-      const next = bills.map((b) =>
+      await updateCoupleRecurringBill(couple.id, bill.id, { last_paid_month: selectedMonth });
+      setBills((current) => current.map((b) =>
         b.id === bill.id ? { ...b, last_paid_month: selectedMonth } : b
-      );
-      persistBills(next);
+      ));
       setStatusMsg(`"${bill.name}" (${formatIDR(bill.amount)}) tercatat untuk bulan ini!`);
+    } catch (error) {
+      setStatusMsg(error instanceof Error ? error.message : "Tagihan gagal dicatat.");
     } finally {
       setPayingId(null);
     }
   };
 
-  const handleDeleteBill = (id: string) => {
-    persistBills(bills.filter((b) => b.id !== id));
+  const handleDeleteBill = async (id: string) => {
+    if (!couple) return;
+    try {
+      await deleteCoupleRecurringBill(couple.id, id);
+      setBills((current) => current.filter((bill) => bill.id !== id));
+      setStatusMsg("Tagihan rutin dihapus.");
+    } catch (error) {
+      setStatusMsg(error instanceof Error ? error.message : "Tagihan gagal dihapus.");
+    }
   };
 
   if (!couple) return null;

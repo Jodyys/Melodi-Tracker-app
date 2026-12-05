@@ -4,7 +4,7 @@
   "private": true,
   "description": "Melodi – Atur Cuan Berdua Tanpa Drama. Aplikasi Pengatur Keuangan Pasangan Bersama Maskot Capy & Bara.",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 3001",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",

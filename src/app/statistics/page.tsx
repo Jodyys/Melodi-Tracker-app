@@ -68,21 +68,27 @@ export default function StatisticsPage() {
   const [isMounted, setIsMounted] = useState(false);
   const [periodMode, setPeriodMode] = useState<PeriodFilterMode>("month");
   const [activeTab, setActiveTab] = useState<"cashflow" | "wealth">("cashflow");
-  const [scopeFilter, setScopeFilter] = useState<"all" | "shared" | "personal">("all");
+  const [selectedMemberId, setSelectedMemberId] = useState<string>(profile?.id ?? "all");
 
   React.useEffect(() => {
     setIsMounted(true);
   }, []);
+
+  React.useEffect(() => {
+    if (profile?.id && selectedMemberId === "all") setSelectedMemberId(profile.id);
+  }, [profile?.id, selectedMemberId]);
 
   const maskIDR = (amount: number) =>
     isPrivacyMode ? "Rp •••••••" : formatIDR(amount);
   const maskCompact = (amount: number) =>
     isPrivacyMode ? "Rp •••" : formatCompactIDR(amount);
 
-  const scopedTransactions = useMemo(() => {
-    if (scopeFilter === "all") return transactions;
-    return transactions.filter((t) => (t.scope || "shared") === scopeFilter);
-  }, [transactions, scopeFilter]);
+  const scopedTransactions = useMemo(
+    () => selectedMemberId === "all"
+      ? transactions
+      : transactions.filter((tx) => tx.paid_by === selectedMemberId),
+    [transactions, selectedMemberId]
+  );
 
   const filteredTransactions = useMemo(() => {
     if (periodMode === "all") return scopedTransactions;
@@ -223,6 +229,7 @@ export default function StatisticsPage() {
       <div className="space-y-6">
         {/* CORAL HERO BANNER + FLOATING FILTER CARD */}
         <CoralPageHeader
+          mascotKind="report"
           title={t.navReport}
           subtitle={language === "en" ? "Couple financial insights from Capy & Bara" : "Insight keuangan pasanganmu dari Capy & Bara"}
           backHref="/dashboard"
@@ -273,57 +280,23 @@ export default function StatisticsPage() {
               onChange={setActiveTab}
             />
 
-            {/* SCOPE FILTER (Bersama vs Pribadi) */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border-2 border-d2-dark bg-[#FFFDF7] p-2.5 sm:p-3 shadow-neo-sm">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-black uppercase tracking-wider text-d2-dark">
-                  {language === "en" ? "Scope Filter:" : "Filter Cakupan:"}
-                </span>
-                <span className="text-[11px] font-bold text-d2-muted hidden sm:inline">
-                  {scopeFilter === "all" && "(Semua Transaksi)"}
-                  {scopeFilter === "shared" && "(Khusus Kas Bersama Berdua)"}
-                  {scopeFilter === "personal" && "(Khusus Keuangan Pribadimu 🔒)"}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-1.5">
+            <div className="flex gap-2 rounded-2xl border-2 border-d2-dark bg-[#FFFDF7] p-2.5 shadow-neo-sm" role="group" aria-label="Filter transaksi per orang">
+              {members.map((member) => (
                 <button
+                  key={member.user_id}
                   type="button"
-                  onClick={() => setScopeFilter("all")}
+                  aria-pressed={selectedMemberId === member.user_id}
+                  onClick={() => setSelectedMemberId(member.user_id)}
                   className={cn(
-                    "rounded-xl border-2 border-d2-dark px-3 py-1 text-xs font-black transition active:translate-y-0.5",
-                    scopeFilter === "all"
+                    "flex-1 rounded-xl border-2 border-d2-dark px-3 py-2 text-sm font-black transition",
+                    selectedMemberId === member.user_id
                       ? "bg-d2-dark text-white shadow-neo-sm"
                       : "bg-white text-d2-dark hover:bg-d2-cream"
                   )}
                 >
-                  🌐 Semua
+                  {member.profile?.full_name || "Partner"}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setScopeFilter("shared")}
-                  className={cn(
-                    "rounded-xl border-2 border-d2-dark px-3 py-1 text-xs font-black transition active:translate-y-0.5",
-                    scopeFilter === "shared"
-                      ? "bg-d2-mint text-d2-dark shadow-neo-sm"
-                      : "bg-white text-d2-dark hover:bg-d2-cream"
-                  )}
-                >
-                  👥 Bersama
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setScopeFilter("personal")}
-                  className={cn(
-                    "rounded-xl border-2 border-d2-dark px-3 py-1 text-xs font-black transition active:translate-y-0.5",
-                    scopeFilter === "personal"
-                      ? "bg-d2-lavender text-d2-dark shadow-neo-sm"
-                      : "bg-white text-d2-dark hover:bg-d2-cream"
-                  )}
-                >
-                  🔒 Pribadi Saya
-                </button>
-              </div>
+              ))}
             </div>
 
             {/* 3-COLUMN KPI ROW (Mint, Coral, Butter Yellow) */}

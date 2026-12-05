@@ -14,6 +14,7 @@ import {
   Category,
   Couple,
   CoupleMember,
+  DreamPlannerSettings,
   Invitation,
   Profile,
   SavingsGoal,
@@ -46,6 +47,7 @@ import {
   toggleTransactionReaction,
   updateUserProfile,
   upsertCoupleBudget,
+  saveCoupleDreamPlannerSettings,
 } from "@/services/melodiService";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
@@ -64,6 +66,7 @@ interface CoupleWorkspaceContextValue {
   transactions: Transaction[];
   budgets: Budget[];
   savingsGoals: SavingsGoal[];
+  dreamPlannerSettings: DreamPlannerSettings;
   selectedMonth: string;
   setSelectedMonth: (monthYear: string) => void;
   isLoading: boolean;
@@ -163,6 +166,12 @@ interface CoupleWorkspaceContextValue {
     expectedUpdatedAt?: string
   ) => Promise<SavingsGoal>;
   removeSavingsGoal: (goalId: string) => Promise<void>;
+  saveDreamPlannerSettings: (
+    updates: Pick<
+      DreamPlannerSettings,
+      "custom_presets" | "preset_overrides" | "hidden_preset_ids"
+    >
+  ) => Promise<DreamPlannerSettings>;
   saveProfile: (updates: {
     full_name: string;
     avatar_color: string;
@@ -191,6 +200,14 @@ export function CoupleWorkspaceProvider({
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [budgets, setBudgets] = useState<Budget[]>([]);
   const [savingsGoals, setSavingsGoals] = useState<SavingsGoal[]>([]);
+  const [dreamPlannerSettings, setDreamPlannerSettings] =
+    useState<DreamPlannerSettings>({
+      couple_id: "",
+      custom_presets: [],
+      preset_overrides: {},
+      hidden_preset_ids: [],
+      updated_at: new Date(0).toISOString(),
+    });
   const [selectedMonth, setSelectedMonth] = useState<string>(() =>
     format(new Date(), "yyyy-MM")
   );
@@ -261,6 +278,13 @@ export function CoupleWorkspaceProvider({
         setTransactions([]);
         setBudgets([]);
         setSavingsGoals([]);
+        setDreamPlannerSettings({
+          couple_id: "",
+          custom_presets: [],
+          preset_overrides: {},
+          hidden_preset_ids: [],
+          updated_at: new Date(0).toISOString(),
+        });
         return;
       }
 
@@ -272,6 +296,7 @@ export function CoupleWorkspaceProvider({
       setTransactions(bundle.transactions);
       setBudgets(bundle.budgets);
       setSavingsGoals(bundle.savingsGoals);
+      setDreamPlannerSettings(bundle.dreamPlannerSettings);
     } catch (err) {
       const msg =
         err instanceof Error ? err.message : "Failed to load workspace data.";
@@ -622,6 +647,21 @@ export function CoupleWorkspaceProvider({
     [couple, loadData]
   );
 
+  const saveDreamPlannerSettings = useCallback(
+    async (
+      updates: Pick<
+        DreamPlannerSettings,
+        "custom_presets" | "preset_overrides" | "hidden_preset_ids"
+      >
+    ) => {
+      if (!couple) throw new Error("Hubungkan ruang pasangan terlebih dahulu.");
+      const saved = await saveCoupleDreamPlannerSettings(couple.id, updates);
+      setDreamPlannerSettings(saved);
+      return saved;
+    },
+    [couple]
+  );
+
   const saveProfile = useCallback(
     async (updates: {
       full_name: string;
@@ -658,6 +698,7 @@ export function CoupleWorkspaceProvider({
       transactions,
       budgets,
       savingsGoals,
+      dreamPlannerSettings,
       selectedMonth,
       setSelectedMonth,
       isLoading,
@@ -691,6 +732,7 @@ export function CoupleWorkspaceProvider({
       addSavingsGoal,
       editSavingsGoal,
       removeSavingsGoal,
+      saveDreamPlannerSettings,
       saveProfile,
       saveCoupleDetails,
     }),
@@ -704,6 +746,7 @@ export function CoupleWorkspaceProvider({
       transactions,
       budgets,
       savingsGoals,
+      dreamPlannerSettings,
       selectedMonth,
       isLoading,
       isRefreshing,
@@ -736,6 +779,7 @@ export function CoupleWorkspaceProvider({
       addSavingsGoal,
       editSavingsGoal,
       removeSavingsGoal,
+      saveDreamPlannerSettings,
       saveProfile,
       saveCoupleDetails,
     ]

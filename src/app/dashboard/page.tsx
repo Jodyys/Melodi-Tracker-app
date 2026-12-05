@@ -22,7 +22,6 @@ import { DashboardBudgetWidget } from "@/components/dashboard/DashboardBudgetWid
 import { DashboardSavingsWidget } from "@/components/dashboard/DashboardSavingsWidget";
 import { DashboardRecentTransactions } from "@/components/dashboard/DashboardRecentTransactions";
 import { TodayExpenseMiniWidget } from "@/components/dashboard/TodayExpenseMiniWidget";
-import { CapyCompanionCard } from "@/components/ui/CapyCompanionCard";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
 import { useLanguage } from "@/hooks/useLanguage";
 import {
@@ -87,8 +86,8 @@ export default function DashboardPage() {
   };
 
   const sharedTransactions = useMemo(
-    () => transactions.filter((tx) => tx.scope !== "personal"),
-    [transactions]
+    () => transactions.filter((tx) => tx.scope !== "personal" || tx.created_by === profile?.id),
+    [transactions, profile?.id]
   );
 
   const monthTransactions = useMemo(() => {
@@ -257,11 +256,12 @@ export default function DashboardPage() {
       <div className="space-y-6">
         {/* CORAL HERO HEADER */}
         <CoralPageHeader
-          title={couple ? couple.name : (language === "en" ? "Finance Dashboard" : "Dashboard Cuan")}
+          mascotKind="home"
+          title={profile?.full_name ? `Hai, ${profile.full_name.split(" ")[0]} 👋` : "Hai, selamat datang 👋"}
           subtitle={
             language === "en"
               ? "Couple financial insights from Capy & Bara"
-              : "Insight keuangan pasanganmu dari Capy & Bara"
+              : "Keuangan kalian hari ini"
           }
           monthYear={selectedMonth}
           onMonthChange={setSelectedMonth}
@@ -315,12 +315,52 @@ export default function DashboardPage() {
           />
         ) : (
           <>
-            <DashboardOnboardingCard
-              hasCouple={true}
-              members={members}
+            <div className="grid gap-3 lg:grid-cols-2">
+              {partnerBreakdowns.map((partner) => (
+                <section key={partner.userId} className="rounded-3xl border-[2.5px] border-d2-dark bg-white p-4 shadow-neo-sm sm:p-5">
+                  <h2 className="mb-3 font-display text-lg font-black">{partner.fullName}</h2>
+                  <div className="rounded-2xl border-2 border-d2-dark bg-d2-butter p-3">
+                    <div className="text-xs font-black uppercase tracking-wide">Sisa Saldo</div>
+                    <div className="mt-1 font-display text-2xl font-black tabular-nums">{maskIDR(partner.netCashFlow)}</div>
+                  </div>
+                  <div className="mt-3 grid grid-cols-2 gap-3">
+                    <div className="rounded-2xl border-2 border-d2-dark bg-d2-mint p-3">
+                      <div className="text-xs font-black">Pemasukan</div>
+                      <div className="mt-1 font-display text-sm font-black tabular-nums sm:text-lg">{maskIDR(partner.incomePaid)}</div>
+                    </div>
+                    <div className="rounded-2xl border-2 border-d2-dark bg-d2-coral-light p-3">
+                      <div className="text-xs font-black">Pengeluaran</div>
+                      <div className="mt-1 font-display text-sm font-black tabular-nums sm:text-lg">{maskIDR(partner.expensePaid)}</div>
+                    </div>
+                  </div>
+                </section>
+              ))}
+            </div>
+
+            <TodayExpenseMiniWidget
+              transactions={transactions.filter((tx) => tx.paid_by === profile?.id)}
+              safeDailySpend={capyInsightData.safeDailySpend}
+              monthExpenseFormatted={maskIDR(combined.totalExpenses)}
+              monthNetFormatted={maskIDR(combined.netCashFlow)}
+              maskIDR={maskIDR}
               language={language}
             />
 
+            <DashboardRecentTransactions
+              compact
+              transactions={sharedTransactions}
+              members={members}
+              categories={categories}
+              currentUserId={profile?.id}
+              maskIDR={maskIDR}
+              onDeleteTransaction={handleDeleteTransaction}
+              onReactTransaction={reactToTransaction}
+              language={language}
+            />
+
+            <details className="rounded-2xl border-2 border-d2-dark bg-white p-4 shadow-neo-sm">
+              <summary className="cursor-pointer font-display text-base font-black">Analisis &amp; fitur lainnya</summary>
+              <div className="mt-4 space-y-5">
             {/* SEGMENTED TABS: CASHFLOW VS PARTNERS */}
             <NeoSegmentedTabs
               options={[
@@ -333,18 +373,6 @@ export default function DashboardPage() {
               ]}
               activeId={activeViewTab}
               onChange={setActiveViewTab}
-            />
-
-            {/* TODAY'S EXPENSE MINI CAPY WIDGET */}
-            <TodayExpenseMiniWidget
-              transactions={transactions.filter(
-                (tx) => tx.paid_by === profile?.id
-              )}
-              safeDailySpend={capyInsightData.safeDailySpend}
-              monthExpenseFormatted={maskIDR(combined.totalExpenses)}
-              monthNetFormatted={maskIDR(combined.netCashFlow)}
-              maskIDR={maskIDR}
-              language={language}
             />
 
             {/* 3-COLUMN NEOBRUTALIST KPI GRID */}
@@ -382,9 +410,6 @@ export default function DashboardPage() {
                   : "couple"
               }
             />
-
-            {/* INTERACTIVE ANIMATED CAPY COMPANION */}
-            <CapyCompanionCard initialVariant="scooter" />
 
             {/* STATISTIK SUMMARY CARD */}
             <NeoCard className="p-4 sm:p-6">
@@ -471,17 +496,9 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* RECENT TRANSACTIONS COMPONENT */}
-            <DashboardRecentTransactions
-              transactions={sharedTransactions}
-              members={members}
-              categories={categories}
-              currentUserId={profile?.id}
-              maskIDR={maskIDR}
-              onDeleteTransaction={handleDeleteTransaction}
-              onReactTransaction={reactToTransaction}
-              language={language}
-            />
+              </div>
+            </details>
+
           </>
         )}
       </div>

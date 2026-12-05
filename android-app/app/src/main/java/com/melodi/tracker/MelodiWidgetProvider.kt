@@ -11,14 +11,12 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffXfermode
+import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.view.View
 import android.widget.RemoteViews
 import java.io.File
-import kotlin.math.min
 
 class MelodiWidgetProvider : AppWidgetProvider() {
 
@@ -125,49 +123,37 @@ class MelodiWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        /**
-         * Center-crops the photo to a clean square, clips rounded corners,
-         * AND draws the #141414 border stroke directly on the same canvas so
-         * the frame aligns 100% seamlessly with zero corner gap.
-         */
-        private fun getSeamlessRoundedBorderBitmap(source: Bitmap): Bitmap {
-            val targetSize = 320
-            val side = min(source.width, source.height)
-            val startX = (source.width - side) / 2
-            val startY = (source.height - side) / 2
-            val square = Bitmap.createBitmap(source, startX, startY, side, side)
-            val scaled = Bitmap.createScaledBitmap(square, targetSize, targetSize, true)
-
-            val output = Bitmap.createBitmap(targetSize, targetSize, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(output)
-            val strokeWidth = 8f
-            val inset = strokeWidth / 2f
-            val cornerRadius = 56f
-
-            // Step 1: Draw clipped photo into an offscreen bitmap
-            val photoLayer = Bitmap.createBitmap(targetSize, targetSize, Bitmap.Config.ARGB_8888)
-            val photoCanvas = Canvas(photoLayer)
-            val clipPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-            val clipRect = RectF(inset, inset, targetSize - inset, targetSize - inset)
-            photoCanvas.drawRoundRect(clipRect, cornerRadius, cornerRadius, clipPaint)
-            clipPaint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
-            val srcRect = Rect(0, 0, targetSize, targetSize)
-            photoCanvas.drawBitmap(scaled, srcRect, srcRect, clipPaint)
-
-            // Step 2: Blit clipped photo to output
-            canvas.drawBitmap(photoLayer, 0f, 0f, null)
-
-            // Step 3: Draw crisp Neo-Brutalist border directly along the exact same rounded path
-            val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.STROKE
-                color = Color.parseColor("#141414")
-                this.strokeWidth = strokeWidth
+        /** Crop a couple photo to the widget's landscape shape and round its corners. */
+        private fun getWidgetBackgroundBitmap(source: Bitmap): Bitmap {
+            val targetWidth = 840
+            val targetHeight = 420
+            val targetRatio = targetWidth.toFloat() / targetHeight
+            val sourceRatio = source.width.toFloat() / source.height
+            val src = if (sourceRatio > targetRatio) {
+                val width = (source.height * targetRatio).toInt().coerceAtMost(source.width)
+                val left = (source.width - width) / 2
+                Rect(left, 0, left + width, source.height)
+            } else {
+                val height = (source.width / targetRatio).toInt().coerceAtMost(source.height)
+                val top = (source.height - height) / 2
+                Rect(0, top, source.width, top + height)
             }
-            canvas.drawRoundRect(clipRect, cornerRadius, cornerRadius, borderPaint)
 
-            if (square != source) square.recycle()
-            if (scaled != square) scaled.recycle()
-            photoLayer.recycle()
+            val output = Bitmap.createBitmap(targetWidth, targetHeight, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(output)
+            val destination = RectF(4f, 4f, targetWidth - 4f, targetHeight - 4f)
+            val path = Path().apply {
+                addRoundRect(destination, 46f, 46f, Path.Direction.CW)
+            }
+            canvas.save()
+            canvas.clipPath(path)
+            canvas.drawBitmap(
+                source,
+                src,
+                destination,
+                Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+            )
+            canvas.restore()
             return output
         }
 
@@ -205,27 +191,34 @@ class MelodiWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_alert_title, alertCfg.alertTitle)
             views.setTextViewText(R.id.widget_alert_desc, alertCfg.alertDesc)
 
-            // Custom couple photo with seamless drawn border, else animated Capybara ViewFlipper
+            // Use the uploaded couple photo as a full-bleed widget background.
             val photoFile = File(context.filesDir, PHOTO_FILENAME)
             if (photoFile.exists()) {
                 try {
                     val decoded = BitmapFactory.decodeFile(photoFile.absolutePath)
                     if (decoded != null) {
-                        val seamless = getSeamlessRoundedBorderBitmap(decoded)
-                        views.setImageViewBitmap(R.id.widget_couple_photo, seamless)
-                        views.setViewVisibility(R.id.widget_couple_photo, View.VISIBLE)
+                        val background = getWidgetBackgroundBitmap(decoded)
+                        views.setImageViewBitmap(R.id.widget_photo_background, background)
+                        views.setViewVisibility(R.id.widget_photo_background, View.VISIBLE)
+                        views.setViewVisibility(R.id.widget_photo_scrim, View.VISIBLE)
                         views.setViewVisibility(R.id.widget_mascot_fallback_box, View.GONE)
+                        views.setTextColor(R.id.widget_today_label, Color.WHITE)
+                        views.setTextColor(R.id.widget_amount, Color.WHITE)
+                        views.setTextColor(R.id.widget_subtitle, Color.parseColor("#B7F7D4"))
                         decoded.recycle()
                     } else {
-                        views.setViewVisibility(R.id.widget_couple_photo, View.GONE)
+                        views.setViewVisibility(R.id.widget_photo_background, View.GONE)
+                        views.setViewVisibility(R.id.widget_photo_scrim, View.GONE)
                         views.setViewVisibility(R.id.widget_mascot_fallback_box, View.VISIBLE)
                     }
                 } catch (_: Exception) {
-                    views.setViewVisibility(R.id.widget_couple_photo, View.GONE)
+                    views.setViewVisibility(R.id.widget_photo_background, View.GONE)
+                    views.setViewVisibility(R.id.widget_photo_scrim, View.GONE)
                     views.setViewVisibility(R.id.widget_mascot_fallback_box, View.VISIBLE)
                 }
             } else {
-                views.setViewVisibility(R.id.widget_couple_photo, View.GONE)
+                views.setViewVisibility(R.id.widget_photo_background, View.GONE)
+                views.setViewVisibility(R.id.widget_photo_scrim, View.GONE)
                 views.setViewVisibility(R.id.widget_mascot_fallback_box, View.VISIBLE)
             }
 

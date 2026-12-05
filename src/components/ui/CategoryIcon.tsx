@@ -47,42 +47,51 @@ const ICON_MAP: Record<string, LucideIcon> = {
   Wallet,
 };
 
+const DREAM_ICON_SPRITE_CELLS: Record<string, { column: number; row: number }> = {
+  "dream:vacation": { column: 0, row: 0 },
+  "dream:emergency": { column: 1, row: 0 },
+  "dream:laptop": { column: 2, row: 0 },
+  "dream:wedding": { column: 0, row: 1 },
+  "dream:home": { column: 1, row: 1 },
+  "dream:couple": { column: 2, row: 1 },
+};
+
 export const CAPY_CATEGORY_STICKERS = [
   // Food & Drinks
-  { id: "capy:watermelon", label: "Makan Semangka 🍉", src: "/mascots/categories/capy-cat-watermelon.png" },
-  { id: "capy:pizza", label: "Piknik Pizza 🍕", src: "/mascots/categories/capy-cat-pizza.png" },
-  { id: "capy:chef", label: "Koki Memasak 🍳", src: "/mascots/categories/capy-cat-chef.png" },
-  { id: "capy:cocoa", label: "Cokelat Hangat ☕", src: "/mascots/categories/capy-cat-cocoa.png" },
+  { id: "capy:watermelon", label: "Makan Semangka ??", src: "/mascots/categories/capy-cat-watermelon.png" },
+  { id: "capy:pizza", label: "Piknik Pizza ??", src: "/mascots/categories/capy-cat-pizza.png" },
+  { id: "capy:chef", label: "Koki Memasak ??", src: "/mascots/categories/capy-cat-chef.png" },
+  { id: "capy:cocoa", label: "Cokelat Hangat ?", src: "/mascots/categories/capy-cat-cocoa.png" },
   // Transportation & Vehicles
-  { id: "capy:car", label: "Mobil Pink 🚗", src: "/mascots/categories/capy-cat-car.png" },
-  { id: "capy:scooter-fast", label: "Skuter Cepat 🛴", src: "/mascots/categories/capy-cat-scooter-fast.png" },
-  { id: "capy:unicycle", label: "Sepeda Roda Satu 🎪", src: "/mascots/categories/capy-cat-unicycle.png" },
+  { id: "capy:car", label: "Mobil Pink", src: "/mascots/capy-avatar-car-clean.png" },
+  { id: "capy:scooter-fast", label: "Skuter Cepat ??", src: "/mascots/categories/capy-cat-scooter-fast.png" },
+  { id: "capy:unicycle", label: "Sepeda Roda Satu ??", src: "/mascots/categories/capy-cat-unicycle.png" },
   // Shopping & Lifestyle
-  { id: "capy:cool", label: "Kacamata Hitam 😎", src: "/mascots/categories/capy-cat-cool.png" },
+  { id: "capy:cool", label: "Kacamata Hitam ??", src: "/mascots/categories/capy-cat-cool.png" },
   // Entertainment & Music
-  { id: "capy:guitar", label: "Gitar Listrik 🎸", src: "/mascots/categories/capy-cat-guitar.png" },
-  { id: "capy:party", label: "Pesta & Terompet 🥳", src: "/mascots/categories/capy-cat-party.png" },
-  { id: "capy:headphones", label: "Headphone Musik 🎧", src: "/mascots/categories/capy-cat-headphones.png" },
-  { id: "capy:speaker", label: "Speaker Musik 🔊", src: "/mascots/categories/capy-cat-speaker.png" },
-  { id: "capy:breakdance", label: "Breakdance 🧢", src: "/mascots/categories/capy-cat-breakdance.png" },
-  { id: "capy:elvis", label: "Bintang Rock Elvis 🎤", src: "/mascots/categories/capy-cat-elvis.png" },
+  { id: "capy:guitar", label: "Gitar Listrik ??", src: "/mascots/categories/capy-cat-guitar.png" },
+  { id: "capy:party", label: "Pesta & Terompet ??", src: "/mascots/categories/capy-cat-party.png" },
+  { id: "capy:headphones", label: "Headphone Musik ??", src: "/mascots/categories/capy-cat-headphones.png" },
+  { id: "capy:speaker", label: "Speaker Musik ??", src: "/mascots/categories/capy-cat-speaker.png" },
+  { id: "capy:breakdance", label: "Breakdance ??", src: "/mascots/categories/capy-cat-breakdance.png" },
+  { id: "capy:elvis", label: "Bintang Rock Elvis ??", src: "/mascots/categories/capy-cat-elvis.png" },
   // Bills & Living
-  { id: "capy:bed", label: "Tidur di Kasur 🛏️", src: "/mascots/categories/capy-cat-bed.png" },
+  { id: "capy:bed", label: "Tidur di Kasur ???", src: "/mascots/categories/capy-cat-bed.png" },
   // Health & Fitness
-  { id: "capy:muscle", label: "Otot Sehat & Gym 💪", src: "/mascots/categories/capy-cat-muscle.png" },
+  { id: "capy:muscle", label: "Otot Sehat & Gym ??", src: "/mascots/categories/capy-cat-muscle.png" },
   // Personal Care & Beauty
-  { id: "capy:rapunzel", label: "Rambut Cantik Rapunzel 💇‍♀️", src: "/mascots/categories/capy-cat-rapunzel.png" },
-  { id: "capy:beach", label: "Santai di Pantai 🏖️", src: "/mascots/categories/capy-cat-beach.png" },
-  { id: "capy:hammock", label: "Tidur di Ayunan 🌴", src: "/mascots/categories/capy-cat-hammock.png" },
+  { id: "capy:rapunzel", label: "Rambut Cantik Rapunzel ?????", src: "/mascots/categories/capy-cat-rapunzel.png" },
+  { id: "capy:beach", label: "Santai di Pantai ???", src: "/mascots/categories/capy-cat-beach.png" },
+  { id: "capy:hammock", label: "Tidur di Ayunan ??", src: "/mascots/categories/capy-cat-hammock.png" },
   // Education & Arts
-  { id: "capy:painter", label: "Pelukis / Belajar 🎨", src: "/mascots/categories/capy-cat-painter.png" },
+  { id: "capy:painter", label: "Pelukis / Belajar ??", src: "/mascots/categories/capy-cat-painter.png" },
   // Travel & Adventure
-  { id: "capy:scuba", label: "Menyelam / Liburan 🤿", src: "/mascots/categories/capy-cat-scuba.png" },
-  { id: "capy:titanic", label: "Kapal Titanic Berdua 🚢", src: "/mascots/categories/capy-cat-titanic.png" },
+  { id: "capy:scuba", label: "Menyelam / Liburan ??", src: "/mascots/categories/capy-cat-scuba.png" },
+  { id: "capy:titanic", label: "Kapal Titanic Berdua ??", src: "/mascots/categories/capy-cat-titanic.png" },
   // Romance & Kisses
-  { id: "capy:kisses", label: "Ciuman Cinta 💕", src: "/mascots/categories/capy-cat-kisses.png" },
+  { id: "capy:kisses", label: "Ciuman Cinta ??", src: "/mascots/categories/capy-cat-kisses.png" },
   // Business & Superhero
-  { id: "capy:superhero", label: "Pahlawan Terbang 🦸‍♂️", src: "/mascots/categories/capy-cat-superhero.png" },
+  { id: "capy:superhero", label: "Pahlawan Terbang ?????", src: "/mascots/categories/capy-cat-superhero.png" },
 ];
 
 export function getCategoryCapySrc(iconName?: string, categoryName?: string): string | null {
@@ -100,6 +109,32 @@ export function getCategoryCapySrc(iconName?: string, categoryName?: string): st
   if (iconName?.startsWith("/mascots/")) {
     return iconName;
   }
+
+  // Dedicated generated artwork for the built-in expense and income categories.
+  // Custom Capy stickers above still take precedence when a user picks one.
+  const normalizedCategory = categoryName?.trim().toLowerCase();
+  const defaultCategoryArt: Record<string, string> = {
+    bills: "bills",
+    education: "education",
+    entertainment: "entertainment",
+    "food & drinks": "food-drinks",
+    health: "health",
+    "personal care": "personal-care",
+    shopping: "shopping",
+    transportation: "transportation",
+    travel: "travel",
+    salary: "salary",
+    bonus: "bonus",
+    business: "business",
+    gift: "gift",
+    freelance: "freelance",
+  };
+  if (normalizedCategory === "other") {
+    const otherArt = iconName?.toLowerCase().includes("coins") ? "income-other" : "expense-other";
+    return `/mascots/categories/category-${otherArt}.png`;
+  }
+  const categoryArt = normalizedCategory ? defaultCategoryArt[normalizedCategory] : undefined;
+  if (categoryArt) return `/mascots/categories/category-${categoryArt}.png`;
 
   // 3. Smart semantic fallback by iconName & categoryName
   const cleanIcon = iconName?.toLowerCase() || "";
@@ -126,7 +161,7 @@ export function getCategoryCapySrc(iconName?: string, categoryName?: string): st
     cleanCat.includes("parkir") ||
     cleanCat.includes("kendaraan")
   ) {
-    return "/mascots/categories/capy-cat-car.png";
+    return "/mascots/capy-avatar-car-clean.png";
   }
 
   if (
@@ -298,6 +333,7 @@ export function CategoryIcon({
 }: CategoryIconProps) {
   const capySrc = getCategoryCapySrc(iconName, categoryName);
   const IconComponent = ICON_MAP[iconName] || Wallet;
+  const dreamCell = DREAM_ICON_SPRITE_CELLS[iconName];
 
   const containerSize =
     size === "sm"
@@ -319,19 +355,33 @@ export function CategoryIcon({
     <div
       style={{ backgroundColor: color }}
       className={cn(
-        "inline-flex items-center justify-center border-2 border-d2-dark text-d2-dark shrink-0 shadow-neo-sm overflow-hidden select-none",
+        "relative inline-flex items-center justify-center border-2 border-d2-dark text-d2-dark shrink-0 shadow-neo-sm overflow-hidden select-none",
         containerSize,
         rounding,
         className
       )}
     >
-      {capySrc ? (
+      {dreamCell ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src="/mascots/dream-categories-sprite.png"
+          alt={categoryName || iconName}
+          draggable={false}
+          className="absolute max-w-none select-none"
+          style={{
+            width: "300%",
+            height: "200%",
+            left: `${dreamCell.column * -100}%`,
+            top: `${dreamCell.row * -100}%`,
+          }}
+        />
+      ) : capySrc ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={capySrc}
           alt={categoryName || iconName}
           draggable={false}
-          className="w-full h-full object-contain p-1 select-none transition-transform group-hover:scale-110"
+          className="w-full h-full scale-110 object-contain select-none transition-transform group-hover:scale-125"
         />
       ) : (
         <IconComponent size={iconSize} strokeWidth={2.4} />

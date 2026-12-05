@@ -76,28 +76,35 @@ export const CAPY_AVATAR_PRESETS: Array<{
   label: string;
   src: string;
 }> = [
-  { id: "capy:box1", label: "Capy Shy", src: "/mascots/capy-box-1.png?v=4" },
-  { id: "capy:box2", label: "Capy Peek", src: "/mascots/capy-box-2.png?v=4" },
-  { id: "capy:box3", label: "Capy Glare", src: "/mascots/capy-box-3.png?v=4" },
-  { id: "capy:box4", label: "Capy Chill", src: "/mascots/capy-box-4.png?v=4" },
-  { id: "capy:box5", label: "Capy Tilt", src: "/mascots/capy-box-5.png?v=4" },
-  { id: "capy:box6", label: "Capy Pout", src: "/mascots/capy-box-6.png?v=4" },
-  { id: "capy:box7", label: "Capy Happy", src: "/mascots/capy-box-7.png?v=4" },
-  { id: "capy:box8", label: "Capy Look", src: "/mascots/capy-box-8.png?v=4" },
-  { id: "capy:box9", label: "Capy Munch", src: "/mascots/capy-box-9.png?v=4" },
-  // New Illustrated Avatar Presets
-  { id: "capy:scooter", label: "Capy Scooter 🛵", src: "/mascots/capy-scooter-ride.png" },
-  { id: "capy:float", label: "Capy Chill Float 🛟", src: "/mascots/capy-float-relax.png" },
-  { id: "capy:frogRain", label: "Capy Frog Rain 🐸", src: "/mascots/capy-frog-rain.png" },
-  { id: "capy:croc", label: "Capy Croc Ride 🐊", src: "/mascots/capy-croc-ride.png" },
-  { id: "capy:bobaSip", label: "Capy Boba Sip 🧋", src: "/mascots/capy-boba-sip.png" },
-  { id: "capy:donut", label: "Capy Donut 🍩", src: "/mascots/capy-donut-dip.png" },
-  { id: "capy:turtle", label: "Capy Turtle 🐢", src: "/mascots/capy-turtle-ride.png" },
-  { id: "capy:fries", label: "Capy Fries 🍟", src: "/mascots/capy-fries-snack.png" },
-  { id: "capy:orange", label: "Capy Orange 🍊", src: "/mascots/capy-orange-hug.png" },
-  { id: "capy:avocado", label: "Capy Avocado 🥑", src: "/mascots/capy-avocado-hug.png" },
-  { id: "capy:fishSquad", label: "Capy Fish Squad 🐟", src: "/mascots/capy-fish-squad.png" },
+  { id: "capy:box1", label: "Capy Happy", src: "/mascots/capy-avatar-happy.png" },
+  { id: "capy:box2", label: "Capy Cozy", src: "/mascots/capy-avatar-cozy.png" },
+  { id: "capy:box3", label: "Capy Cool", src: "/mascots/capy-avatar-cool.png" },
+  { id: "capy:box4", label: "Capy Reader", src: "/mascots/capy-avatar-reader.png" },
+  { id: "capy:box5", label: "Capy Music", src: "/mascots/capy-avatar-music.png" },
+  { id: "capy:box6", label: "Capy Heart", src: "/mascots/capy-avatar-heart.png" },
 ];
+
+// Keep saved legacy avatar IDs working without showing them as new choices.
+const LEGACY_AVATAR_FILES: Record<string, string> = {
+  "capy:box7": "/mascots/capy-box-7.png?v=4",
+  "capy:box8": "/mascots/capy-box-8.png?v=4",
+  "capy:box9": "/mascots/capy-box-9.png?v=4",
+  "capy:heart": "/mascots/nav-capy-home.png",
+  "capy:wallet": "/mascots/nav-capy-budget.png",
+  "capy:receipt": "/mascots/nav-capy-transactions.png",
+  "capy:chart": "/mascots/nav-capy-report.png",
+  "capy:scooter": "/mascots/capy-avatar-car-clean.png",
+  "capy:float": "/mascots/capy-float-relax.png",
+  "capy:frogRain": "/mascots/capy-frog-rain.png",
+  "capy:croc": "/mascots/capy-croc-ride.png",
+  "capy:bobaSip": "/mascots/capy-boba-sip.png",
+  "capy:donut": "/mascots/capy-donut-dip.png",
+  "capy:turtle": "/mascots/capy-turtle-ride.png",
+  "capy:fries": "/mascots/capy-fries-snack.png",
+  "capy:orange": "/mascots/capy-orange-hug.png",
+  "capy:avocado": "/mascots/capy-avocado-hug.png",
+  "capy:fishSquad": "/mascots/capy-fish-squad.png",
+};
 
 interface BrandLogoProps {
   size?: "sm" | "md" | "lg";
@@ -450,28 +457,29 @@ export function BrandLogo({
   const iconDimensions =
     size === "sm" ? "w-10 h-10" : size === "lg" ? "w-16 h-16" : "w-12 h-12";
   const textClass =
-    size === "sm" ? "text-lg" : size === "lg" ? "text-2xl" : "text-xl";
+    size === "sm" ? "text-sm sm:text-base" : size === "lg" ? "text-xl sm:text-2xl" : "text-base sm:text-xl";
 
   return (
     <div
-      className={cn("inline-flex items-center gap-2.5 select-none", className)}
+      className={cn("inline-flex min-w-0 items-center gap-1 select-none", className)}
     >
       <div
         className={cn(
-          "relative flex items-center justify-center rounded-2xl border-[2.5px] border-d2-dark overflow-hidden bg-d2-cream shadow-neo-sm transition-transform duration-200 hover:-translate-y-0.5",
+          "relative flex items-center justify-center rounded-xl overflow-hidden bg-d2-cream transition-transform duration-200 hover:-translate-y-0.5",
           iconDimensions
         )}
       >
-        <CapybaraMascotSvg />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/mascots/capy-heart-logo.png?v=3" alt="Logo Melodi Couple Tracker" className="h-full w-full object-contain" />
       </div>
-      <div className="flex flex-col">
+      <div className="flex min-w-0 flex-col">
         <span
           className={cn(
-            "font-display font-extrabold tracking-tight text-d2-dark leading-none",
+            "font-display whitespace-nowrap font-extrabold tracking-tight text-d2-dark leading-none",
             textClass
           )}
         >
-          Melodi<span className="text-d2-coral"> - Couple Tracker</span>
+          Melodi<span className="block leading-none text-[0.72em] text-d2-coral">Couple Tracker</span>
         </span>
         {showTagline && (
           <span className="block text-[10px] sm:text-[11px] font-bold text-d2-muted leading-tight mt-0.5 whitespace-nowrap">
@@ -526,30 +534,13 @@ export function PartnerAvatar({
         className
       )}
     >
-      {emoji === "🦫" ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src="/mascots/capy-hold-love.png?v=2"
-          alt={initials}
-          draggable={false}
-          className="w-full h-full object-contain object-bottom pt-1 select-none"
-        />
-      ) : emoji.startsWith("capy:") ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={
-            CAPY_AVATAR_PRESETS.find((p) => p.id === emoji)?.src ||
-            `/mascots/capy-${emoji.replace("capy:", "")}.png?v=4`
-          }
-          alt={initials}
-          draggable={false}
-          className="w-full h-full object-contain object-bottom pt-0.5 select-none"
-        />
-      ) : (
-        <span role="img" aria-label={initials}>
-          {emoji}
-        </span>
-      )}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={CAPY_AVATAR_PRESETS.find((preset) => preset.id === emoji)?.src || LEGACY_AVATAR_FILES[emoji] || "/mascots/capy-heart-logo.png?v=3"}
+        alt={initials}
+        draggable={false}
+        className="h-full w-full object-contain p-0.5 select-none"
+      />
     </div>
   );
 }

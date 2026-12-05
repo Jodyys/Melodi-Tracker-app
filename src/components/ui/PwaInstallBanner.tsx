@@ -80,7 +80,7 @@ export function PwaInstallBanner({ className = "" }: { className?: string }) {
         <div className="flex items-center gap-2.5 min-w-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/icons/icon-192.png"
+            src="/icons/icon-192.png?v=3"
             alt="Couple Tracker App"
             className="h-9 w-9 rounded-xl border-2 border-d2-dark bg-d2-cream shrink-0"
           />

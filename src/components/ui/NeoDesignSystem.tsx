@@ -21,11 +21,10 @@ import {
   CapyLaptopIllustration,
   CapyMascotPose,
   CapyMiniIcon,
-  CapyMoodSticker,
-  CoupleCapyLoveIllustration,
   getCapyVariantForName,
 } from "@/components/ui/BrandLogo";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
+import { CapyNavIcon } from "@/components/ui/CapyNavIcon";
 import { TransactionType } from "@/types/database";
 import { formatIDR } from "@/utils/currency";
 import { cn } from "@/utils/cn";
@@ -258,67 +257,6 @@ export function SummaryKpiGrid({
   const displayNet =
     netFormatted ?? (isPrivacyMode ? "Rp ••••••" : formatIDR(netCashFlow));
 
-  if (uniquePartnerSplits.length > 0) {
-    return (
-      <div className="space-y-3">
-        <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2">
-          {uniquePartnerSplits.map((partner) => (
-            <section
-              key={partner.userId}
-              className="rounded-2xl sm:rounded-3xl border-[2.5px] border-d2-dark bg-white p-3 sm:p-4 shadow-neo-sm"
-            >
-              <h3 className="mb-2.5 font-display text-base font-black text-d2-dark sm:text-lg">
-                {partner.name}
-              </h3>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                <div className="rounded-xl border-2 border-d2-dark bg-d2-mint p-2.5 sm:p-3">
-                  <p className="text-[10px] font-black uppercase text-d2-dark sm:text-xs">
-                    {effectiveIncomeLabel}
-                  </p>
-                  <p className="mt-1 break-words font-display text-sm font-black text-d2-dark sm:text-base">
-                    {partner.incomeFormatted}
-                  </p>
-                </div>
-                <div className="rounded-xl border-2 border-d2-dark bg-d2-coral-card p-2.5 sm:p-3">
-                  <p className="text-[10px] font-black uppercase text-d2-dark sm:text-xs">
-                    {effectiveExpenseLabel}
-                  </p>
-                  <p className="mt-1 break-words font-display text-sm font-black text-d2-dark sm:text-base">
-                    {partner.expenseFormatted}
-                  </p>
-                </div>
-                <div className="col-span-2 flex items-center justify-between gap-2 rounded-xl border-2 border-d2-dark bg-d2-butter p-2.5 sm:col-span-1 sm:block sm:p-3">
-                  <div className="flex items-center gap-1.5">
-                    <p className="text-[10px] font-black uppercase text-d2-dark sm:text-xs">
-                      {effectiveNetLabel}
-                    </p>
-                    {onTogglePrivacy && (
-                      <button
-                        type="button"
-                        onClick={onTogglePrivacy}
-                        title={isPrivacyMode ? "Tampilkan nominal" : "Sensor nominal saldo"}
-                        aria-label={isPrivacyMode ? "Tampilkan nominal" : "Sensor nominal saldo"}
-                        className="text-d2-dark/70 hover:text-d2-dark"
-                      >
-                        {isPrivacyMode ? <EyeOff size={14} /> : <Eye size={14} />}
-                      </button>
-                    )}
-                  </div>
-                  <p className="break-words font-display text-sm font-black text-d2-dark sm:mt-1 sm:text-base">
-                    {partner.netFormatted}
-                  </p>
-                </div>
-              </div>
-            </section>
-          ))}
-        </div>
-        <p className="text-center text-xs font-bold text-d2-muted">
-          Sisa Saldo = Pemasukan dikurangi Pengeluaran periode ini
-        </p>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-3">
       {/* 3 KPI CARDS */}
@@ -429,7 +367,7 @@ export function SummaryKpiGrid({
       </div>
 
       <p className="text-center text-xs font-bold text-d2-muted">
-        💡 Sisa Saldo Kas = Pemasukan dikurangi Pengeluaran periode ini
+        💡 Sisa Saldo = Pemasukan dikurangi Pengeluaran periode ini
       </p>
     </div>
   );
@@ -450,21 +388,14 @@ export function CapyAiSummaryCard({
   title = "Capy & Bara AI Summary",
   message,
   badgeText,
-  mascotPose = "couple",
   rightSlot,
 }: CapyAiSummaryCardProps) {
   return (
     <div className="rounded-2xl sm:rounded-3xl border-[2.5px] border-d2-dark bg-d2-lavender p-4 sm:p-6 shadow-neo">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          {mascotPose === "couple" ? (
-            <CoupleCapyLoveIllustration className="w-20 h-14 sm:w-28 sm:h-20 shrink-0" />
-          ) : (
-            <CapyMoodSticker
-              pose={mascotPose}
-              className="w-14 h-14 sm:w-20 sm:h-20 shrink-0"
-            />
-          )}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/mascots/capy-couple-boba-new.png" alt="Capy dan Bara" className="h-16 w-16 shrink-0 object-contain sm:h-20 sm:w-20" />
           <div className="min-w-0">
             {badgeText && (
               <span className="inline-block rounded-full border-2 border-d2-dark bg-white px-2.5 py-0.5 text-[10px] sm:text-[11px] font-extrabold text-d2-dark mb-1">
@@ -495,6 +426,7 @@ export type PeriodFilterMode = PeriodMode;
 interface CoralPageHeaderProps {
   title: string;
   subtitle: string;
+  mascotKind?: "home" | "budget" | "transactions" | "report";
   backHref?: string;
   backLabel?: string;
   monthYear?: string;
@@ -508,6 +440,7 @@ interface CoralPageHeaderProps {
 export function CoralPageHeader({
   title,
   subtitle,
+  mascotKind,
   backHref,
   backLabel,
   monthYear,
@@ -518,6 +451,7 @@ export function CoralPageHeader({
   actionButton,
 }: CoralPageHeaderProps) {
   const { language, t } = useLanguage();
+  const lightHeader = Boolean(mascotKind && mascotKind !== "home");
   const effectiveBackLabel = backLabel || t.kembali;
   const currentParsed = monthYear ? parseISO(`${monthYear}-01`) : new Date();
 
@@ -539,34 +473,38 @@ export function CoralPageHeader({
   ];
 
   return (
-    <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border-[2.5px] border-d2-dark bg-d2-coral p-4 sm:p-7 shadow-neo-lg">
+    <div className={cn("relative overflow-hidden rounded-2xl sm:rounded-3xl border-[2.5px] border-d2-dark p-4 sm:p-7 shadow-neo-lg", lightHeader ? "bg-d2-cream" : "bg-d2-coral")}>
       {/* Top Row: Back Link / Tagline + Mascot Peeking on Right */}
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1 z-10 min-w-0 flex-1">
           {backHref ? (
             <Link
               href={backHref}
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-white/95 hover:text-white mb-1"
+              className={cn("inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold mb-1", lightHeader ? "text-d2-dark" : "text-white/95 hover:text-white")}
             >
               <ArrowLeft size={15} strokeWidth={2.8} />
               <span>{effectiveBackLabel}</span>
             </Link>
           ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-d2-dark bg-d2-butter px-2.5 py-0.5 text-[11px] sm:text-xs font-extrabold text-d2-dark mb-1 shadow-neo-sm">
-              <CapyMiniIcon variant="cool" size={16} />
-              <span>Couple Tracker</span>
+            <span className="mb-1 inline-flex items-center gap-1.5 rounded-xl border-2 border-d2-dark bg-d2-butter px-2.5 py-1 text-[11px] font-extrabold text-d2-dark shadow-neo-sm sm:text-xs">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/mascots/capy-heart-logo.png?v=3" alt="" aria-hidden="true" className="h-5 w-5 object-contain" />
+              <span><span className="text-d2-dark">Melodi</span><span className="text-d2-coral"> · Couple Tracker</span></span>
             </span>
           )}
-          <h1 className="font-display text-xl sm:text-4xl font-extrabold text-white tracking-tight drop-shadow-sm break-words leading-tight">
+          <h1 className={cn("font-display text-xl sm:text-4xl font-extrabold tracking-tight break-words leading-tight", lightHeader ? "text-d2-dark" : "text-white drop-shadow-sm")}>
             {title}
           </h1>
-          <p className="text-xs sm:text-sm font-semibold text-white/90 max-w-xl">
+          <p className={cn("text-xs sm:text-sm font-semibold max-w-xl", lightHeader ? "text-d2-muted" : "text-white/90")}>
             {subtitle}
           </p>
         </div>
 
         <div className="shrink-0 -mt-1 -mr-1">
-          <CapyLaptopIllustration className="w-20 h-16 sm:w-28 sm:h-24" />
+          {mascotKind === "home" ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src="/mascots/capy-couple-boba-new.png" alt="Capy dan Bara" className="h-20 w-20 object-contain sm:h-28 sm:w-28" />
+          ) : mascotKind ? <CapyNavIcon kind={mascotKind} className="!h-20 !w-20 sm:!h-28 sm:!w-28" /> : <CapyLaptopIllustration className="w-20 h-16 sm:w-28 sm:h-24" />}
         </div>
       </div>
 
@@ -839,7 +777,6 @@ export function TransactionItemCard({
           <p className="line-clamp-2 font-display text-sm font-bold leading-snug text-d2-dark [overflow-wrap:anywhere]">{description || categoryName}</p>
           <p className="mt-0.5 text-[11px] leading-snug text-d2-muted [overflow-wrap:anywhere]">
             {categoryName} · {paidByName}{!groupedByDay && ` · ${occurredOnFormatted}`}
-            {scope === "personal" && (language === "en" ? " · Private" : " · Pribadi")}
           </p>
         </div>
         <p className={cn("font-display text-sm font-extrabold tabular-nums whitespace-nowrap", isIncome ? "text-emerald-700" : "text-d2-dark")}>{amountFormatted}</p>
@@ -847,7 +784,7 @@ export function TransactionItemCard({
       </summary>
       <div className="mb-3 space-y-2 rounded-xl bg-d2-cream px-3 py-2 text-xs leading-relaxed text-d2-dark [overflow-wrap:anywhere]">
         <p>{isIncome ? t.diterimaOleh : t.dibayarOleh} {paidByName} · {t.dicatatOleh} {createdByName}</p>
-        <p>{scope === "personal" ? (language === "en" ? "Private" : "Pribadi") : (language === "en" ? "Shared" : "Bersama")}{walletName && ` · ${walletName}`}</p>
+        {walletName && <p>{walletName}</p>}
         {renderReactions()}
         {renderActionButtons("h-11 w-11")}
       </div>
@@ -871,16 +808,6 @@ export function TransactionItemCard({
               <div className="flex flex-wrap items-center gap-1.5 mt-1">
                 <span className="rounded-full border-[1.5px] border-d2-dark bg-d2-cream px-2 py-0.5 text-[10px] font-extrabold text-d2-dark whitespace-nowrap">
                   {categoryName}
-                </span>
-                <span
-                  className={cn(
-                    "rounded-full border border-d2-dark px-2 py-0.5 text-[9px] font-black whitespace-nowrap",
-                    scope === "personal"
-                      ? "bg-d2-lavender text-d2-dark"
-                      : "bg-d2-mint text-d2-dark"
-                  )}
-                >
-                  {scope === "personal" ? "🔒 Pribadi" : "👥 Bersama"}
                 </span>
                 {walletName && (
                   <span className="rounded-full border border-d2-dark bg-white px-2 py-0.5 text-[9px] font-black text-d2-dark whitespace-nowrap">
@@ -931,16 +858,6 @@ export function TransactionItemCard({
             </p>
             <span className="rounded-full border-2 border-d2-dark bg-d2-cream px-2 py-0.5 text-[10px] sm:text-[11px] font-extrabold text-d2-dark shrink-0">
               {categoryName}
-            </span>
-            <span
-              className={cn(
-                "rounded-full border border-d2-dark px-2 py-0.5 text-[9px] sm:text-[10px] font-black shrink-0",
-                scope === "personal"
-                  ? "bg-d2-lavender text-d2-dark"
-                  : "bg-d2-mint text-d2-dark"
-              )}
-            >
-              {scope === "personal" ? "🔒 Pribadi" : "👥 Bersama"}
             </span>
             {walletName && (
               <span className="rounded-full border border-d2-dark bg-white px-2 py-0.5 text-[9px] sm:text-[10px] font-black text-d2-dark shrink-0">

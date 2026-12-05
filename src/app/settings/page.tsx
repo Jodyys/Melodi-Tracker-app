@@ -360,8 +360,9 @@ export default function SettingsPage() {
             <NeoCard className="p-6 space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl border-2 border-d2-dark bg-d2-butter shadow-neo-sm text-lg">
-                    🦫
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-d2-dark bg-d2-butter shadow-neo-sm p-1.5">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/mascots/category-manager-capy.png" alt="" className="h-full w-full object-contain" />
                   </div>
                   <div>
                     <h2 className="font-display text-lg font-black text-d2-dark">
@@ -456,9 +457,9 @@ export default function SettingsPage() {
                 <div className="flex items-center gap-2.5 min-w-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/mascots/capy-boba-love.png"
+                    src="/mascots/capy-heart-logo.png?v=3"
                     alt="Couple Tracker Android APK"
-                    className="h-8 w-8 rounded-xl border-2 border-d2-dark bg-white object-contain shrink-0"
+                    className="h-8 w-8 object-contain shrink-0"
                   />
                   <div className="min-w-0">
                     <p className="font-display text-xs sm:text-sm font-black text-d2-dark truncate">

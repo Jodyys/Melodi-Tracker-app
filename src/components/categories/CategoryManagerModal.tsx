@@ -15,7 +15,6 @@ import {
   CategoryIcon,
   CAPY_CATEGORY_STICKERS,
 } from "@/components/ui/CategoryIcon";
-import { CapyMiniIcon } from "@/components/ui/BrandLogo";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
 import { cn } from "@/utils/cn";
 
@@ -196,9 +195,7 @@ export function CategoryManagerModal({
           {/* Header */}
           <div className="flex items-center justify-between border-b-[2.5px] border-d2-dark bg-d2-cream p-4 sm:p-5">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-2xl border-2 border-d2-dark bg-d2-butter shadow-neo-sm text-lg">
-                🦫
-              </span>
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl border-2 border-d2-dark bg-d2-butter shadow-neo-sm p-1">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/mascots/category-manager-capy.png" alt="" className="h-full w-full object-contain" /></span>
               <div>
                 <h2 className="font-display text-lg sm:text-xl font-black text-d2-dark leading-tight">
                   Kelola Kategori Cuan
@@ -502,7 +499,7 @@ export function CategoryManagerModal({
                       {confirmModal.type === "delete" &&
                         `Hapus Kategori "${confirmModal.category.name}"?`}
                     </h3>
-                    <CapyMiniIcon variant="boss" size={18} />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}<img src="/mascots/category-manager-capy.png" alt="" className="h-6 w-6 object-contain" />
                   </div>
                   <p className="text-xs font-bold text-d2-muted">
                     {confirmModal.type === "add" && "Konfirmasi Tambah Kategori"}

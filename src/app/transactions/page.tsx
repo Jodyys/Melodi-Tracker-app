@@ -57,14 +57,11 @@ export default function TransactionsPage() {
   const [selectedType, setSelectedType] = useState<
     "all" | "expense" | "income"
   >("all");
-  const [selectedScope, setSelectedScope] = useState<
-    "all" | "shared" | "personal"
-  >("all");
   const [selectedMemberId, setSelectedMemberId] = useState<string>("all");
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all");
   const [specificDate, setSpecificDate] = useState<string>("");
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const activeFilters = [selectedScope, selectedType, selectedMemberId, selectedCategoryId].filter(value => value !== "all").length + Number(Boolean(specificDate));
+  const activeFilters = [selectedType, selectedCategoryId].filter(value => value !== "all").length + Number(selectedMemberId !== "all") + Number(Boolean(specificDate));
   const [viewMode, setViewMode] = useState<"list" | "calendar">("list");
 
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
@@ -92,9 +89,6 @@ export default function TransactionsPage() {
         }
       }
 
-      if (selectedScope !== "all" && (tx.scope || "shared") !== selectedScope) {
-        return false;
-      }
       if (selectedType !== "all" && tx.type !== selectedType) {
         return false;
       }
@@ -120,7 +114,6 @@ export default function TransactionsPage() {
     periodMode,
     specificDate,
     selectedMonth,
-    selectedScope,
     selectedType,
     selectedMemberId,
     selectedCategoryId,
@@ -230,7 +223,6 @@ export default function TransactionsPage() {
   const resetFilters = () => {
     setSearchQuery("");
     setSelectedType("all");
-    setSelectedScope("all");
     setSelectedMemberId("all");
     setSelectedCategoryId("all");
     setSpecificDate("");
@@ -277,6 +269,7 @@ export default function TransactionsPage() {
     <AppShell>
       <div className="space-y-6">
         <CoralPageHeader
+          mascotKind="transactions"
           title={language === "en" ? "Transaction History" : "Riwayat Transaksi"}
           subtitle={language === "en" ? "Monitor, filter, and manage couple finances transparently" : "Pantau, filter, dan kelola seluruh transaksi pasangan secara transparan"}
           backHref="/dashboard"
@@ -344,7 +337,7 @@ export default function TransactionsPage() {
         ) : (
           <>
             {/* 3-COLUMN KPI SUMMARY */}
-            <div className="flex w-full gap-2 sm:w-auto" role="group" aria-label="Tampilkan transaksi per orang">
+            <div className="flex w-full gap-2 rounded-2xl border-[2.5px] border-d2-dark bg-d2-cream p-2 shadow-neo-sm sm:w-auto" role="group" aria-label="Tampilkan transaksi per orang">
               {members.map((member) => (
                 <button
                   key={member.user_id}
@@ -443,23 +436,8 @@ export default function TransactionsPage() {
                 </button>
               </div>
               <div id="transaction-filters" className={filtersOpen ? "space-y-3" : "hidden sm:block space-y-3"}>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                  <select
-                    aria-label={language === "en" ? "Scope" : "Cakupan"}
-                    value={selectedScope}
-                    onChange={(e) =>
-                      setSelectedScope(
-                        e.target.value as "all" | "shared" | "personal"
-                      )
-                    }
-                    className="rounded-2xl border-2 border-d2-dark bg-[#FFFDF7] px-3 py-2.5 text-xs sm:text-sm font-extrabold text-d2-dark focus:outline-none"
-                  >
-                    <option value="all">{language === "en" ? "🌐 All Scopes" : "🌐 Semua Cakupan"}</option>
-                    <option value="shared">{language === "en" ? "👥 Shared (Couple)" : "👥 Bersama Pasangan"}</option>
-                    <option value="personal">{language === "en" ? "🔒 Private (Secret)" : "🔒 Pribadi / Rahasia"}</option>
-                  </select>
-
-                  <select
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+<select
                     aria-label={language === "en" ? "Type" : "Jenis transaksi"}
                     value={selectedType}
                     onChange={(e) =>
@@ -562,9 +540,7 @@ export default function TransactionsPage() {
                 <MonthlyCalendarView
                   selectedMonth={selectedMonth}
                   transactions={transactions.filter((tx) =>
-                    selectedScope === "all"
-                      ? true
-                      : (tx.scope || "shared") === selectedScope
+                    selectedMemberId === "all" || tx.paid_by === selectedMemberId
                   )}
                   selectedDate={specificDate}
                   onSelectDate={(d) => setSpecificDate(d)}

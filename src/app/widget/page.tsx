@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { format, getDaysInMonth } from "date-fns";
-import { Plus, RefreshCw } from "lucide-react";
+import { Camera, Eye, EyeOff, Plus, RefreshCw, ScanLine } from "lucide-react";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
 import { filterTransactionsByMonth } from "@/utils/analytics";
 import { formatIDR } from "@/utils/currency";
@@ -18,14 +18,27 @@ export default function MelodiHomeWidgetPage() {
     isLoading,
     isRefreshing,
     refreshAll,
+    isPrivacyMode,
+    togglePrivacyMode,
   } = useCoupleWorkspace();
+  const [widgetPhoto, setWidgetPhoto] = useState<string | null>(null);
 
-  // Auto-refresh every 5 minutes when visible so home screen widget stays fresh
+  useEffect(() => {
+    const readPhoto = () => {
+      try {
+        setWidgetPhoto(localStorage.getItem("melodi_widget_photo_preview_v1"));
+      } catch {
+        setWidgetPhoto(null);
+      }
+    };
+    readPhoto();
+    window.addEventListener("storage", readPhoto);
+    return () => window.removeEventListener("storage", readPhoto);
+  }, []);
+
   useEffect(() => {
     const timer = window.setInterval(() => {
-      if (!document.hidden) {
-        void refreshAll();
-      }
+      if (!document.hidden) void refreshAll();
     }, 5 * 60 * 1000);
     return () => window.clearInterval(timer);
   }, [refreshAll]);
@@ -34,8 +47,8 @@ export default function MelodiHomeWidgetPage() {
   const todayStr = format(now, "yyyy-MM-dd");
   const currentMonth = format(now, "yyyy-MM");
   const todayShort = format(now, "dd MMM");
-
   const daysLeft = getDaysInMonth(now) - now.getDate() + 1;
+
   const { todayExpense, todayCount, safeDailySpend } = useMemo(() => {
     let total = 0;
     let count = 0;
@@ -45,184 +58,72 @@ export default function MelodiHomeWidgetPage() {
         count += 1;
       }
     }
-
-    const overallBudget =
-      budgets.find(
-        (b) => b.month_year === currentMonth && b.category_id === null
-      ) ?? null;
-
-    const monthTxs = filterTransactionsByMonth(transactions, currentMonth);
-    const monthExpense = monthTxs
-      .filter((t) => t.type === "expense")
-      .reduce((acc, t) => acc + Math.round(Number(t.amount) || 0), 0);
-
-    const dailyLimit =
-      overallBudget && overallBudget.amount_limit > monthExpense
-        ? Math.round((overallBudget.amount_limit - monthExpense) / daysLeft)
-        : 0;
-
-    return {
-      todayExpense: total,
-      todayCount: count,
-      safeDailySpend: dailyLimit,
-    };
+    const overallBudget = budgets.find(b => b.month_year === currentMonth && b.category_id === null) ?? null;
+    const monthExpense = filterTransactionsByMonth(transactions, currentMonth)
+      .filter(tx => tx.type === "expense")
+      .reduce((sum, tx) => sum + Math.round(Number(tx.amount) || 0), 0);
+    const dailyLimit = overallBudget && overallBudget.amount_limit > monthExpense
+      ? Math.round((overallBudget.amount_limit - monthExpense) / daysLeft)
+      : 0;
+    return { todayExpense: total, todayCount: count, safeDailySpend: dailyLimit };
   }, [transactions, budgets, todayStr, currentMonth, daysLeft]);
 
   const isOverDaily = safeDailySpend > 0 && todayExpense > safeDailySpend;
-  const dailyPct =
-    safeDailySpend > 0
-      ? Math.min(100, Math.round((todayExpense / safeDailySpend) * 100))
-      : 0;
-
+  const dailyPct = safeDailySpend > 0 ? Math.min(100, Math.round((todayExpense / safeDailySpend) * 100)) : 0;
   const mood = useMemo(() => {
-    if (todayExpense === 0) {
-      return {
-        img: "/mascots/capy-float-relax.png",
-        bg: "bg-d2-mint-light",
-        pillBg: "bg-d2-mint",
-        label: "Belum jajan 🛟",
-      };
-    }
-    if (isOverDaily) {
-      return {
-        img: "/mascots/capy-frog-rain.png",
-        bg: "bg-d2-coral-light",
-        pillBg: "bg-d2-coral-card",
-        label: "Lewat batas 🌧️",
-      };
-    }
-    return {
-      img: "/mascots/capy-boba-love.png",
-      bg: "bg-d2-butter-light",
-      pillBg: "bg-d2-butter",
-      label: "Masih aman 🧋",
-    };
+    if (todayExpense === 0) return { img: "/mascots/capy-float-relax.png", label: "Belum jajan hari ini", status: "HEMAT" };
+    if (isOverDaily) return { img: "/mascots/capy-frog-rain.png", label: "Pengeluaran melewati batas", status: "WASPADA" };
+    return { img: "/mascots/capy-boba-love.png", label: "Masih aman terkendali", status: "AMAN" };
   }, [todayExpense, isOverDaily]);
 
-  return (
-    <div className="min-h-screen w-full bg-d2-cream flex items-center justify-center p-2.5 select-none">
-      <div
-        className={cn(
-          "w-full max-w-[260px] aspect-square rounded-3xl border-[3px] border-d2-dark p-3.5 shadow-neo flex flex-col justify-between",
-          mood.bg
-        )}
-      >
-        {/* Top bar: Brand + Refresh */}
-        <div className="flex items-center justify-between gap-1.5">
-          <span
-            className={cn(
-              "inline-flex items-center gap-1 rounded-full border-2 border-d2-dark px-2 py-0.5 text-[10px] font-black uppercase text-d2-dark",
-              mood.pillBg
-            )}
-          >
-            <span>Couple Tracker</span>
-            <span>•</span>
-            <span>{todayShort}</span>
-          </span>
-          <button
-            type="button"
-            onClick={() => void refreshAll()}
-            aria-label="Refresh widget"
-            className="flex h-7 w-7 items-center justify-center rounded-xl border-2 border-d2-dark bg-white text-d2-dark shadow-neo-sm active:scale-90 transition-transform duration-75"
-          >
-            <RefreshCw
-              size={12}
-              className={isRefreshing ? "animate-spin" : ""}
-            />
-          </button>
-        </div>
+  const uploadedPhotoStyle = widgetPhoto
+    ? { backgroundImage: `linear-gradient(90deg, rgba(15,15,15,.84) 0%, rgba(15,15,15,.58) 56%, rgba(15,15,15,.24) 100%), url(${widgetPhoto})`, backgroundSize: "cover", backgroundPosition: "center" }
+    : undefined;
 
-        {/* Center content */}
+  return (
+    <main className="flex min-h-screen w-full items-center justify-center bg-d2-cream p-4 sm:p-8">
+      <section
+        aria-label="Widget Jajan Hari Ini"
+        style={uploadedPhotoStyle}
+        className={cn("relative flex min-h-[340px] w-full max-w-5xl flex-col justify-between overflow-hidden rounded-[2rem] border-[3px] border-d2-dark p-4 shadow-neo sm:min-h-[420px] sm:p-6", !widgetPhoto && "bg-gradient-to-br from-d2-mint-light via-white to-d2-lavender")}
+      >
+        <header className="relative z-10 flex items-center gap-2">
+          <span className="rounded-full border-2 border-d2-dark bg-d2-butter px-3 py-1 text-xs font-black uppercase text-d2-dark">Melodi • {todayShort}</span>
+          <span className="rounded-full border-2 border-d2-dark bg-d2-mint px-3 py-1 text-xs font-black text-d2-dark">{mood.status}</span>
+          <span className="flex-1" />
+          <Link href="/settings" aria-label="Ganti foto widget" title="Ganti foto widget" className="grid h-10 w-10 place-items-center rounded-full border-2 border-d2-dark bg-white text-d2-dark"><Camera size={18} /></Link>
+          <button type="button" onClick={togglePrivacyMode} aria-label={isPrivacyMode ? "Tampilkan nominal" : "Sembunyikan nominal"} className="grid h-10 w-10 place-items-center rounded-full border-2 border-d2-dark bg-white text-d2-dark">{isPrivacyMode ? <EyeOff size={18} /> : <Eye size={18} />}</button>
+          <button type="button" onClick={() => void refreshAll()} aria-label="Refresh widget" className="grid h-10 w-10 place-items-center rounded-full border-2 border-d2-dark bg-white text-d2-dark"><RefreshCw size={16} className={isRefreshing ? "animate-spin" : ""} /></button>
+        </header>
+
         {isLoading ? (
-          <div className="flex-1 flex flex-col items-center justify-center gap-2 text-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/mascots/capy-hold-love.png"
-              alt="Memuat Couple Tracker"
-              className="h-16 w-16 object-contain animate-capy-bounce"
-            />
-            <p className="font-display text-xs font-black text-d2-dark">
-              Memuat jajan hari ini...
-            </p>
-          </div>
+          <p className="relative z-10 my-auto text-center text-lg font-black text-d2-dark">Memuat jajan hari ini…</p>
         ) : !profile ? (
-          <div className="flex-1 flex flex-col items-center justify-center gap-2.5 text-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/mascots/capy-hold-love.png"
-              alt="Masuk Couple Tracker"
-              className="h-16 w-16 object-contain"
-            />
-            <p className="text-[11px] font-extrabold text-d2-dark leading-tight">
-              Masuk dulu untuk tampilkan jajan hari ini
-            </p>
-            <Link
-              href="/login?redirect=/widget"
-              className="rounded-xl border-2 border-d2-dark bg-d2-dark px-3.5 py-1.5 text-xs font-black text-white shadow-neo-sm"
-            >
-              Masuk Couple Tracker
-            </Link>
+          <div className="relative z-10 my-auto text-center text-d2-dark">
+            <p className="font-bold">Masuk untuk melihat ringkasan widget.</p>
+            <Link href="/login?redirect=/widget" className="mt-3 inline-flex rounded-xl border-2 border-d2-dark bg-d2-dark px-4 py-2 font-black text-white">Masuk Couple Tracker</Link>
           </div>
         ) : (
-          <div className="flex-1 flex flex-col items-center justify-center text-center gap-1 my-1">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={mood.img}
-              alt="Capy Mood"
-              draggable={false}
-              className="h-16 w-16 object-contain animate-capy-bounce"
-            />
-            <p className="text-[10px] font-black uppercase tracking-wider text-d2-muted">
-              Jajan Hari Ini {couple ? `• ${todayCount} tx` : ""}
-            </p>
-            <p className="font-display text-xl font-black text-d2-dark tabular-nums leading-tight">
-              {formatIDR(todayExpense)}
-            </p>
-            <p className="text-[11px] font-extrabold text-d2-dark/80">
-              {mood.label}
-            </p>
-            {safeDailySpend > 0 && (
-              <div className="w-full mt-1 space-y-0.5">
-                <div className="h-2 w-full rounded-full border border-d2-dark bg-white overflow-hidden">
-                  <div
-                    style={{ width: `${dailyPct}%` }}
-                    className={cn(
-                      "h-full",
-                      isOverDaily
-                        ? "bg-d2-coral"
-                        : dailyPct >= 80
-                        ? "bg-d2-butter-warm"
-                        : "bg-d2-mint"
-                    )}
-                  />
-                </div>
-                <p className="text-[9px] font-bold text-d2-muted tabular-nums">
-                  Batas: {formatIDR(safeDailySpend)}/hari
-                </p>
+          <div className="relative z-10 my-5 flex flex-col gap-4 sm:my-7 sm:flex-row sm:items-center sm:gap-6">
+            {!widgetPhoto && <img src={mood.img} alt="Maskot Capy" className="hidden h-32 w-32 object-contain drop-shadow md:block" />}
+            <div className={cn("min-w-0 flex-1", widgetPhoto ? "text-white" : "text-d2-dark")}>
+              <p className={cn("text-xs font-black uppercase tracking-wider sm:text-sm", widgetPhoto ? "text-white/80" : "text-d2-muted")}>Jajan Hari Ini{couple ? ` • ${todayCount} transaksi` : ""}</p>
+              <p className="mt-1 truncate font-display text-4xl font-black leading-tight tabular-nums sm:text-6xl">{isPrivacyMode ? "Rp ••••••" : formatIDR(todayExpense)}</p>
+              <p className={cn("mt-1 text-sm font-extrabold sm:text-lg", widgetPhoto ? "text-emerald-200" : "text-d2-dark/80")}>{mood.label}</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Link href="/transactions/new" className="inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-d2-dark bg-d2-dark px-5 font-black text-white"><Plus size={18} />Catat</Link>
+                <Link href="/transactions/new?scan=1" className="inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-d2-dark bg-d2-mint px-5 font-black text-d2-dark"><ScanLine size={18} />Scan Struk</Link>
               </div>
-            )}
+            </div>
+            {safeDailySpend > 0 && <div className="hidden w-48 rounded-2xl border-2 border-d2-dark bg-white/95 p-3 text-d2-dark sm:block"><p className="text-xs font-black">Batas harian</p><p className="font-bold">{formatIDR(safeDailySpend)}</p><div className="mt-2 h-2 overflow-hidden rounded-full border border-d2-dark bg-white"><div style={{ width: `${dailyPct}%` }} className={cn("h-full", isOverDaily ? "bg-d2-coral" : dailyPct >= 80 ? "bg-d2-butter-warm" : "bg-d2-mint")} /></div></div>}
           </div>
         )}
 
-        {/* Bottom quick actions */}
-        {profile && (
-          <div className="grid grid-cols-2 gap-1.5">
-            <Link
-              href="/dashboard"
-              className="flex items-center justify-center rounded-xl border-2 border-d2-dark bg-white py-1.5 text-[11px] font-black text-d2-dark shadow-neo-sm active:scale-95 transition-transform duration-75"
-            >
-              Dashboard
-            </Link>
-            <Link
-              href="/transactions/new"
-              className="flex items-center justify-center gap-1 rounded-xl border-2 border-d2-dark bg-d2-dark py-1.5 text-[11px] font-black text-white shadow-neo-sm active:scale-95 transition-transform duration-75"
-            >
-              <Plus size={12} strokeWidth={3} />
-              <span>Catat</span>
-            </Link>
-          </div>
-        )}
-      </div>
-    </div>
+        <footer className="relative z-10 flex items-center gap-3 rounded-2xl border-2 border-d2-dark bg-white/95 p-3 text-d2-dark shadow-neo-sm sm:px-4">
+          <img src={mood.img} alt="Maskot status" className="h-10 w-10 shrink-0 object-contain" />
+          <div className="min-w-0"><p className="font-display text-sm font-black">{mood.status === "AMAN" ? "Aman Terkendali" : mood.label}</p><p className="truncate text-xs font-bold text-d2-muted">{isOverDaily ? "Pengeluaran hari ini melewati batas." : "Jajan hari ini masih santai, semangat!"}</p></div>
+        </footer>
+      </section>
+    </main>
   );
 }

@@ -187,10 +187,10 @@ export const DEFAULT_CATEGORIES: Category[] = [
 ];
 
 export const SAVINGS_GOAL_PRESETS = [
-  { name: "Dream Vacation", icon: "Plane", color: "#5CE18B", suggestedTarget: 15_000_000 },
-  { name: "Emergency Fund", icon: "ShieldCheck", color: "#E6F377", suggestedTarget: 30_000_000 },
-  { name: "New Laptop", icon: "Laptop", color: "#DFC5FE", suggestedTarget: 20_000_000 },
-  { name: "Wedding Fund", icon: "Heart", color: "#F47A75", suggestedTarget: 100_000_000 },
-  { name: "First Home Deposit", icon: "Home", color: "#FFE46B", suggestedTarget: 75_000_000 },
+  { name: "Dream Vacation", icon: "dream:vacation", color: "#5CE18B", suggestedTarget: 15_000_000 },
+  { name: "Emergency Fund", icon: "dream:emergency", color: "#E6F377", suggestedTarget: 30_000_000 },
+  { name: "New Laptop", icon: "dream:laptop", color: "#DFC5FE", suggestedTarget: 20_000_000 },
+  { name: "Wedding Fund", icon: "dream:wedding", color: "#F47A75", suggestedTarget: 100_000_000 },
+  { name: "First Home Deposit", icon: "dream:home", color: "#FFE46B", suggestedTarget: 75_000_000 },
   { name: "Capy Couple Goal 💖", icon: "Sparkles", color: "#DFC5FE", suggestedTarget: 10_000_000 },
 ] as const;

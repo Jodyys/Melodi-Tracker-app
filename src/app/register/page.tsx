@@ -3,15 +3,13 @@
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, KeyRound, Mail, Sparkles, User, Zap } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, KeyRound, Mail, User, Zap } from "lucide-react";
 import {
   BrandLogo,
   CAPY_AVATAR_PRESETS,
   CapyMiniIcon,
-  CoupleCapyLoveIllustration,
   PartnerAvatar,
 } from "@/components/ui/BrandLogo";
-import { AuthAnimatedBackground } from "@/components/ui/AuthAnimatedBackground";
 import { registerWithEmail } from "@/services/melodiService";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
 import { AVATAR_PALETTE, cn } from "@/utils/cn";
@@ -35,6 +33,7 @@ function RegisterContent() {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [verificationSentEmail, setVerificationSentEmail] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
   const autoRegisterAttempted = useRef(false);
 
   const performRegister = async (params: {
@@ -170,41 +169,29 @@ function RegisterContent() {
   };
 
   return (
-    <div className="relative min-h-screen bg-d2-cream flex flex-col justify-between p-4 sm:p-8 overflow-x-hidden">
-      <AuthAnimatedBackground />
-      <div className="relative z-10 mx-auto w-full max-w-6xl flex items-center justify-between">
+    <div className="min-h-screen bg-d2-cream px-4 py-5 text-d2-dark sm:py-8">
+      <div className="mx-auto flex w-full max-w-lg justify-start">
         <Link href="/">
-          <BrandLogo size="md" />
-        </Link>
-        <Link
-          href={`/login${
-            redirectTarget !== "/dashboard"
-              ? `?redirect=${encodeURIComponent(redirectTarget)}`
-              : ""
-          }`}
-          className="rounded-2xl border-2 border-d2-dark bg-white px-4 py-2 text-xs sm:text-sm font-black text-d2-dark shadow-neo-sm transition hover:bg-d2-butter"
-        >
-          Masuk
+          <BrandLogo size="sm" />
         </Link>
       </div>
 
-      <div className="relative z-10 mx-auto w-full max-w-lg my-8">
-        <div className="rounded-3xl border-[2.5px] border-d2-dark bg-white p-6 sm:p-8 shadow-neo-lg">
-          <div className="flex items-center justify-between mb-3">
-            <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-d2-dark bg-d2-butter px-3 py-1 text-xs font-black text-d2-dark">
-              <Sparkles size={13} />
-              <span>Mulai Perjalanan Cuan Berdua</span>
-            </div>
-            <CoupleCapyLoveIllustration className="w-16 h-12" />
+      <div className="mx-auto mt-8 w-full max-w-lg sm:mt-10">
+        <div className="relative flex h-40 items-center overflow-hidden rounded-3xl border-[2.5px] border-d2-dark bg-d2-coral-light px-5 shadow-neo-sm sm:h-48 sm:px-7">
+          <div className="relative z-10 max-w-[54%]">
+            <span className="rounded-full border-2 border-d2-dark bg-d2-butter px-2.5 py-1 text-[9px] font-black uppercase tracking-wide text-d2-dark">Melodi • Couple Tracker</span>
+            <h2 className="mt-3 font-display text-xl font-black leading-tight text-d2-dark sm:text-2xl">Mulai bareng!</h2>
+            <p className="mt-1 text-xs font-bold leading-snug text-d2-dark/75 sm:text-sm">Atur keuangan kalian dengan lebih rapi.</p>
           </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/mascots/capy-register-couple.png" alt="Capy dan Bara menyambut akun baru" className="absolute -bottom-1 right-1 h-36 w-[48%] object-contain sm:h-44 sm:right-3" />
+        </div>
+        <div className="relative -mt-4 rounded-3xl border-[2.5px] border-d2-dark bg-white p-5 shadow-neo-lg sm:p-7">
 
           <h1 className="font-display text-2xl sm:text-3xl font-black text-d2-dark">
-            Daftar Couple Tracker
+            Daftar akun
           </h1>
-          <p className="mt-1 text-sm font-bold text-d2-muted">
-            Masing-masing partner mendaftar akun sendiri, lalu terhubung ke satu
-            couple workspace bersama.
-          </p>
+          <p className="mt-1 text-sm font-bold text-d2-muted">Mulai atur keuangan bareng pasangan.</p>
 
           {authError && (
             <div className="mt-4 rounded-2xl border-2 border-d2-dark bg-d2-coral-light p-3.5 text-xs font-black text-d2-dark">
@@ -235,10 +222,12 @@ function RegisterContent() {
           <form
             method="post"
             onSubmit={handleFormSubmit}
-            className="mt-5 space-y-4"
+            className="mt-5 flex flex-col gap-3"
           >
             {/* Avatar Preview & Picker */}
-            <div className="rounded-2xl border-2 border-d2-dark bg-d2-cream p-4 shadow-neo-sm">
+            <details className="order-2 rounded-2xl border-2 border-d2-dark bg-d2-cream p-3 shadow-neo-sm">
+              <summary className="cursor-pointer text-xs font-black">Pilih avatar (opsional)</summary>
+              <div className="mt-3">
               <div className="flex items-center gap-3.5 mb-3">
                 <PartnerAvatar
                   profile={{
@@ -305,7 +294,8 @@ function RegisterContent() {
                   </button>
                 ))}
               </div>
-            </div>
+              </div>
+            </details>
 
             <div>
               <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
@@ -345,7 +335,7 @@ function RegisterContent() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3">
               <div>
                 <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
                   Password
@@ -353,7 +343,7 @@ function RegisterContent() {
                 <div className="flex items-center rounded-2xl border-2 border-d2-dark bg-white px-3.5 py-3 shadow-neo-sm">
                   <KeyRound size={17} className="text-d2-muted mr-2 shrink-0" />
                   <input
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     name="password"
                     required
                     minLength={6}
@@ -363,17 +353,18 @@ function RegisterContent() {
                     placeholder="Min. 6 karakter"
                     className="w-full bg-transparent text-sm font-extrabold text-d2-dark placeholder:text-d2-muted/50 focus:outline-none"
                   />
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Sembunyikan password" : "Lihat password"} className="ml-2 text-d2-muted">{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
                 </div>
               </div>
 
               <div>
                 <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
-                  Ulangi Password
+                  Konfirmasi Password
                 </label>
                 <div className="flex items-center rounded-2xl border-2 border-d2-dark bg-white px-3.5 py-3 shadow-neo-sm">
                   <KeyRound size={17} className="text-d2-muted mr-2 shrink-0" />
                   <input
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     name="confirmPassword"
                     required
                     minLength={6}
@@ -383,6 +374,7 @@ function RegisterContent() {
                     placeholder="Ulangi password"
                     className="w-full bg-transparent text-sm font-extrabold text-d2-dark placeholder:text-d2-muted/50 focus:outline-none"
                   />
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Sembunyikan password" : "Lihat password"} className="ml-2 text-d2-muted">{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
                 </div>
               </div>
             </div>
@@ -390,10 +382,10 @@ function RegisterContent() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl border-[2.5px] border-d2-dark bg-d2-mint py-3.5 px-5 font-display text-sm font-black text-d2-dark shadow-neo-sm transition hover:-translate-y-0.5 disabled:opacity-50"
+              className="order-1 mt-2 flex w-full items-center justify-center gap-2 rounded-2xl border-[2.5px] border-d2-dark bg-d2-coral py-3.5 px-5 font-display text-sm font-black text-white shadow-neo-sm transition hover:-translate-y-0.5 disabled:opacity-50"
             >
               <span>
-                {isSubmitting ? "Membuat Akun..." : "Daftar Akun Sekarang"}
+                {isSubmitting ? "Membuat Akun..." : "Buat Akun"}
               </span>
               <ArrowRight size={17} strokeWidth={2.8} />
             </button>
@@ -403,7 +395,7 @@ function RegisterContent() {
                 type="button"
                 disabled={isSubmitting}
                 onClick={handleQuickInstantRegister}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-d2-dark bg-d2-butter py-3 px-4 font-display text-xs font-black text-d2-dark shadow-neo-sm transition hover:-translate-y-0.5 disabled:opacity-50"
+                className="order-3 flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-d2-dark bg-d2-butter py-3 px-4 font-display text-xs font-black text-d2-dark shadow-neo-sm transition hover:-translate-y-0.5 disabled:opacity-50"
               >
                 <Zap size={15} />
                 <CapyMiniIcon variant="hearts" size={20} />
@@ -414,24 +406,21 @@ function RegisterContent() {
           )}
 
           <p className="mt-6 text-center text-xs font-bold text-d2-muted">
-            Sudah punya akun Couple Tracker?{" "}
+            Sudah punya akun?{" "}
             <Link
               href={`/login${
                 redirectTarget !== "/dashboard"
                   ? `?redirect=${encodeURIComponent(redirectTarget)}`
                   : ""
               }`}
-              className="font-black text-d2-dark underline decoration-2 underline-offset-4"
+              className="font-black text-d2-coral underline decoration-2 underline-offset-4"
             >
-              Masuk di sini
+              Masuk
             </Link>
           </p>
         </div>
       </div>
 
-      <div className="text-center text-xs font-extrabold text-d2-muted">
-        Couple Tracker
-      </div>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { addMonths, differenceInCalendarDays, format, parseISO } from "date-fns";
 import {
@@ -10,6 +10,7 @@ import {
   Pencil,
   PiggyBank,
   Plus,
+  RotateCcw,
   Sparkles,
   Trash2,
   X,
@@ -31,10 +32,15 @@ import {
 } from "@/utils/currency";
 import { SavingsGoal } from "@/types/database";
 
-const CUSTOM_DREAM_PRESETS_KEY = "melodi_custom_dream_presets_v1";
+const LEGACY_DREAM_PRESET_KEYS = {
+  custom: "melodi_custom_dream_presets_v1",
+  overrides: "melodi_dream_preset_overrides_v1",
+  hidden: "melodi_hidden_dream_presets_v1",
+  migrated: "melodi_dream_templates_migrated_v1",
+};
 
 interface DreamPresetItem {
-  id?: string;
+  id: string;
   name: string;
   icon: string;
   color: string;
@@ -43,17 +49,27 @@ interface DreamPresetItem {
 }
 
 const DREAM_ICON_OPTIONS = [
-  "Plane",
-  "ShieldCheck",
-  "Laptop",
-  "Heart",
-  "Home",
-  "Car",
-  "Gift",
-  "Sparkles",
-  "Coins",
-  "ShoppingBag",
+  "dream:vacation",
+  "dream:emergency",
+  "dream:laptop",
+  "dream:wedding",
+  "dream:home",
+  "dream:couple",
 ];
+
+const getBuiltInPresetId = (name: string) =>
+  `builtin-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+
+function normalizeDreamIcon(name: string, icon: string): string {
+  if (DREAM_ICON_OPTIONS.includes(icon)) return icon;
+  const label = `${name} ${icon}`.toLowerCase();
+  if (/vacation|travel|trip|liburan|plane/.test(label)) return "dream:vacation";
+  if (/emergency|shield|darurat|safety/.test(label)) return "dream:emergency";
+  if (/laptop|computer|tech/.test(label)) return "dream:laptop";
+  if (/wedding|marriage|nikah|heart/.test(label)) return "dream:wedding";
+  if (/home|house|rumah/.test(label)) return "dream:home";
+  return "dream:couple";
+}
 
 const DREAM_COLOR_OPTIONS = [
   "#5CE18B",
@@ -74,6 +90,8 @@ export default function SavingsGoalsPage() {
     addSavingsGoal,
     editSavingsGoal,
     removeSavingsGoal,
+    dreamPlannerSettings,
+    saveDreamPlannerSettings,
   } = useCoupleWorkspace();
 
   const { language, t } = useLanguage();
@@ -83,7 +101,7 @@ export default function SavingsGoalsPage() {
   const [targetDate, setTargetDate] = useState<string>(() =>
     format(addMonths(new Date(), 6), "yyyy-MM-dd")
   );
-  const [selectedIcon, setSelectedIcon] = useState<string>("Plane");
+  const [selectedIcon, setSelectedIcon] = useState<string>("dream:vacation");
   const [selectedColor, setSelectedColor] = useState<string>("#DFC5FE");
   const [notes, setNotes] = useState<string>("");
 
@@ -108,44 +126,87 @@ export default function SavingsGoalsPage() {
   const [editTargetDisplay, setEditTargetDisplay] = useState<string>("");
   const [editCurrentDisplay, setEditCurrentDisplay] = useState<string>("");
   const [editTargetDate, setEditTargetDate] = useState<string>("");
-  const [editIcon, setEditIcon] = useState<string>("Plane");
+  const [editIcon, setEditIcon] = useState<string>("dream:vacation");
   const [editColor, setEditColor] = useState<string>("#DFC5FE");
   const [editNotes, setEditNotes] = useState<string>("");
   const [isSavingEdit, setIsSavingEdit] = useState<boolean>(false);
 
-  // Custom Dream Planner categories (persisted in localStorage)
-  const [customPresets, setCustomPresets] = useState<DreamPresetItem[]>([]);
+  const [editingPresetId, setEditingPresetId] = useState<string | null>(null);
   const [isAddCategoryOpen, setIsAddCategoryOpen] = useState<boolean>(false);
   const [newCatName, setNewCatName] = useState<string>("");
-  const [newCatIcon, setNewCatIcon] = useState<string>("Sparkles");
+  const [newCatIcon, setNewCatIcon] = useState<string>("dream:couple");
   const [newCatColor, setNewCatColor] = useState<string>("#A3D8FF");
   const [newCatTargetDisplay, setNewCatTargetDisplay] = useState<string>("");
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    try {
-      const raw = localStorage.getItem(CUSTOM_DREAM_PRESETS_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) setCustomPresets(parsed);
-      }
-    } catch {
-      // Ignore storage errors
-    }
-  }, []);
+  const customPresets = dreamPlannerSettings.custom_presets || [];
+  const presetOverrides = dreamPlannerSettings.preset_overrides || {};
+  const hiddenPresetIds = dreamPlannerSettings.hidden_preset_ids || [];
+  const legacyMigrationStarted = useRef(false);
 
-  const persistCustomPresets = (next: DreamPresetItem[]) => {
-    setCustomPresets(next);
-    try {
-      localStorage.setItem(CUSTOM_DREAM_PRESETS_KEY, JSON.stringify(next));
-    } catch {
-      // Ignore storage errors
+  useEffect(() => {
+    if (!couple?.id) return;
+    if (legacyMigrationStarted.current || typeof window === "undefined") return;
+    if (localStorage.getItem(LEGACY_DREAM_PRESET_KEYS.migrated)) return;
+    legacyMigrationStarted.current = true;
+
+    if (dreamPlannerSettings.updated_at !== new Date(0).toISOString()) {
+      localStorage.setItem(LEGACY_DREAM_PRESET_KEYS.migrated, "true");
+      return;
     }
+
+    try {
+      const custom = JSON.parse(localStorage.getItem(LEGACY_DREAM_PRESET_KEYS.custom) || "[]");
+      const overrides = JSON.parse(localStorage.getItem(LEGACY_DREAM_PRESET_KEYS.overrides) || "{}");
+      const hidden = JSON.parse(localStorage.getItem(LEGACY_DREAM_PRESET_KEYS.hidden) || "[]");
+      const hasLegacySettings =
+        (Array.isArray(custom) && custom.length > 0) ||
+        (overrides && typeof overrides === "object" && Object.keys(overrides).length > 0) ||
+        (Array.isArray(hidden) && hidden.length > 0);
+
+      if (!hasLegacySettings) {
+        localStorage.setItem(LEGACY_DREAM_PRESET_KEYS.migrated, "true");
+        return;
+      }
+      void saveDreamPlannerSettings({
+        custom_presets: Array.isArray(custom) ? custom : [],
+        preset_overrides: overrides && typeof overrides === "object" && !Array.isArray(overrides) ? overrides : {},
+        hidden_preset_ids: Array.isArray(hidden) ? hidden : [],
+      }).then(() => {
+        localStorage.setItem(LEGACY_DREAM_PRESET_KEYS.migrated, "true");
+      }).catch(() => {
+        legacyMigrationStarted.current = false;
+      });
+    } catch {
+      legacyMigrationStarted.current = false;
+    }
+  }, [couple?.id, dreamPlannerSettings.updated_at, saveDreamPlannerSettings]);
+
+  const persistDreamPresetChanges = (
+    nextCustom: DreamPresetItem[],
+    nextOverrides: Record<string, DreamPresetItem>,
+    nextHidden: string[]
+  ) => {
+    return saveDreamPlannerSettings({
+      custom_presets: nextCustom,
+      preset_overrides: nextOverrides,
+      hidden_preset_ids: nextHidden,
+    });
   };
 
   const allPresets: DreamPresetItem[] = [
-    ...SAVINGS_GOAL_PRESETS.map((p) => ({ ...p, isCustom: false })),
-    ...customPresets,
+    ...SAVINGS_GOAL_PRESETS.map((p, index) => {
+      const id = getBuiltInPresetId(p.name);
+      return presetOverrides[id] || {
+        ...p,
+        id,
+        icon: DREAM_ICON_OPTIONS[index] || "dream:couple",
+        isCustom: false,
+      };
+    }).filter((preset) => !hiddenPresetIds.includes(preset.id || "")),
+    ...customPresets.map((preset) => ({
+      ...preset,
+      icon: normalizeDreamIcon(preset.name, preset.icon),
+    })),
   ];
 
   const applyPreset = (preset: DreamPresetItem) => {
@@ -159,29 +220,88 @@ export default function SavingsGoalsPage() {
     );
   };
 
-  const handleAddCustomCategory = (e: React.FormEvent) => {
+  const handleAddCustomCategory = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = newCatName.trim();
     if (!trimmed) return;
     const item: DreamPresetItem = {
-      id: `custom-${Date.now()}`,
+      id: editingPresetId || `custom-${Date.now()}`,
       name: trimmed,
       icon: newCatIcon,
       color: newCatColor,
       suggestedTarget: parseIDRInput(newCatTargetDisplay),
-      isCustom: true,
+      isCustom: editingPresetId?.startsWith("custom-") || !editingPresetId,
     };
-    persistCustomPresets([...customPresets, item]);
-    applyPreset(item);
-    setNewCatName("");
-    setNewCatTargetDisplay("");
-    setIsAddCategoryOpen(false);
-    setBanner(`Kategori Dream Planner "${trimmed}" berhasil ditambahkan!`);
+    let nextCustom = customPresets;
+    let nextOverrides = presetOverrides;
+    if (item.isCustom) {
+      nextCustom = editingPresetId
+        ? customPresets.map((preset) => preset.id === editingPresetId ? item : preset)
+        : [...customPresets, item];
+    } else if (editingPresetId) {
+      nextOverrides = { ...presetOverrides, [editingPresetId]: item };
+    }
+    try {
+      await persistDreamPresetChanges(nextCustom, nextOverrides, hiddenPresetIds);
+      applyPreset(item);
+      setNewCatName("");
+      setNewCatTargetDisplay("");
+      setEditingPresetId(null);
+      setIsAddCategoryOpen(false);
+      setBanner(`Kategori Dream Planner "${trimmed}" berhasil disimpan!`);
+      setErrorMsg(null);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Gagal menyimpan kategori.");
+    }
   };
 
-  const handleDeleteCustomCategory = (id?: string) => {
-    if (!id) return;
-    persistCustomPresets(customPresets.filter((c) => c.id !== id));
+  const openEditPreset = (preset: DreamPresetItem) => {
+    setEditingPresetId(preset.id || null);
+    setNewCatName(preset.name);
+    setNewCatIcon(normalizeDreamIcon(preset.name, preset.icon));
+    setNewCatColor(preset.color);
+    setNewCatTargetDisplay(preset.suggestedTarget > 0 ? formatIDRInputDisplay(preset.suggestedTarget) : "");
+    setIsAddCategoryOpen(true);
+  };
+
+  const handleDeletePreset = async (preset: DreamPresetItem) => {
+    if (!preset.id) return;
+    const nextCustom = preset.isCustom
+      ? customPresets.filter((item) => item.id !== preset.id)
+      : customPresets;
+    const nextOverrides = { ...presetOverrides };
+    delete nextOverrides[preset.id];
+    const nextHidden = preset.isCustom
+      ? hiddenPresetIds
+      : hiddenPresetIds.includes(preset.id)
+        ? hiddenPresetIds
+        : [...hiddenPresetIds, preset.id];
+    try {
+      await persistDreamPresetChanges(nextCustom, nextOverrides, nextHidden);
+      setBanner(`Kategori "${preset.name}" dihapus dari template.`);
+      setErrorMsg(null);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Gagal menghapus kategori.");
+    }
+  };
+
+  const handleRestoreBuiltInPresets = async () => {
+    try {
+      await persistDreamPresetChanges(customPresets, presetOverrides, []);
+      setBanner("Semua kategori bawaan Dream Planner dipulihkan.");
+      setErrorMsg(null);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Gagal memulihkan kategori.");
+    }
+  };
+
+  const openAddPreset = () => {
+    setEditingPresetId(null);
+    setNewCatName("");
+    setNewCatIcon("dream:couple");
+    setNewCatColor("#A3D8FF");
+    setNewCatTargetDisplay("");
+    setIsAddCategoryOpen(true);
   };
 
   const openEditGoalModal = (goal: SavingsGoal) => {
@@ -581,25 +701,34 @@ export default function SavingsGoalsPage() {
                       <p className="text-xs font-black uppercase tracking-wider text-d2-muted">
                         Kategori / Template Cepat
                       </p>
-                      <button
-                        type="button"
-                        onClick={() => setIsAddCategoryOpen(true)}
-                        className="inline-flex items-center gap-1 rounded-full border-2 border-d2-dark bg-d2-mint px-2.5 py-0.5 text-[11px] font-black text-d2-dark shadow-neo-sm active:scale-95 transition-transform duration-75"
-                      >
-                        <Plus size={12} strokeWidth={3} />
-                        <span>Kategori</span>
-                      </button>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        {hiddenPresetIds.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => void handleRestoreBuiltInPresets()}
+                            className="inline-flex items-center gap-1 rounded-full border-2 border-d2-dark bg-white px-2 py-0.5 text-[10px] font-black text-d2-dark"
+                          >
+                            <RotateCcw size={11} />
+                            <span>Pulihkan</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={openAddPreset}
+                          className="inline-flex items-center gap-1 rounded-full border-2 border-d2-dark bg-d2-mint px-2.5 py-0.5 text-[11px] font-black text-d2-dark shadow-neo-sm active:scale-95 transition-transform duration-75"
+                        >
+                          <Plus size={12} strokeWidth={3} />
+                          <span>Kategori</span>
+                        </button>
+                      </div>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       {allPresets.map((preset) => (
-                        <div
-                          key={preset.id || preset.name}
-                          className="relative flex items-center"
-                        >
+                        <div key={preset.id || preset.name} className="relative flex min-w-0 items-center">
                           <button
                             type="button"
                             onClick={() => applyPreset(preset)}
-                            className="w-full flex items-center gap-2 rounded-xl border-2 border-d2-dark bg-d2-cream p-2 pr-6 text-left text-xs font-black text-d2-dark transition hover:bg-d2-butter"
+                            className="w-full flex min-w-0 items-center gap-2 rounded-xl border-2 border-d2-dark bg-d2-cream p-2 pr-[58px] text-left text-xs font-black text-d2-dark transition hover:bg-d2-butter"
                           >
                             <CategoryIcon
                               iconName={preset.icon}
@@ -608,16 +737,26 @@ export default function SavingsGoalsPage() {
                             />
                             <span className="truncate">{preset.name}</span>
                           </button>
-                          {preset.isCustom && (
+                          <div className="absolute right-1 flex items-center gap-1">
                             <button
                               type="button"
-                              onClick={() => handleDeleteCustomCategory(preset.id)}
-                              aria-label={`Hapus kategori ${preset.name}`}
-                              className="absolute right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-d2-coral-light border border-d2-dark text-d2-dark"
+                              onClick={() => openEditPreset(preset)}
+                              aria-label={`Edit kategori ${preset.name}`}
+                              title={`Edit ${preset.name}`}
+                              className="flex h-6 w-6 items-center justify-center rounded-lg border border-d2-dark bg-d2-butter text-d2-dark"
                             >
-                              <X size={10} strokeWidth={3} />
+                              <Pencil size={11} />
                             </button>
-                          )}
+                            <button
+                              type="button"
+                              onClick={() => void handleDeletePreset(preset)}
+                              aria-label={`Hapus kategori ${preset.name}`}
+                              title={`Hapus ${preset.name} dari template`}
+                              className="flex h-6 w-6 items-center justify-center rounded-lg border border-d2-dark bg-d2-coral-light text-d2-dark"
+                            >
+                              <Trash2 size={11} />
+                            </button>
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -1003,11 +1142,14 @@ export default function SavingsGoalsPage() {
             <div className="w-full max-w-sm rounded-3xl border-[2.5px] border-d2-dark bg-d2-cream p-4 sm:p-5 shadow-neo-lg space-y-3.5">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-display text-base font-black text-d2-dark">
-                  Tambah Kategori Dream Planner
+                  {editingPresetId ? "Edit Kategori Dream Planner" : "Tambah Kategori Dream Planner"}
                 </h3>
                 <button
                   type="button"
-                  onClick={() => setIsAddCategoryOpen(false)}
+                  onClick={() => {
+                    setIsAddCategoryOpen(false);
+                    setEditingPresetId(null);
+                  }}
                   className="flex h-8 w-8 items-center justify-center rounded-xl border-2 border-d2-dark bg-white text-d2-dark shrink-0"
                 >
                   <X size={15} />
@@ -1089,7 +1231,10 @@ export default function SavingsGoalsPage() {
                 <div className="grid grid-cols-2 gap-2 pt-1">
                   <button
                     type="button"
-                    onClick={() => setIsAddCategoryOpen(false)}
+                    onClick={() => {
+                      setIsAddCategoryOpen(false);
+                      setEditingPresetId(null);
+                    }}
                     className="rounded-xl border-2 border-d2-dark bg-white py-2.5 text-xs font-black text-d2-dark"
                   >
                     Batal
@@ -1098,7 +1243,7 @@ export default function SavingsGoalsPage() {
                     type="submit"
                     className="rounded-xl border-2 border-d2-dark bg-d2-mint py-2.5 text-xs font-black text-d2-dark shadow-neo-sm"
                   >
-                    Simpan Kategori
+                    {editingPresetId ? "Simpan Perubahan" : "Simpan Kategori"}
                   </button>
                 </div>
               </form>

@@ -11,7 +11,6 @@ import {
   Camera,
   Check,
   FileText,
-  Lock,
   Settings2,
   Sparkles,
   UserCheck,
@@ -221,7 +220,6 @@ export function TransactionForm({
   });
 
   const selectedType = watch("type");
-  const selectedScope = watch("scope");
   const selectedCategoryId = watch("category_id");
   const selectedPaidBy = watch("paid_by");
   const watchedAmount = watch("amount");
@@ -587,38 +585,23 @@ export function TransactionForm({
           </span>
         </div>
 
-        {selectedScope === "personal" && (
-          <div className="mb-3 rounded-xl border-2 border-d2-dark bg-d2-lavender p-2.5 text-xs font-bold text-d2-dark flex items-center gap-2">
-            <Lock size={14} className="shrink-0" />
-            <span>
-              Transaksi pribadi otomatis diatribusikan ke kamu ({currentProfile.full_name}) dan tidak dibagikan ke pasangan.
-            </span>
-          </div>
-        )}
-
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {members.map((member) => {
             const memberProfile = member.profile;
             const isSelected = selectedPaidBy === member.user_id;
             const isMe = member.user_id === currentProfile.id;
-            const isDisabled = selectedScope === "personal" && !isMe;
-
             return (
               <button
                 key={member.user_id}
                 type="button"
-                disabled={isDisabled}
                 onClick={() => {
-                  if (!isDisabled) {
-                    setValue("paid_by", member.user_id, { shouldValidate: true });
-                  }
+                  setValue("paid_by", member.user_id, { shouldValidate: true });
                 }}
                 className={cn(
                   "flex items-center justify-between rounded-2xl border-2 p-3 text-left transition",
                   isSelected
                     ? "border-d2-dark bg-d2-butter shadow-neo-sm"
                     : "border-d2-dark/25 bg-white hover:border-d2-dark",
-                  isDisabled && "opacity-40 cursor-not-allowed hover:border-d2-dark/25"
                 )}
               >
                 <div className="flex items-center gap-3 min-w-0">

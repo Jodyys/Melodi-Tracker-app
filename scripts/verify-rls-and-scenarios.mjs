@@ -22,6 +22,16 @@ const rlsSql = fs.readFileSync(
   path.join(ROOT, "supabase/migrations/002_rls_and_rpc.sql"),
   "utf8"
 );
+const dreamPlannerSql = fs.readFileSync(
+  path.join(ROOT, "supabase/migrations/006_dream_planner_settings.sql"),
+  "utf8"
+);
+const recurringBillsSql = fs.readFileSync(
+  path.join(ROOT, "supabase/migrations/007_recurring_bills.sql"),
+  "utf8"
+);
+const allSchemaSql = [schemaSql, dreamPlannerSql, recurringBillsSql].join("\n");
+const allRlsSql = [rlsSql, dreamPlannerSql, recurringBillsSql].join("\n");
 
 const requiredTables = [
   "profiles",
@@ -32,19 +42,28 @@ const requiredTables = [
   "budgets",
   "savings_goals",
   "invitations",
+  "dream_planner_settings",
+  "recurring_bills",
 ];
 
 for (const tbl of requiredTables) {
   assert(
-    schemaSql.includes(`CREATE TABLE IF NOT EXISTS public.${tbl}`),
+    allSchemaSql.includes(`CREATE TABLE IF NOT EXISTS public.${tbl}`),
     `Missing table definition for ${tbl}`
   );
   assert(
-    rlsSql.includes(`ALTER TABLE public.${tbl} ENABLE ROW LEVEL SECURITY;`),
+    allRlsSql.includes(`ALTER TABLE public.${tbl} ENABLE ROW LEVEL SECURITY;`),
     `Missing ENABLE ROW LEVEL SECURITY for ${tbl}`
   );
 }
-console.log("✅ [SQL & RLS Check] All 8 PostgreSQL tables & RLS policies verified.");
+console.log("✅ [SQL & RLS Check] All 10 PostgreSQL tables & RLS policies verified.");
+
+assert(recurringBillsSql.includes("amount BIGINT NOT NULL CHECK (amount > 0)"), "recurring_bills.amount must be BIGINT");
+assert(recurringBillsSql.includes('CREATE POLICY "recurring_bills_select_member"') && recurringBillsSql.includes("USING (public.is_active_couple_member(couple_id))"), "Recurring bills must be readable only by active couple members");
+assert(recurringBillsSql.includes('CREATE POLICY "recurring_bills_insert_member"') && recurringBillsSql.includes("created_by = auth.uid()") && recurringBillsSql.includes("public.is_user_in_couple(couple_id, paid_by)"), "Recurring bills must prevent creator spoofing and foreign payers");
+assert(recurringBillsSql.includes('CREATE POLICY "recurring_bills_update_member"') && recurringBillsSql.includes('CREATE POLICY "recurring_bills_delete_member"'), "Recurring bills must have member-scoped update and delete policies");
+assert(recurringBillsSql.includes("ALTER PUBLICATION supabase_realtime ADD TABLE public.recurring_bills"), "Recurring bills must be included in Supabase Realtime");
+console.log("✅ [Recurring Bills Security] Member RLS, creator/payer checks, BIGINT and realtime verified.");
 
 // Verify BIGINT monetary columns
 assert(

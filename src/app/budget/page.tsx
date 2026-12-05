@@ -13,6 +13,7 @@ import {
 import { AppShell } from "@/components/layout/AppShell";
 import { RecurringBillsCard } from "@/components/budget/RecurringBillsCard";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
+import { CapyNavIcon } from "@/components/ui/CapyNavIcon";
 import {
   CapyAiSummaryCard,
   CoralPageHeader,
@@ -35,6 +36,7 @@ import {
 export default function BudgetPage() {
   const {
     couple,
+    members,
     categories,
     transactions,
     budgets,
@@ -153,10 +155,25 @@ export default function BudgetPage() {
   const overallPct =
     overallLimit > 0 ? Math.round((overallSpent / overallLimit) * 100) : 0;
 
+  const memberBudgetSummaries = useMemo(() => {
+    const activeMembers = members.filter((member) => member.is_active);
+    const sharedLimitPerMember = overallLimit / Math.max(activeMembers.length, 1);
+    return activeMembers.map((member) => {
+      const spent = monthTransactions
+        .filter((transaction) => transaction.type === "expense" && transaction.paid_by === member.user_id)
+        .reduce((total, transaction) => total + Number(transaction.amount || 0), 0);
+      return {
+        name: member.profile?.full_name || "Partner",
+        remaining: sharedLimitPerMember - spent,
+      };
+    });
+  }, [members, monthTransactions, overallLimit]);
+
   return (
     <AppShell>
       <div className="space-y-6">
         <CoralPageHeader
+          mascotKind="budget"
           title={t.navBudget}
           subtitle={language === "en" ? "Set monthly and category spending limits for you and your partner" : "Atur batas pengeluaran bulanan & kategori pasanganmu"}
           backHref="/dashboard"
@@ -181,6 +198,25 @@ export default function BudgetPage() {
           </NeoCard>
         ) : (
           <>
+            <section aria-label="Ringkasan budget" className="space-y-3">
+              <div className="rounded-3xl border-[2.5px] border-d2-dark bg-d2-mint p-4 shadow-neo-sm sm:p-6">
+                <div className="mb-3 flex items-center justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-wide">Sisa Budget per Orang</p><p className="mt-1 text-xs font-semibold">Limit pasangan dibagi rata untuk ringkasan ini</p></div><CapyNavIcon kind="budget" className="h-16 w-16 sm:h-20 sm:w-20" /></div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {memberBudgetSummaries.map((member) => <div key={member.name} className="rounded-2xl border-2 border-d2-dark bg-white/80 p-3"><p className="text-xs font-black">{member.name}</p><p className="mt-1 font-display text-xl font-black sm:text-2xl">{overallBudget ? formatIDR(member.remaining) : "Atur budget"}</p></div>)}
+                </div>
+              </div>
+              {categoryBudgets.length > 0 && <div className="grid gap-3 sm:grid-cols-2">
+                {categoryBudgets.slice(0, 4).map(budget => {
+                  const category = categories.find(item => item.id === budget.category_id);
+                  const spent = categorySpendMap.get(budget.category_id || "") || 0;
+                  const pct = budget.amount_limit > 0 ? Math.min(100, Math.round(spent / budget.amount_limit * 100)) : 0;
+                  return <div key={budget.id} className="flex items-center gap-3 rounded-2xl border-[2.5px] border-d2-dark bg-white p-3 shadow-neo-sm">
+                    <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-d2-butter"><CapyNavIcon kind="budget" className="h-9 w-9" /></div>
+                    <div className="min-w-0 flex-1"><div className="flex justify-between gap-2"><strong className="truncate">{category?.name || "Kategori"}</strong><span className="rounded-full bg-d2-butter px-2 text-xs font-black">{pct}%</span></div><p className="text-xs font-semibold">{formatIDR(spent)} / {formatIDR(budget.amount_limit)}</p><div className="mt-2 h-2 overflow-hidden rounded-full border border-d2-dark bg-d2-cream"><div className="h-full bg-d2-mint" style={{ width: `${pct}%` }} /></div></div>
+                  </div>;
+                })}
+              </div>}
+            </section>
             {feedback && (
               <div className="rounded-2xl border-2 border-d2-dark bg-d2-mint p-4 text-sm font-black text-d2-dark flex items-center gap-2 shadow-neo-sm">
                 <CheckCircle2 size={17} />

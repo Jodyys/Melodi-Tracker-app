@@ -70,7 +70,7 @@ export function TodayExpenseMiniWidget({
   const mood = useMemo(() => {
     if (todayExpense === 0) {
       return {
-        img: "/mascots/capy-onsen.png",
+        img: "/mascots/capy-couple-boba-new.png",
         bg: "bg-d2-mint-light",
         badgeBg: "bg-d2-mint",
         text:
@@ -82,7 +82,7 @@ export function TodayExpenseMiniWidget({
     }
     if (isAlertDaily) {
       return {
-        img: "/mascots/capy-guard.png",
+        img: "/mascots/capy-couple-boba-new.png",
         bg: "bg-d2-coral-light",
         badgeBg: "bg-d2-coral-card",
         text:
@@ -94,7 +94,7 @@ export function TodayExpenseMiniWidget({
     }
     if (isWarnDaily) {
       return {
-        img: "/mascots/capy-scooter-ride.png",
+        img: "/mascots/capy-couple-boba-new.png",
         bg: "bg-d2-butter-light",
         badgeBg: "bg-d2-butter-warm",
         text:
@@ -105,7 +105,7 @@ export function TodayExpenseMiniWidget({
       };
     }
     return {
-      img: "/mascots/capy-boba-love.png",
+      img: "/mascots/capy-couple-boba-new.png",
       bg: "bg-d2-butter-light",
       badgeBg: "bg-d2-butter",
       text:
@@ -154,19 +154,16 @@ export function TodayExpenseMiniWidget({
 
   return (
     <div
-      className={cn(
-        "rounded-2xl sm:rounded-3xl border-[2.5px] border-d2-dark p-3.5 sm:p-4 shadow-neo-sm flex items-center justify-between gap-3 transition",
-        mood.bg
-      )}
+      className="rounded-3xl border-[2.5px] border-d2-dark bg-white p-4 shadow-neo-sm flex items-center justify-between gap-3 transition sm:p-5"
     >
       <div className="flex items-center gap-3 min-w-0 flex-1">
-        <div className="relative h-14 w-14 sm:h-16 sm:w-16 rounded-2xl border-2 border-d2-dark bg-white flex items-center justify-center shrink-0 shadow-neo-sm overflow-hidden">
+        <div className="relative h-16 w-16 sm:h-20 sm:w-20 rounded-2xl border-2 border-d2-dark bg-d2-butter-light flex items-center justify-center shrink-0 shadow-neo-sm overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={mood.img}
             alt="Capy Pengeluaran Hari Ini"
             draggable={false}
-            className="h-12 w-12 sm:h-14 sm:w-14 object-contain animate-capy-bounce select-none"
+            className="h-14 w-14 sm:h-18 sm:w-18 object-contain select-none"
           />
         </div>
 
