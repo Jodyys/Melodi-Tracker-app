@@ -23,8 +23,8 @@ export const metadata: Metadata = {
     title: "Melodi Couple Tracker",
   },
   icons: {
-    icon: "/icons/icon-192.png?v=3",
-    apple: "/icons/icon-192.png?v=3",
+    icon: "/icons/icon-192.png?v=4",
+    apple: "/icons/icon-192.png?v=4",
   },
 };
 

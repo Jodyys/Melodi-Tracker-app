@@ -14,11 +14,13 @@
         android:scaleType="fitXY"
         android:visibility="gone" />
 
-    <View
+    <ImageView
         android:id="@+id/widget_photo_scrim"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:contentDescription="@null"
         android:background="@drawable/widget_photo_scrim"
+        android:scaleType="fitXY"
         android:visibility="gone" />
 
     <LinearLayout
@@ -65,7 +67,7 @@
                 android:textSize="8.5sp"
                 android:textStyle="bold" />
 
-            <Space
+            <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="1dp"
                 android:layout_weight="1" />

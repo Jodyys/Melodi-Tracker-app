@@ -18,7 +18,7 @@ export function LandingSections() {
           <div className="text-center lg:text-left">
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border-2 border-d2-dark bg-d2-butter px-3.5 py-1.5 text-xs font-black shadow-neo-sm sm:mb-6">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/mascots/capy-heart-logo.png?v=3" alt="" aria-hidden="true" className="h-6 w-6 object-contain" /> Keuangan pasangan, lebih simpel
+              <img src="/mascots/capy-heart-logo.png?v=4" alt="" aria-hidden="true" className="h-6 w-6 object-contain" /> Keuangan pasangan, lebih simpel
             </div>
             <h1 className="font-display text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
               <span className="hidden lg:inline">Rencanakan </span><span className="lg:hidden">Satu ruang untuk </span><span className="inline-block rounded-2xl border-[2.5px] border-d2-dark bg-d2-mint px-2.5 shadow-neo-sm">Cuan</span>{" "}
@@ -33,7 +33,7 @@ export function LandingSections() {
               </Link>
               <Link href={profile ? "/invite" : "/login"} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border-[2.5px] border-d2-dark bg-white px-5 py-3 font-display font-black shadow-neo-sm transition hover:-translate-y-0.5">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/mascots/capy-heart-logo.png?v=3" alt="" aria-hidden="true" className="h-7 w-7 object-contain" />{profile ? "Undang Pasangan" : "Punya Kode Undangan?"}
+                <img src="/mascots/capy-heart-logo.png?v=4" alt="" aria-hidden="true" className="h-7 w-7 object-contain" />{profile ? "Undang Pasangan" : "Punya Kode Undangan?"}
               </Link>
             </div>
           </div>

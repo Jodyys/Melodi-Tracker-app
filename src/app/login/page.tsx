@@ -107,14 +107,14 @@ function LoginContent() {
   };
 
   return (
-    <div className="min-h-screen bg-d2-cream px-4 py-5 text-d2-dark sm:py-8">
+    <div className="flex min-h-[100dvh] flex-col bg-d2-cream px-4 py-5 text-d2-dark sm:min-h-screen sm:py-8">
       <div className="mx-auto flex w-full max-w-md justify-start">
         <Link href="/">
           <BrandLogo size="sm" />
         </Link>
       </div>
 
-      <div className="mx-auto mt-8 w-full max-w-md sm:mt-10">
+      <div className="mx-auto my-auto w-full max-w-md py-5 sm:my-0 sm:mt-10 sm:py-0">
         <div className="relative flex h-40 items-center justify-end overflow-hidden rounded-3xl border-[2.5px] border-d2-dark bg-d2-coral px-6 shadow-neo-sm sm:h-48">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/mascots/capy-login-peek.png" alt="Capy menyapa dari panel login" className="absolute -bottom-4 left-0 h-40 w-40 object-contain sm:h-48 sm:w-48" />

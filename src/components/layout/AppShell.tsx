@@ -106,7 +106,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       href: "/settings",
       label: t.navSettings,
       icon: Settings,
-      capySrc: "/icons/icon-192.png?v=3",
+      capySrc: "/icons/icon-192.png?v=4",
       capyAlt: "Capy Pengaturan Vespa",
     },
   ];

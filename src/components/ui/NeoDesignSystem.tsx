@@ -488,7 +488,7 @@ export function CoralPageHeader({
           ) : (
             <span className="mb-1 inline-flex items-center gap-1.5 rounded-xl border-2 border-d2-dark bg-d2-butter px-2.5 py-1 text-[11px] font-extrabold text-d2-dark shadow-neo-sm sm:text-xs">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/mascots/capy-heart-logo.png?v=3" alt="" aria-hidden="true" className="h-5 w-5 object-contain" />
+              <img src="/mascots/capy-heart-logo.png?v=4" alt="" aria-hidden="true" className="h-5 w-5 object-contain" />
               <span><span className="text-d2-dark">Melodi</span><span className="text-d2-coral"> · Couple Tracker</span></span>
             </span>
           )}

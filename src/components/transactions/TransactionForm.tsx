@@ -46,17 +46,6 @@ interface TransactionFormProps {
   submitLabel?: string;
 }
 
-const WALLET_PRESETS = [
-  "Cash",
-  "BCA",
-  "Bank Jago",
-  "Mandiri",
-  "GoPay",
-  "OVO",
-  "DANA",
-  "ShopeePay",
-];
-
 const QUICK_AMOUNTS = [25_000, 50_000, 100_000, 250_000, 500_000, 1_000_000];
 
 function parseSmartQuickText(rawText: string, categories: Category[]) {
@@ -234,10 +223,6 @@ export function TransactionForm({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isReceiptModalOpen, setIsReceiptModalOpen] = useState(initialOpenScanner);
   const [isCategoryManagerOpen, setIsCategoryManagerOpen] = useState(false);
-  const [walletName, setWalletName] = useState<string>(
-    initialTransaction?.wallet_name || ""
-  );
-
   const handleApplyParsedReceipt = (data: {
     type: TransactionType;
     amount: number;
@@ -328,7 +313,7 @@ export function TransactionForm({
     try {
       await onSubmitTransaction({
         ...values,
-        wallet_name: walletName.trim() || undefined,
+        wallet_name: initialTransaction?.wallet_name || undefined,
       });
     } catch (err) {
       setSubmitError(
@@ -407,6 +392,30 @@ export function TransactionForm({
           )}
         </div>
       )}
+
+      <div className="sticky top-[4.25rem] z-20 -mx-1 flex items-center justify-end gap-2 rounded-2xl border-2 border-d2-dark/15 bg-d2-cream/95 p-2 shadow-neo-sm backdrop-blur-sm">
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="min-h-10 rounded-xl border-2 border-d2-dark bg-white px-4 py-2 text-sm font-black text-d2-dark transition hover:bg-d2-cream"
+          >
+            {t.batal}
+          </button>
+        )}
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl border-[2.5px] border-d2-dark bg-d2-dark px-5 py-2 font-display text-sm font-black text-white shadow-neo-sm transition hover:-translate-y-0.5 disabled:opacity-50 sm:flex-none"
+        >
+          <span>
+            {isSubmitting
+              ? (language === "en" ? "Saving..." : "Menyimpan...")
+              : submitLabel ||
+                (initialTransaction ? (language === "en" ? "Update Transaction" : "Update Transaksi") : t.simpanTransaksi)}
+          </span>
+        </button>
+      </div>
 
       {/* 1. Transaction Type Selector */}
       <div>
@@ -639,33 +648,6 @@ export function TransactionForm({
         )}
       </div>
 
-      {/* 4b. Wallet / Payment Source Selector */}
-      <div>
-        <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-2">
-          💳 Sumber Dana / Dompet (Opsional)
-        </label>
-        <div className="flex flex-wrap gap-1.5">
-          {WALLET_PRESETS.map((w) => {
-            const active = walletName === w;
-            return (
-              <button
-                key={w}
-                type="button"
-                onClick={() => setWalletName(active ? "" : w)}
-                className={cn(
-                  "rounded-xl border-2 px-3 py-1.5 text-xs font-black transition-transform duration-75 active:scale-95",
-                  active
-                    ? "border-d2-dark bg-d2-butter text-d2-dark shadow-neo-sm"
-                    : "border-d2-dark/25 bg-white text-d2-dark hover:border-d2-dark"
-                )}
-              >
-                {w}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
       {/* 5. Description & Date */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="sm:col-span-2">
@@ -712,31 +694,6 @@ export function TransactionForm({
         </div>
       </div>
 
-      {/* 6. Actions */}
-      <div className="flex items-center justify-end gap-3 pt-2">
-        {onCancel && (
-          <button
-            type="button"
-            onClick={onCancel}
-            className="rounded-2xl border-2 border-d2-dark bg-white px-5 py-3 text-sm font-black text-d2-dark shadow-neo-sm transition hover:bg-d2-cream"
-          >
-            {t.batal}
-          </button>
-        )}
-
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="inline-flex items-center justify-center gap-2 rounded-2xl border-[2.5px] border-d2-dark bg-d2-dark px-6 py-3.5 font-display text-sm font-black text-white shadow-neo-sm transition hover:-translate-y-0.5 disabled:opacity-50"
-        >
-          <span>
-            {isSubmitting
-              ? (language === "en" ? "Saving..." : "Menyimpan...")
-              : submitLabel ||
-                (initialTransaction ? (language === "en" ? "Update Transaction" : "Update Transaksi") : t.simpanTransaksi)}
-          </span>
-        </button>
-      </div>
     </form>
 
     <ReceiptScannerModal

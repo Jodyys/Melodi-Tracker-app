@@ -6,7 +6,7 @@ export function CapyLoadingScreen() {
       <header className="mx-auto mt-[2vh] flex items-center gap-3.5 sm:gap-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/mascots/capy-heart-logo.png?v=3"
+          src="/mascots/capy-heart-logo.png?v=4"
           alt=""
           aria-hidden="true"
           className="h-14 w-14 shrink-0 object-contain sm:h-20 sm:w-20"

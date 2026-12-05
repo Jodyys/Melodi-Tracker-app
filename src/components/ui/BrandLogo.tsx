@@ -465,12 +465,12 @@ export function BrandLogo({
     >
       <div
         className={cn(
-          "relative flex items-center justify-center rounded-xl overflow-hidden bg-d2-cream transition-transform duration-200 hover:-translate-y-0.5",
+          "relative flex shrink-0 items-center justify-center rounded-xl overflow-hidden bg-d2-cream transition-transform duration-200 hover:-translate-y-0.5",
           iconDimensions
         )}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/mascots/capy-heart-logo.png?v=3" alt="Logo Melodi Couple Tracker" className="h-full w-full object-contain" />
+        <img src="/mascots/capy-heart-logo.png?v=4" alt="Logo Melodi Couple Tracker" className="h-full w-full object-contain" />
       </div>
       <div className="flex min-w-0 flex-col">
         <span
@@ -536,7 +536,7 @@ export function PartnerAvatar({
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={CAPY_AVATAR_PRESETS.find((preset) => preset.id === emoji)?.src || LEGACY_AVATAR_FILES[emoji] || "/mascots/capy-heart-logo.png?v=3"}
+        src={CAPY_AVATAR_PRESETS.find((preset) => preset.id === emoji)?.src || LEGACY_AVATAR_FILES[emoji] || "/mascots/capy-heart-logo.png?v=4"}
         alt={initials}
         draggable={false}
         className="h-full w-full object-contain p-0.5 select-none"

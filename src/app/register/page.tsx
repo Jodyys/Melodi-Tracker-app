@@ -169,14 +169,14 @@ function RegisterContent() {
   };
 
   return (
-    <div className="min-h-screen bg-d2-cream px-4 py-5 text-d2-dark sm:py-8">
+    <div className="flex min-h-[100dvh] flex-col bg-d2-cream px-4 py-5 text-d2-dark sm:min-h-screen sm:py-8">
       <div className="mx-auto flex w-full max-w-lg justify-start">
         <Link href="/">
           <BrandLogo size="sm" />
         </Link>
       </div>
 
-      <div className="mx-auto mt-8 w-full max-w-lg sm:mt-10">
+      <div className="mx-auto my-auto w-full max-w-lg py-5 sm:my-0 sm:mt-10 sm:py-0">
         <div className="relative flex h-40 items-center overflow-hidden rounded-3xl border-[2.5px] border-d2-dark bg-d2-coral-light px-5 shadow-neo-sm sm:h-48 sm:px-7">
           <div className="relative z-10 max-w-[54%]">
             <span className="rounded-full border-2 border-d2-dark bg-d2-butter px-2.5 py-1 text-[9px] font-black uppercase tracking-wide text-d2-dark">Melodi • Couple Tracker</span>

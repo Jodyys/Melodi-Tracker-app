@@ -457,7 +457,7 @@ export default function SettingsPage() {
                 <div className="flex items-center gap-2.5 min-w-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/mascots/capy-heart-logo.png?v=3"
+                    src="/mascots/capy-heart-logo.png?v=4"
                     alt="Couple Tracker Android APK"
                     className="h-8 w-8 object-contain shrink-0"
                   />

@@ -164,7 +164,12 @@ export default function BudgetPage() {
         .reduce((total, transaction) => total + Number(transaction.amount || 0), 0);
       return {
         name: member.profile?.full_name || "Partner",
+        limit: sharedLimitPerMember,
+        spent,
         remaining: sharedLimitPerMember - spent,
+        percentUsed: sharedLimitPerMember > 0
+          ? Math.round((spent / sharedLimitPerMember) * 100)
+          : 0,
       };
     });
   }, [members, monthTransactions, overallLimit]);
@@ -200,9 +205,40 @@ export default function BudgetPage() {
           <>
             <section aria-label="Ringkasan budget" className="space-y-3">
               <div className="rounded-3xl border-[2.5px] border-d2-dark bg-d2-mint p-4 shadow-neo-sm sm:p-6">
-                <div className="mb-3 flex items-center justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-wide">Sisa Budget per Orang</p><p className="mt-1 text-xs font-semibold">Limit pasangan dibagi rata untuk ringkasan ini</p></div><CapyNavIcon kind="budget" className="h-16 w-16 sm:h-20 sm:w-20" /></div>
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-black uppercase tracking-wide">Sisa Budget per Orang</p>
+                    <p className="mt-1 max-w-xl text-xs font-semibold">Limit budget berdua dibagi rata. Pemakaian dihitung dari transaksi yang dibayar masing-masing.</p>
+                  </div>
+                  <CapyNavIcon kind="budget" className="h-14 w-14 shrink-0 sm:h-20 sm:w-20" />
+                </div>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  {memberBudgetSummaries.map((member) => <div key={member.name} className="rounded-2xl border-2 border-d2-dark bg-white/80 p-3"><p className="text-xs font-black">{member.name}</p><p className="mt-1 font-display text-xl font-black sm:text-2xl">{overallBudget ? formatIDR(member.remaining) : "Atur budget"}</p></div>)}
+                  {memberBudgetSummaries.map((member) => (
+                    <div key={member.name} className="rounded-2xl border-2 border-d2-dark bg-white/90 p-3.5 sm:p-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="truncate text-sm font-black">{member.name}</p>
+                        {overallBudget && <span className="shrink-0 rounded-full bg-d2-cream px-2 py-0.5 text-[10px] font-bold">Limit {formatIDR(member.limit)}</span>}
+                      </div>
+                      {overallBudget ? (
+                        <>
+                          <div className="mt-3 grid grid-cols-2 gap-2">
+                            <div><p className="text-[10px] font-bold uppercase text-d2-muted">Terpakai</p><p className="mt-0.5 text-sm font-black">{formatIDR(member.spent)}</p></div>
+                            <div className="text-right"><p className="text-[10px] font-bold uppercase text-d2-muted">Sisa</p><p className={`mt-0.5 text-base font-black ${member.remaining < 0 ? "text-d2-coral" : "text-d2-dark"}`}>{formatIDR(member.remaining)}</p></div>
+                          </div>
+                          <div className="mt-2 h-2.5 overflow-hidden rounded-full border border-d2-dark bg-d2-cream" role="progressbar" aria-label={`Budget terpakai ${member.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.max(0, member.percentUsed))}>
+                            <div className={`h-full ${member.percentUsed >= 100 ? "bg-d2-coral" : "bg-d2-mint"}`} style={{ width: `${Math.min(100, Math.max(0, member.percentUsed))}%` }} />
+                          </div>
+                          <p className="mt-1 text-right text-[10px] font-bold text-d2-muted">{member.percentUsed}% terpakai</p>
+                        </>
+                      ) : (
+                        <>
+                          <p className="mt-2 text-xs font-bold text-d2-muted">Terpakai bulan ini: {formatIDR(member.spent)}</p>
+                          <p className="mt-1 text-xs font-semibold">Sisa belum dihitung karena limit bulanan belum diatur.</p>
+                          <a href="#budget-form" className="mt-2 inline-flex rounded-xl border-2 border-d2-dark bg-d2-butter px-3 py-1.5 text-xs font-black shadow-neo-sm">Atur budget bulanan</a>
+                        </>
+                      )}
+                    </div>
+                  ))}
                 </div>
               </div>
               {categoryBudgets.length > 0 && <div className="grid gap-3 sm:grid-cols-2">
@@ -497,7 +533,7 @@ export default function BudgetPage() {
                     .
                   </p>
 
-                  <form onSubmit={handleSaveBudget} className="mt-5 space-y-4">
+                  <form id="budget-form" onSubmit={handleSaveBudget} className="mt-5 space-y-4">
                     <div>
                       <label className="block text-xs font-black uppercase tracking-wider text-d2-dark mb-1.5">
                         Cakupan Budget
