@@ -11,10 +11,14 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
+import android.graphics.RectF
 import android.view.View
 import android.widget.RemoteViews
 import java.io.File
+import kotlin.math.min
 
 class MelodiWidgetProvider : AppWidgetProvider() {
 
@@ -121,30 +125,49 @@ class MelodiWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        /** Crop the uploaded couple photo cleanly to a square for the framed ImageView. */
-        private fun getWidgetPhotoBitmap(source: Bitmap): Bitmap {
-            val targetWidth = 512
-            val targetHeight = 512
-            val targetRatio = 1f
-            val sourceRatio = source.width.toFloat() / source.height
-            val src = if (sourceRatio > targetRatio) {
-                val width = (source.height * targetRatio).toInt().coerceAtMost(source.width)
-                val left = (source.width - width) / 2
-                Rect(left, 0, left + width, source.height)
-            } else {
-                val height = (source.width / targetRatio).toInt().coerceAtMost(source.height)
-                val top = (source.height - height) / 2
-                Rect(0, top, source.width, top + height)
-            }
+        /**
+         * Center-crops the photo to a clean square, clips rounded corners,
+         * AND draws the #141414 border stroke directly on the same canvas so
+         * the frame aligns 100% seamlessly with zero corner gap.
+         */
+        private fun getSeamlessRoundedBorderBitmap(source: Bitmap): Bitmap {
+            val targetSize = 320
+            val side = min(source.width, source.height)
+            val startX = (source.width - side) / 2
+            val startY = (source.height - side) / 2
+            val square = Bitmap.createBitmap(source, startX, startY, side, side)
+            val scaled = Bitmap.createScaledBitmap(square, targetSize, targetSize, true)
 
-            val output = Bitmap.createBitmap(targetWidth, targetHeight, Bitmap.Config.ARGB_8888)
+            val output = Bitmap.createBitmap(targetSize, targetSize, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(output)
-            canvas.drawBitmap(
-                source,
-                src,
-                Rect(0, 0, targetWidth, targetHeight),
-                Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-            )
+            val strokeWidth = 8f
+            val inset = strokeWidth / 2f
+            val cornerRadius = 56f
+
+            // Step 1: Draw clipped photo into an offscreen bitmap
+            val photoLayer = Bitmap.createBitmap(targetSize, targetSize, Bitmap.Config.ARGB_8888)
+            val photoCanvas = Canvas(photoLayer)
+            val clipPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+            val clipRect = RectF(inset, inset, targetSize - inset, targetSize - inset)
+            photoCanvas.drawRoundRect(clipRect, cornerRadius, cornerRadius, clipPaint)
+            clipPaint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
+            val srcRect = Rect(0, 0, targetSize, targetSize)
+            photoCanvas.drawBitmap(scaled, srcRect, srcRect, clipPaint)
+
+            // Step 2: Blit clipped photo to output
+            canvas.drawBitmap(photoLayer, 0f, 0f, null)
+
+            // Step 3: Draw crisp Neo-Brutalist border directly along the exact same rounded path
+            val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                color = Color.parseColor("#141414")
+                this.strokeWidth = strokeWidth
+            }
+            canvas.drawRoundRect(clipRect, cornerRadius, cornerRadius, borderPaint)
+
+            if (square != source) square.recycle()
+            if (scaled != square) scaled.recycle()
+            photoLayer.recycle()
             return output
         }
 
@@ -182,27 +205,27 @@ class MelodiWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_alert_title, alertCfg.alertTitle)
             views.setTextViewText(R.id.widget_alert_desc, alertCfg.alertDesc)
 
-            // Keep the uploaded photo in its own frame beside the widget summary.
+            // Custom couple photo with seamless drawn border, else animated Capybara ViewFlipper
             val photoFile = File(context.filesDir, PHOTO_FILENAME)
             if (photoFile.exists()) {
                 try {
                     val decoded = BitmapFactory.decodeFile(photoFile.absolutePath)
                     if (decoded != null) {
-                        val photo = getWidgetPhotoBitmap(decoded)
-                        views.setImageViewBitmap(R.id.widget_photo_background, photo)
-                        views.setViewVisibility(R.id.widget_photo_background, View.VISIBLE)
+                        val seamless = getSeamlessRoundedBorderBitmap(decoded)
+                        views.setImageViewBitmap(R.id.widget_couple_photo, seamless)
+                        views.setViewVisibility(R.id.widget_couple_photo, View.VISIBLE)
                         views.setViewVisibility(R.id.widget_mascot_fallback_box, View.GONE)
                         decoded.recycle()
                     } else {
-                        views.setViewVisibility(R.id.widget_photo_background, View.GONE)
+                        views.setViewVisibility(R.id.widget_couple_photo, View.GONE)
                         views.setViewVisibility(R.id.widget_mascot_fallback_box, View.VISIBLE)
                     }
                 } catch (_: Exception) {
-                    views.setViewVisibility(R.id.widget_photo_background, View.GONE)
+                    views.setViewVisibility(R.id.widget_couple_photo, View.GONE)
                     views.setViewVisibility(R.id.widget_mascot_fallback_box, View.VISIBLE)
                 }
             } else {
-                views.setViewVisibility(R.id.widget_photo_background, View.GONE)
+                views.setViewVisibility(R.id.widget_couple_photo, View.GONE)
                 views.setViewVisibility(R.id.widget_mascot_fallback_box, View.VISIBLE)
             }
 

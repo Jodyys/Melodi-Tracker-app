@@ -4,10 +4,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { Check, ImagePlus, Move, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
 
 const PREVIEW_KEY = "melodi_widget_photo_preview_v1";
-const CROP_BOX_WIDTH = 280;
-const CROP_BOX_HEIGHT = 130;
-const OUTPUT_WIDTH = 840;
-const OUTPUT_HEIGHT = 390;
+const CROP_BOX_SIZE = 220;
+const OUTPUT_SIZE = 360;
 
 interface CropState {
   src: string;
@@ -26,27 +24,27 @@ function clampOffsets(
   offsetY: number
 ): { offsetX: number; offsetY: number } {
   const baseScale = Math.max(
-    CROP_BOX_WIDTH / naturalWidth,
-    CROP_BOX_HEIGHT / naturalHeight
+    CROP_BOX_SIZE / naturalWidth,
+    CROP_BOX_SIZE / naturalHeight
   );
   const displayW = naturalWidth * baseScale * zoom;
   const displayH = naturalHeight * baseScale * zoom;
-  const maxX = Math.max(0, (displayW - CROP_BOX_WIDTH) / 2);
-  const maxY = Math.max(0, (displayH - CROP_BOX_HEIGHT) / 2);
+  const maxX = Math.max(0, (displayW - CROP_BOX_SIZE) / 2);
+  const maxY = Math.max(0, (displayH - CROP_BOX_SIZE) / 2);
   return {
     offsetX: Math.min(maxX, Math.max(-maxX, offsetX)),
     offsetY: Math.min(maxY, Math.max(-maxY, offsetY)),
   };
 }
 
-function renderWidgetPhoto(crop: CropState): Promise<string> {
+function renderCroppedSquare(crop: CropState): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onerror = () => reject(new Error("Gagal memproses gambar."));
     img.onload = () => {
       const canvas = document.createElement("canvas");
-      canvas.width = OUTPUT_WIDTH;
-      canvas.height = OUTPUT_HEIGHT;
+      canvas.width = OUTPUT_SIZE;
+      canvas.height = OUTPUT_SIZE;
       const ctx = canvas.getContext("2d");
       if (!ctx) {
         resolve(crop.src);
@@ -54,21 +52,21 @@ function renderWidgetPhoto(crop: CropState): Promise<string> {
       }
 
       const baseScale = Math.max(
-        CROP_BOX_WIDTH / crop.naturalWidth,
-        CROP_BOX_HEIGHT / crop.naturalHeight
+        CROP_BOX_SIZE / crop.naturalWidth,
+        CROP_BOX_SIZE / crop.naturalHeight
       );
       const totalScale = baseScale * crop.zoom;
-      const ratioToOutput = OUTPUT_WIDTH / CROP_BOX_WIDTH;
+      const ratioToOutput = OUTPUT_SIZE / CROP_BOX_SIZE;
 
       const drawW = crop.naturalWidth * totalScale * ratioToOutput;
       const drawH = crop.naturalHeight * totalScale * ratioToOutput;
       const drawX =
-        (OUTPUT_WIDTH - drawW) / 2 + crop.offsetX * ratioToOutput;
+        (OUTPUT_SIZE - drawW) / 2 + crop.offsetX * ratioToOutput;
       const drawY =
-        (OUTPUT_HEIGHT - drawH) / 2 + crop.offsetY * ratioToOutput;
+        (OUTPUT_SIZE - drawH) / 2 + crop.offsetY * ratioToOutput;
 
       ctx.fillStyle = "#FFFDF5";
-      ctx.fillRect(0, 0, OUTPUT_WIDTH, OUTPUT_HEIGHT);
+      ctx.fillRect(0, 0, OUTPUT_SIZE, OUTPUT_SIZE);
       ctx.drawImage(img, drawX, drawY, drawW, drawH);
       resolve(canvas.toDataURL("image/jpeg", 0.9));
     };
@@ -187,7 +185,7 @@ export function WidgetPhotoSettingsCard() {
     setIsSaving(true);
     setStatus(null);
     try {
-      const dataUrl = await renderWidgetPhoto(cropState);
+      const dataUrl = await renderCroppedSquare(cropState);
       setPreview(dataUrl);
       setCropState(null);
       try {
@@ -237,16 +235,16 @@ export function WidgetPhotoSettingsCard() {
   const cropPreviewStyle = cropState
     ? (() => {
         const baseScale = Math.max(
-          CROP_BOX_WIDTH / cropState.naturalWidth,
-          CROP_BOX_HEIGHT / cropState.naturalHeight
+          CROP_BOX_SIZE / cropState.naturalWidth,
+          CROP_BOX_SIZE / cropState.naturalHeight
         );
         const w = cropState.naturalWidth * baseScale * cropState.zoom;
         const h = cropState.naturalHeight * baseScale * cropState.zoom;
         return {
           width: `${w}px`,
           height: `${h}px`,
-          left: `${(CROP_BOX_WIDTH - w) / 2 + cropState.offsetX}px`,
-          top: `${(CROP_BOX_HEIGHT - h) / 2 + cropState.offsetY}px`,
+          left: `${(CROP_BOX_SIZE - w) / 2 + cropState.offsetX}px`,
+          top: `${(CROP_BOX_SIZE - h) / 2 + cropState.offsetY}px`,
         };
       })()
     : undefined;
@@ -278,8 +276,8 @@ export function WidgetPhotoSettingsCard() {
           </p>
           <p className="text-[11px] font-bold text-d2-dark/80 leading-snug">
             {isAndroidApp
-              ? "Upload foto berdua dan atur crop lebar untuk latar widget HP."
-              : "Upload foto berdua dan atur crop lebar untuk preview widget."}
+              ? "Upload & atur crop/zoom foto berdua untuk bingkai widget HP."
+              : "Upload & atur crop/zoom foto berdua untuk widget Melodi.apk."}
           </p>
         </div>
       </div>
@@ -343,15 +341,15 @@ export function WidgetPhotoSettingsCard() {
               </button>
             </div>
 
-            {/* Wide crop frame matches the home-screen widget */}
+            {/* Interactive Square Frame */}
             <div className="flex flex-col items-center gap-2">
               <div
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
                 onPointerCancel={handlePointerUp}
-                style={{ width: CROP_BOX_WIDTH, height: CROP_BOX_HEIGHT }}
-                className="relative mx-auto max-w-full overflow-hidden rounded-[22px] border-[3px] border-d2-dark bg-white shadow-neo cursor-grab active:cursor-grabbing touch-none select-none"
+                style={{ width: CROP_BOX_SIZE, height: CROP_BOX_SIZE }}
+                className="relative overflow-hidden rounded-[26px] border-[3px] border-d2-dark bg-white shadow-neo cursor-grab active:cursor-grabbing touch-none select-none"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
