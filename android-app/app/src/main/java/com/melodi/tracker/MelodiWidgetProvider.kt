@@ -11,9 +11,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.Rect
-import android.graphics.RectF
 import android.view.View
 import android.widget.RemoteViews
 import java.io.File
@@ -123,7 +121,7 @@ class MelodiWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        /** Crop the uploaded couple photo into a framed square thumbnail. */
+        /** Crop the uploaded couple photo cleanly to a square for the framed ImageView. */
         private fun getWidgetPhotoBitmap(source: Bitmap): Bitmap {
             val targetWidth = 512
             val targetHeight = 512
@@ -141,19 +139,12 @@ class MelodiWidgetProvider : AppWidgetProvider() {
 
             val output = Bitmap.createBitmap(targetWidth, targetHeight, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(output)
-            val destination = RectF(4f, 4f, targetWidth - 4f, targetHeight - 4f)
-            val path = Path().apply {
-                addRoundRect(destination, 46f, 46f, Path.Direction.CW)
-            }
-            canvas.save()
-            canvas.clipPath(path)
             canvas.drawBitmap(
                 source,
                 src,
-                destination,
+                Rect(0, 0, targetWidth, targetHeight),
                 Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
             )
-            canvas.restore()
             return output
         }
 

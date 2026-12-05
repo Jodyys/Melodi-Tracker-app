@@ -77,13 +77,14 @@
 
             <ImageView
                 android:id="@+id/widget_photo_background"
-                android:layout_width="76dp"
-                android:layout_height="76dp"
-                android:layout_marginRight="9dp"
-                android:background="@drawable/widget_mascot_bg"
+                android:layout_width="88dp"
+                android:layout_height="88dp"
+                android:layout_marginRight="8dp"
+                android:background="@drawable/widget_photo_frame_bg"
                 android:contentDescription="Foto pasangan"
-                android:padding="3dp"
-                android:scaleType="fitXY"
+                android:clipToOutline="true"
+                android:padding="4dp"
+                android:scaleType="centerCrop"
                 android:visibility="gone" />
 
             <FrameLayout
@@ -109,7 +110,7 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="11dp"
+                android:layout_marginLeft="9dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
