@@ -57,41 +57,24 @@ const DREAM_ICON_SPRITE_CELLS: Record<string, { column: number; row: number }> =
 };
 
 export const CAPY_CATEGORY_STICKERS = [
-  // Food & Drinks
-  { id: "capy:watermelon", label: "Makan Semangka ??", src: "/mascots/categories/capy-cat-watermelon.png" },
-  { id: "capy:pizza", label: "Piknik Pizza ??", src: "/mascots/categories/capy-cat-pizza.png" },
-  { id: "capy:chef", label: "Koki Memasak ??", src: "/mascots/categories/capy-cat-chef.png" },
-  { id: "capy:cocoa", label: "Cokelat Hangat ?", src: "/mascots/categories/capy-cat-cocoa.png" },
-  // Transportation & Vehicles
-  { id: "capy:car", label: "Mobil Pink", src: "/mascots/capy-avatar-car-clean.png" },
-  { id: "capy:scooter-fast", label: "Skuter Cepat ??", src: "/mascots/categories/capy-cat-scooter-fast.png" },
-  { id: "capy:unicycle", label: "Sepeda Roda Satu ??", src: "/mascots/categories/capy-cat-unicycle.png" },
-  // Shopping & Lifestyle
-  { id: "capy:cool", label: "Kacamata Hitam ??", src: "/mascots/categories/capy-cat-cool.png" },
-  // Entertainment & Music
-  { id: "capy:guitar", label: "Gitar Listrik ??", src: "/mascots/categories/capy-cat-guitar.png" },
-  { id: "capy:party", label: "Pesta & Terompet ??", src: "/mascots/categories/capy-cat-party.png" },
-  { id: "capy:headphones", label: "Headphone Musik ??", src: "/mascots/categories/capy-cat-headphones.png" },
-  { id: "capy:speaker", label: "Speaker Musik ??", src: "/mascots/categories/capy-cat-speaker.png" },
-  { id: "capy:breakdance", label: "Breakdance ??", src: "/mascots/categories/capy-cat-breakdance.png" },
-  { id: "capy:elvis", label: "Bintang Rock Elvis ??", src: "/mascots/categories/capy-cat-elvis.png" },
-  // Bills & Living
-  { id: "capy:bed", label: "Tidur di Kasur ???", src: "/mascots/categories/capy-cat-bed.png" },
-  // Health & Fitness
-  { id: "capy:muscle", label: "Otot Sehat & Gym ??", src: "/mascots/categories/capy-cat-muscle.png" },
-  // Personal Care & Beauty
-  { id: "capy:rapunzel", label: "Rambut Cantik Rapunzel ?????", src: "/mascots/categories/capy-cat-rapunzel.png" },
-  { id: "capy:beach", label: "Santai di Pantai ???", src: "/mascots/categories/capy-cat-beach.png" },
-  { id: "capy:hammock", label: "Tidur di Ayunan ??", src: "/mascots/categories/capy-cat-hammock.png" },
-  // Education & Arts
-  { id: "capy:painter", label: "Pelukis / Belajar ??", src: "/mascots/categories/capy-cat-painter.png" },
-  // Travel & Adventure
-  { id: "capy:scuba", label: "Menyelam / Liburan ??", src: "/mascots/categories/capy-cat-scuba.png" },
-  { id: "capy:titanic", label: "Kapal Titanic Berdua ??", src: "/mascots/categories/capy-cat-titanic.png" },
-  // Romance & Kisses
-  { id: "capy:kisses", label: "Ciuman Cinta ??", src: "/mascots/categories/capy-cat-kisses.png" },
-  // Business & Superhero
-  { id: "capy:superhero", label: "Pahlawan Terbang ?????", src: "/mascots/categories/capy-cat-superhero.png" },
+  // Expense categories
+  { id: "capy:watermelon", label: "Food & Drinks", src: "/mascots/categories/category-food-drinks.png?v=5" },
+  { id: "capy:car", label: "Transportation", src: "/mascots/categories/category-transportation.png?v=5" },
+  { id: "capy:cool", label: "Shopping", src: "/mascots/categories/category-shopping.png?v=5" },
+  { id: "capy:guitar", label: "Entertainment", src: "/mascots/categories/category-entertainment.png?v=5" },
+  { id: "capy:bed", label: "Bills", src: "/mascots/categories/category-bills.png?v=5" },
+  { id: "capy:muscle", label: "Health", src: "/mascots/categories/category-health.png?v=5" },
+  { id: "capy:rapunzel", label: "Personal Care", src: "/mascots/categories/category-personal-care.png?v=5" },
+  { id: "capy:painter", label: "Education", src: "/mascots/categories/category-education.png?v=5" },
+  { id: "capy:scuba", label: "Travel", src: "/mascots/categories/category-travel.png?v=5" },
+  { id: "capy:other-expense", label: "Other Expense", src: "/mascots/categories/category-expense-other.png?v=5" },
+  // Income categories
+  { id: "capy:elvis", label: "Salary", src: "/mascots/categories/category-salary.png?v=5" },
+  { id: "capy:party", label: "Bonus", src: "/mascots/categories/category-bonus.png?v=5" },
+  { id: "capy:superhero", label: "Business", src: "/mascots/categories/category-business.png?v=5" },
+  { id: "capy:kisses", label: "Gift", src: "/mascots/categories/category-gift.png?v=5" },
+  { id: "capy:headphones", label: "Freelance", src: "/mascots/categories/category-freelance.png?v=5" },
+  { id: "capy:other-income", label: "Other Income", src: "/mascots/categories/category-income-other.png?v=5" },
 ];
 
 export function getCategoryCapySrc(iconName?: string, categoryName?: string): string | null {
@@ -173,7 +156,7 @@ export function getCategoryCapySrc(iconName?: string, categoryName?: string): st
     cleanCat.includes("resto") ||
     cleanCat.includes("kuliner")
   ) {
-    return "/mascots/categories/capy-cat-watermelon.png";
+    return "/mascots/categories/category-food-drinks.png?v=5";
   }
 
   if (
@@ -185,7 +168,7 @@ export function getCategoryCapySrc(iconName?: string, categoryName?: string): st
     cleanCat.includes("parkir") ||
     cleanCat.includes("kendaraan")
   ) {
-    return "/mascots/capy-avatar-car-clean.png";
+    return "/mascots/categories/category-transportation.png?v=5";
   }
 
   if (
@@ -196,7 +179,7 @@ export function getCategoryCapySrc(iconName?: string, categoryName?: string): st
     cleanCat.includes("baju") ||
     cleanCat.includes("fashion")
   ) {
-    return "/mascots/categories/capy-cat-cool.png";
+    return "/mascots/categories/category-shopping.png?v=5";
   }
 
   if (
@@ -208,7 +191,7 @@ export function getCategoryCapySrc(iconName?: string, categoryName?: string): st
     cleanCat.includes("bioskop") ||
     cleanCat.includes("hobi")
   ) {
-    return "/mascots/categories/capy-cat-guitar.png";
+    return "/mascots/categories/category-entertainment.png?v=5";
   }
 
   if (
@@ -222,7 +205,7 @@ export function getCategoryCapySrc(iconName?: string, categoryName?: string): st
     cleanCat.includes("kos") ||
     cleanCat.includes("sewa")
   ) {
-    return "/mascots/categories/capy-cat-bed.png";
+    return "/mascots/categories/category-bills.png?v=5";
   }
 
   if (
@@ -236,7 +219,7 @@ export function getCategoryCapySrc(iconName?: string, categoryName?: string): st
     cleanCat.includes("gym") ||
     cleanCat.includes("olahraga")
   ) {
-    return "/mascots/categories/capy-cat-muscle.png";
+    return "/mascots/categories/category-health.png?v=5";
   }
 
   if (
@@ -249,7 +232,7 @@ export function getCategoryCapySrc(iconName?: string, categoryName?: string): st
     cleanCat.includes("salon") ||
     cleanCat.includes("makeup")
   ) {
-    return "/mascots/categories/capy-cat-rapunzel.png";
+    return "/mascots/categories/category-personal-care.png?v=5";
   }
 
   if (
@@ -261,7 +244,7 @@ export function getCategoryCapySrc(iconName?: string, categoryName?: string): st
     cleanCat.includes("buku") ||
     cleanCat.includes("kuliah")
   ) {
-    return "/mascots/categories/capy-cat-painter.png";
+    return "/mascots/categories/category-education.png?v=5";
   }
 
   if (
@@ -273,7 +256,7 @@ export function getCategoryCapySrc(iconName?: string, categoryName?: string): st
     cleanCat.includes("hotel") ||
     cleanCat.includes("tiket")
   ) {
-    return "/mascots/categories/capy-cat-scuba.png";
+    return "/mascots/categories/category-travel.png?v=5";
   }
 
   if (
@@ -283,7 +266,7 @@ export function getCategoryCapySrc(iconName?: string, categoryName?: string): st
     cleanCat.includes("gaji") ||
     cleanCat.includes("upah")
   ) {
-    return "/mascots/categories/capy-cat-elvis.png";
+    return "/mascots/categories/category-salary.png?v=5";
   }
 
   if (
@@ -293,7 +276,7 @@ export function getCategoryCapySrc(iconName?: string, categoryName?: string): st
     cleanCat.includes("insentif") ||
     cleanCat.includes("thr")
   ) {
-    return "/mascots/categories/capy-cat-party.png";
+    return "/mascots/categories/category-bonus.png?v=5";
   }
 
   if (
@@ -304,7 +287,7 @@ export function getCategoryCapySrc(iconName?: string, categoryName?: string): st
     cleanCat.includes("usaha") ||
     cleanCat.includes("jualan")
   ) {
-    return "/mascots/categories/capy-cat-superhero.png";
+    return "/mascots/categories/category-business.png?v=5";
   }
 
   if (
@@ -313,7 +296,7 @@ export function getCategoryCapySrc(iconName?: string, categoryName?: string): st
     cleanCat.includes("hadiah") ||
     cleanCat.includes("kado")
   ) {
-    return "/mascots/categories/capy-cat-kisses.png";
+    return "/mascots/categories/category-gift.png?v=5";
   }
 
   if (
@@ -323,19 +306,22 @@ export function getCategoryCapySrc(iconName?: string, categoryName?: string): st
     cleanCat.includes("proyek") ||
     cleanCat.includes("side")
   ) {
-    return "/mascots/categories/capy-cat-headphones.png";
+    return "/mascots/categories/category-freelance.png?v=5";
+  }
+
+  if (cleanIcon.includes("coins")) {
+    return "/mascots/categories/category-income-other.png?v=5";
   }
 
   if (
-    cleanIcon.includes("coins") ||
     cleanIcon.includes("more") ||
     cleanCat.includes("other") ||
     cleanCat.includes("lain")
   ) {
-    return "/mascots/categories/capy-cat-cocoa.png";
+    return "/mascots/categories/category-expense-other.png?v=5";
   }
 
-  return "/mascots/categories/capy-cat-cocoa.png";
+  return "/mascots/categories/category-expense-other.png?v=5";
 }
 
 interface CategoryIconProps {
