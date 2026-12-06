@@ -639,6 +639,7 @@ export default function StatisticsPage() {
                           <div className="flex items-center gap-2 min-w-0">
                             <CategoryIcon
                               iconName={item.icon}
+                              categoryName={item.name}
                               color={item.color}
                               size="sm"
                             />
@@ -811,6 +812,7 @@ export default function StatisticsPage() {
                       <div className="flex items-center gap-3 min-w-0">
                         <CategoryIcon
                           iconName={cat.icon}
+                          categoryName={cat.name}
                           color={cat.color}
                           size="md"
                         />

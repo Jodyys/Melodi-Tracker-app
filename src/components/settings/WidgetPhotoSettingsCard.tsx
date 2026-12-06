@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { Check, ImagePlus, Move, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const PREVIEW_KEY = "melodi_widget_photo_preview_v1";
 const CROP_BOX_SIZE = 220;
@@ -101,12 +102,46 @@ export function WidgetPhotoSettingsCard() {
     ).MelodiAndroid;
     setIsAndroidApp(Boolean(bridge?.setWidgetPhoto));
 
+    let localSaved: string | null = null;
     try {
-      const saved = localStorage.getItem(PREVIEW_KEY);
-      if (saved) setPreview(saved);
+      localSaved = localStorage.getItem(PREVIEW_KEY);
+      if (localSaved) setPreview(localSaved);
     } catch {
       // Ignore storage errors
     }
+
+    // Restore widget photo from Supabase backup when local cache is empty or stale
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data: authData } = await supabase.auth.getUser();
+        const userId = authData.user?.id;
+        if (!userId || cancelled) return;
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("widget_photo_url")
+          .eq("id", userId)
+          .single();
+        if (error || cancelled) return;
+        const remotePhoto = data?.widget_photo_url as string | null | undefined;
+        if (remotePhoto && remotePhoto !== localSaved) {
+          setPreview(remotePhoto);
+          try {
+            localStorage.setItem(PREVIEW_KEY, remotePhoto);
+          } catch {
+            // Ignore storage quota
+          }
+          bridge?.setWidgetPhoto?.(remotePhoto);
+        }
+      } catch {
+        // Ignore if migration 008_widget_photo.sql is not applied yet
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleSelectPhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -193,6 +228,20 @@ export function WidgetPhotoSettingsCard() {
       } catch {
         // Ignore storage quota
       }
+      const supabase = getSupabaseBrowserClient();
+      if (supabase) {
+        try {
+          const { data: authData } = await supabase.auth.getUser();
+          if (authData.user?.id) {
+            await supabase
+              .from("profiles")
+              .update({ widget_photo_url: dataUrl })
+              .eq("id", authData.user.id);
+          }
+        } catch {
+          // Ignore cloud backup error so local widget update still succeeds
+        }
+      }
       const bridge = (
         window as Window & {
           MelodiAndroid?: { setWidgetPhoto?: (d: string) => void };
@@ -228,6 +277,22 @@ export function WidgetPhotoSettingsCard() {
     ).MelodiAndroid;
     if (bridge?.clearWidgetPhoto) {
       bridge.clearWidgetPhoto();
+    }
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) {
+      supabase.auth
+        .getUser()
+        .then(({ data }) => {
+          if (data.user?.id) {
+            return supabase
+              .from("profiles")
+              .update({ widget_photo_url: null })
+              .eq("id", data.user.id);
+          }
+        })
+        .catch(() => {
+          // Ignore cloud reset error
+        });
     }
     setStatus("Foto widget dikembalikan ke animasi Capybara");
   };

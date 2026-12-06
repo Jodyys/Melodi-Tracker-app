@@ -300,6 +300,7 @@ export function RecurringBillsCard() {
                   <div className="flex items-center gap-2.5 min-w-0">
                     <CategoryIcon
                       iconName={cat?.icon}
+                      categoryName={cat?.name}
                       color={cat?.color}
                       size="sm"
                     />

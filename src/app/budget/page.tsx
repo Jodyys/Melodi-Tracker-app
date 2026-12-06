@@ -443,6 +443,7 @@ export default function BudgetPage() {
                               <div className="flex items-center gap-2.5">
                                 <CategoryIcon
                                   iconName={b.category?.icon}
+                                  categoryName={b.category?.name}
                                   color={b.category?.color}
                                   size="md"
                                 />

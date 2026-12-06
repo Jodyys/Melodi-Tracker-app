@@ -170,6 +170,7 @@ export function DashboardCashflowSection({
                     <div className="flex items-center gap-2 font-black text-d2-dark">
                       <CategoryIcon
                         iconName={cat.icon}
+                        categoryName={cat.name}
                         color={cat.color}
                         size="sm"
                       />
