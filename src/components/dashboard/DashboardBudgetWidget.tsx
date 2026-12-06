@@ -32,7 +32,7 @@ export function DashboardBudgetWidget({
       <div>
         <div className="flex items-start justify-between gap-2.5 mb-3.5 sm:mb-4">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-2 border-d2-dark bg-d2-mint shadow-neo-sm">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-2 border-d2-dark bg-d2-tosca shadow-neo-sm">
               <Target size={18} />
             </span>
             <div className="min-w-0">
@@ -97,7 +97,7 @@ export function DashboardBudgetWidget({
                     ? "bg-d2-coral-light text-d2-dark"
                     : budgetProgressPercent >= 80
                     ? "bg-d2-butter text-d2-dark"
-                    : "bg-d2-mint text-d2-dark"
+                    : "bg-d2-tosca text-d2-dark"
                 }`}
               >
                 {budgetProgressPercent}% Terpakai
@@ -114,7 +114,7 @@ export function DashboardBudgetWidget({
                     ? "bg-d2-coral"
                     : budgetProgressPercent >= 80
                     ? "bg-d2-butter"
-                    : "bg-d2-mint"
+                    : "bg-d2-tosca"
                 }`}
               />
             </div>

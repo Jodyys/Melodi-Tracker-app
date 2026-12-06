@@ -24,7 +24,7 @@ export function DashboardSavingsWidget({
       <div>
         <div className="flex items-start justify-between gap-2.5 mb-3.5 sm:mb-4">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-2 border-d2-dark bg-d2-lavender shadow-neo-sm">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-2 border-d2-dark bg-d2-tosca shadow-neo-sm">
               <PiggyBank size={18} />
             </span>
             <div className="min-w-0">

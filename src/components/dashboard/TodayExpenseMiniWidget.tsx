@@ -71,8 +71,8 @@ export function TodayExpenseMiniWidget({
     if (todayExpense === 0) {
       return {
         img: "/mascots/capy-couple-boba-new.png",
-        bg: "bg-d2-mint-light",
-        badgeBg: "bg-d2-mint",
+        bg: "bg-d2-tosca-light",
+        badgeBg: "bg-d2-tosca",
         text:
           language === "en"
             ? "No spending yet today!"
@@ -208,7 +208,7 @@ export function TodayExpenseMiniWidget({
                     ? "bg-d2-coral"
                     : dailyPct >= 80
                     ? "bg-d2-butter-warm"
-                    : "bg-d2-mint"
+                    : "bg-d2-tosca"
                 )}
               />
             </div>
