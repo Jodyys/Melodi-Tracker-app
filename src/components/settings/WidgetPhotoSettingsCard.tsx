@@ -349,7 +349,7 @@ export function WidgetPhotoSettingsCard() {
     : undefined;
 
   return (
-    <div className="rounded-2xl border-[2.5px] border-d2-dark bg-d2-lavender/60 p-3.5 shadow-neo-sm space-y-2.5">
+    <div className="rounded-2xl border-[2.5px] border-d2-dark bg-d2-tosca-light p-3.5 shadow-neo-sm space-y-2.5">
       <div className="flex items-center gap-3">
         <div className="h-14 w-14 rounded-2xl border-2 border-d2-dark bg-white overflow-hidden flex items-center justify-center shrink-0">
           {photos[0] ? (
@@ -563,7 +563,7 @@ export function WidgetPhotoSettingsCard() {
                 type="button"
                 disabled={isSaving}
                 onClick={handleApplyCrop}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-d2-dark bg-d2-mint py-2.5 text-xs font-black text-d2-dark shadow-neo-sm active:scale-95 transition-transform duration-75 disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-d2-dark bg-d2-tosca py-2.5 text-xs font-black text-d2-dark shadow-neo-sm active:scale-95 transition-transform duration-75 disabled:opacity-60"
               >
                 <Check size={15} strokeWidth={3} />
                 <span>{isSaving ? "Menyimpan..." : "Pasang ke Widget"}</span>

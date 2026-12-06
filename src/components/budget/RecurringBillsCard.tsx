@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect, useState } from "react";
 import { CalendarClock, CheckCircle2, Plus, Repeat, Trash2 } from "lucide-react";
