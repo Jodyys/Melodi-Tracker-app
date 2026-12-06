@@ -15,9 +15,12 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.RectF
+import android.net.Uri
 import android.view.View
 import android.widget.RemoteViews
+import androidx.core.content.FileProvider
 import java.io.File
+import java.io.FileOutputStream
 import kotlin.math.min
 
 class MelodiWidgetProvider : AppWidgetProvider() {
@@ -63,6 +66,9 @@ class MelodiWidgetProvider : AppWidgetProvider() {
         const val KEY_SUBTITLE = "today_subtitle"
         const val KEY_BADGE = "today_badge"
         const val PHOTO_FILENAME = "widget_photo.jpg"
+        const val PHOTO_SLOT_PREFIX = "widget_photo_"
+        const val MAX_PHOTO_SLOTS = 4
+        const val RENDERED_DIR_NAME = "widget_rendered"
         private const val KEY_IS_HIDDEN = "is_hidden"
 
         // Thresholds requested: Rp0 Hemat, <350k Aman, 350k-499k Waspada, >=500k Alert!
@@ -134,7 +140,7 @@ class MelodiWidgetProvider : AppWidgetProvider() {
          * the frame aligns 100% seamlessly with zero corner gap.
          */
         private fun getSeamlessRoundedBorderBitmap(source: Bitmap): Bitmap {
-            val targetSize = 320
+            val targetSize = 512
             val side = min(source.width, source.height)
             val startX = (source.width - side) / 2
             val startY = (source.height - side) / 2
@@ -143,9 +149,9 @@ class MelodiWidgetProvider : AppWidgetProvider() {
 
             val output = Bitmap.createBitmap(targetSize, targetSize, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(output)
-            val strokeWidth = 8f
+            val strokeWidth = 13f
             val inset = strokeWidth / 2f
-            val cornerRadius = 56f
+            val cornerRadius = 90f
 
             // Step 1: Draw clipped photo into an offscreen bitmap
             val photoLayer = Bitmap.createBitmap(targetSize, targetSize, Bitmap.Config.ARGB_8888)
@@ -208,28 +214,31 @@ class MelodiWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_alert_title, alertCfg.alertTitle)
             views.setTextViewText(R.id.widget_alert_desc, alertCfg.alertDesc)
 
-            // Custom couple photo with seamless drawn border, else animated Capybara ViewFlipper
-            val photoFile = File(context.filesDir, PHOTO_FILENAME)
-            if (photoFile.exists()) {
-                try {
-                    val decoded = BitmapFactory.decodeFile(photoFile.absolutePath)
-                    if (decoded != null) {
-                        val seamless = getSeamlessRoundedBorderBitmap(decoded)
-                        views.setImageViewBitmap(R.id.widget_couple_photo, seamless)
-                        views.setViewVisibility(R.id.widget_couple_photo, View.VISIBLE)
-                        views.setViewVisibility(R.id.widget_mascot_fallback_box, View.GONE)
-                        decoded.recycle()
-                    } else {
-                        views.setViewVisibility(R.id.widget_couple_photo, View.GONE)
-                        views.setViewVisibility(R.id.widget_mascot_fallback_box, View.VISIBLE)
+            // Custom couple photos (1 static HD or 2-4 animated ViewFlipper), else Capybara ViewFlipper
+            val renderedUris = renderWidgetPhotoUris(context)
+            when {
+                renderedUris.size >= 2 -> {
+                    views.removeAllViews(R.id.widget_photo_flipper)
+                    for (uri in renderedUris) {
+                        val itemViews = RemoteViews(context.packageName, R.layout.widget_photo_item)
+                        itemViews.setImageViewUri(R.id.widget_photo_item_img, uri)
+                        views.addView(R.id.widget_photo_flipper, itemViews)
                     }
-                } catch (_: Exception) {
+                    views.setViewVisibility(R.id.widget_photo_flipper, View.VISIBLE)
                     views.setViewVisibility(R.id.widget_couple_photo, View.GONE)
+                    views.setViewVisibility(R.id.widget_mascot_fallback_box, View.GONE)
+                }
+                renderedUris.size == 1 -> {
+                    views.setImageViewUri(R.id.widget_couple_photo, renderedUris[0])
+                    views.setViewVisibility(R.id.widget_couple_photo, View.VISIBLE)
+                    views.setViewVisibility(R.id.widget_photo_flipper, View.GONE)
+                    views.setViewVisibility(R.id.widget_mascot_fallback_box, View.GONE)
+                }
+                else -> {
+                    views.setViewVisibility(R.id.widget_couple_photo, View.GONE)
+                    views.setViewVisibility(R.id.widget_photo_flipper, View.GONE)
                     views.setViewVisibility(R.id.widget_mascot_fallback_box, View.VISIBLE)
                 }
-            } else {
-                views.setViewVisibility(R.id.widget_couple_photo, View.GONE)
-                views.setViewVisibility(R.id.widget_mascot_fallback_box, View.VISIBLE)
             }
 
             // Tap root -> open Dashboard
@@ -284,6 +293,61 @@ class MelodiWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_eye_btn, togglePendingIntent)
 
             appWidgetManager.updateAppWidget(appWidgetId, views)
+        }
+
+        private fun renderWidgetPhotoUris(context: Context): List<Uri> {
+            val slotFiles = (0 until MAX_PHOTO_SLOTS)
+                .map { File(context.filesDir, "$PHOTO_SLOT_PREFIX$it.jpg") }
+                .filter { it.exists() }
+            val sourceFiles = if (slotFiles.isNotEmpty()) {
+                slotFiles
+            } else {
+                val legacy = File(context.filesDir, PHOTO_FILENAME)
+                if (legacy.exists()) listOf(legacy) else emptyList()
+            }
+            if (sourceFiles.isEmpty()) return emptyList()
+
+            val renderedDir = File(context.filesDir, RENDERED_DIR_NAME).apply { mkdirs() }
+            val expectedNames = sourceFiles.mapIndexed { idx, file ->
+                "slot_${idx}_${file.lastModified()}.png"
+            }.toSet()
+            renderedDir.listFiles()?.forEach { existing ->
+                if (existing.name !in expectedNames) existing.delete()
+            }
+
+            val launcherPackages = try {
+                val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                context.packageManager.queryIntentActivities(homeIntent, 0)
+                    .mapNotNull { it.activityInfo?.packageName }
+                    .distinct()
+            } catch (_: Exception) {
+                emptyList()
+            }
+
+            val authority = "${context.packageName}.fileprovider"
+            val uris = mutableListOf<Uri>()
+            sourceFiles.forEachIndexed { idx, srcFile ->
+                try {
+                    val outFile = File(renderedDir, "slot_${idx}_${srcFile.lastModified()}.png")
+                    if (!outFile.exists()) {
+                        val decoded = BitmapFactory.decodeFile(srcFile.absolutePath) ?: return@forEachIndexed
+                        val seamless = getSeamlessRoundedBorderBitmap(decoded)
+                        FileOutputStream(outFile).use { fos ->
+                            seamless.compress(Bitmap.CompressFormat.PNG, 100, fos)
+                        }
+                        decoded.recycle()
+                        seamless.recycle()
+                    }
+                    val uri = FileProvider.getUriForFile(context, authority, outFile)
+                    for (pkg in launcherPackages) {
+                        context.grantUriPermission(pkg, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    uris.add(uri)
+                } catch (_: Exception) {
+                    // Skip broken photo slot
+                }
+            }
+            return uris
         }
     }
 }

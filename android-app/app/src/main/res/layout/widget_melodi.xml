@@ -72,13 +72,24 @@
         android:paddingTop="6dp"
         android:paddingBottom="6dp">
 
-        <!-- Seamless photo (border drawn directly onto bitmap, zero gap!) -->
+        <!-- Seamless single photo (border drawn directly onto bitmap, zero gap!) -->
         <ImageView
             android:id="@+id/widget_couple_photo"
             android:layout_width="90dp"
             android:layout_height="90dp"
             android:contentDescription="Foto Berdua Melodi"
             android:scaleType="fitXY"
+            android:visibility="gone" />
+
+        <!-- Animated multi-photo slideshow (2-4 HD photos, exact same 90dp box) -->
+        <ViewFlipper
+            android:id="@+id/widget_photo_flipper"
+            android:layout_width="90dp"
+            android:layout_height="90dp"
+            android:autoStart="true"
+            android:flipInterval="4000"
+            android:inAnimation="@android:anim/fade_in"
+            android:outAnimation="@android:anim/fade_out"
             android:visibility="gone" />
 
         <!-- Animated Capybara fallback when no photo uploaded -->

@@ -5,8 +5,54 @@ import { Check, ImagePlus, Move, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-re
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const PREVIEW_KEY = "melodi_widget_photo_preview_v1";
+const PREVIEW_LIST_KEY = "melodi_widget_photos_v2";
 const CROP_BOX_SIZE = 220;
-const OUTPUT_SIZE = 360;
+const OUTPUT_SIZE = 720;
+const MAX_PHOTOS = 4;
+
+type AndroidWidgetBridge = {
+  setWidgetPhoto?: (dataUrl: string) => void;
+  setWidgetPhotos?: (jsonArrayStr: string) => void;
+  clearWidgetPhoto?: () => void;
+};
+
+function parseStoredPhotos(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  if (raw.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.filter((item): item is string => typeof item === "string" && item.length > 0).slice(0, MAX_PHOTOS);
+      }
+    } catch {
+      return [];
+    }
+  }
+  return [raw];
+}
+
+function serializePhotos(photos: string[]): string | null {
+  if (photos.length === 0) return null;
+  if (photos.length === 1) return photos[0];
+  return JSON.stringify(photos.slice(0, MAX_PHOTOS));
+}
+
+function pushPhotosToAndroid(bridge: AndroidWidgetBridge | undefined, photos: string[]): boolean {
+  if (!bridge) return false;
+  if (photos.length === 0) {
+    bridge.clearWidgetPhoto?.();
+    return Boolean(bridge.clearWidgetPhoto);
+  }
+  if (bridge.setWidgetPhotos) {
+    bridge.setWidgetPhotos(JSON.stringify(photos.slice(0, MAX_PHOTOS)));
+    return true;
+  }
+  if (bridge.setWidgetPhoto) {
+    bridge.setWidgetPhoto(photos[0]);
+    return true;
+  }
+  return false;
+}
 
 interface CropState {
   src: string;
@@ -69,7 +115,7 @@ function renderCroppedSquare(crop: CropState): Promise<string> {
       ctx.fillStyle = "#FFFDF5";
       ctx.fillRect(0, 0, OUTPUT_SIZE, OUTPUT_SIZE);
       ctx.drawImage(img, drawX, drawY, drawW, drawH);
-      resolve(canvas.toDataURL("image/jpeg", 0.9));
+      resolve(canvas.toDataURL("image/jpeg", 0.92));
     };
     img.src = crop.src;
   });
@@ -84,7 +130,7 @@ export function WidgetPhotoSettingsCard() {
     origOffsetY: number;
   } | null>(null);
 
-  const [preview, setPreview] = useState<string | null>(null);
+  const [photos, setPhotos] = useState<string[]>([]);
   const [cropState, setCropState] = useState<CropState | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
@@ -92,25 +138,19 @@ export function WidgetPhotoSettingsCard() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const bridge = (
-      window as Window & {
-        MelodiAndroid?: {
-          setWidgetPhoto?: (dataUrl: string) => void;
-          clearWidgetPhoto?: () => void;
-        };
-      }
-    ).MelodiAndroid;
-    setIsAndroidApp(Boolean(bridge?.setWidgetPhoto));
+    const bridge = (window as Window & { MelodiAndroid?: AndroidWidgetBridge }).MelodiAndroid;
+    setIsAndroidApp(Boolean(bridge?.setWidgetPhotos || bridge?.setWidgetPhoto));
 
-    let localSaved: string | null = null;
+    let localPhotos: string[] = [];
     try {
-      localSaved = localStorage.getItem(PREVIEW_KEY);
-      if (localSaved) setPreview(localSaved);
+      const savedList = localStorage.getItem(PREVIEW_LIST_KEY);
+      localPhotos = parseStoredPhotos(savedList ?? localStorage.getItem(PREVIEW_KEY));
+      if (localPhotos.length > 0) setPhotos(localPhotos);
     } catch {
       // Ignore storage errors
     }
 
-    // Restore widget photo from Supabase backup when local cache is empty or stale
+    // Restore widget photos from Supabase backup when local cache is empty or stale
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
     let cancelled = false;
@@ -125,15 +165,18 @@ export function WidgetPhotoSettingsCard() {
           .eq("id", userId)
           .single();
         if (error || cancelled) return;
-        const remotePhoto = data?.widget_photo_url as string | null | undefined;
-        if (remotePhoto && remotePhoto !== localSaved) {
-          setPreview(remotePhoto);
+        const remotePhotos = parseStoredPhotos(data?.widget_photo_url as string | null | undefined);
+        if (
+          remotePhotos.length > 0 &&
+          JSON.stringify(remotePhotos) !== JSON.stringify(localPhotos)
+        ) {
+          setPhotos(remotePhotos);
           try {
-            localStorage.setItem(PREVIEW_KEY, remotePhoto);
+            localStorage.setItem(PREVIEW_LIST_KEY, JSON.stringify(remotePhotos));
           } catch {
             // Ignore storage quota
           }
-          bridge?.setWidgetPhoto?.(remotePhoto);
+          pushPhotosToAndroid(bridge, remotePhotos);
         }
       } catch {
         // Ignore if migration 008_widget_photo.sql is not applied yet
@@ -215,46 +258,62 @@ export function WidgetPhotoSettingsCard() {
     dragRef.current = null;
   };
 
+  const persistPhotos = async (nextPhotos: string[], successMessage: string) => {
+    setPhotos(nextPhotos);
+    try {
+      if (nextPhotos.length === 0) {
+        localStorage.removeItem(PREVIEW_LIST_KEY);
+        localStorage.removeItem(PREVIEW_KEY);
+      } else {
+        localStorage.setItem(PREVIEW_LIST_KEY, JSON.stringify(nextPhotos));
+        localStorage.setItem(PREVIEW_KEY, nextPhotos[0]);
+      }
+    } catch {
+      // Ignore storage quota
+    }
+
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) {
+      try {
+        const { data: authData } = await supabase.auth.getUser();
+        if (authData.user?.id) {
+          await supabase
+            .from("profiles")
+            .update({ widget_photo_url: serializePhotos(nextPhotos) })
+            .eq("id", authData.user.id);
+        }
+      } catch {
+        // Ignore cloud backup error so local widget update still succeeds
+      }
+    }
+
+    const bridge = (window as Window & { MelodiAndroid?: AndroidWidgetBridge }).MelodiAndroid;
+    const syncedToAndroid = pushPhotosToAndroid(bridge, nextPhotos);
+    if (nextPhotos.length === 0) {
+      setStatus("Foto widget dikembalikan ke animasi Capybara");
+    } else if (syncedToAndroid) {
+      setStatus(successMessage);
+    } else {
+      setStatus(
+        "Preview tersimpan! Buka lewat aplikasi Melodi.apk di Android untuk pasang ke widget."
+      );
+    }
+  };
+
   const handleApplyCrop = async () => {
     if (!cropState) return;
     setIsSaving(true);
     setStatus(null);
     try {
       const dataUrl = await renderCroppedSquare(cropState);
-      setPreview(dataUrl);
+      const nextPhotos = [...photos, dataUrl].slice(0, MAX_PHOTOS);
       setCropState(null);
-      try {
-        localStorage.setItem(PREVIEW_KEY, dataUrl);
-      } catch {
-        // Ignore storage quota
-      }
-      const supabase = getSupabaseBrowserClient();
-      if (supabase) {
-        try {
-          const { data: authData } = await supabase.auth.getUser();
-          if (authData.user?.id) {
-            await supabase
-              .from("profiles")
-              .update({ widget_photo_url: dataUrl })
-              .eq("id", authData.user.id);
-          }
-        } catch {
-          // Ignore cloud backup error so local widget update still succeeds
-        }
-      }
-      const bridge = (
-        window as Window & {
-          MelodiAndroid?: { setWidgetPhoto?: (d: string) => void };
-        }
-      ).MelodiAndroid;
-      if (bridge?.setWidgetPhoto) {
-        bridge.setWidgetPhoto(dataUrl);
-        setStatus("Foto widget berhasil diperbarui! Cek layar beranda HP ✨");
-      } else {
-        setStatus(
-          "Preview tersimpan! Buka lewat aplikasi Melodi.apk di Android untuk pasang ke widget."
-        );
-      }
+      await persistPhotos(
+        nextPhotos,
+        nextPhotos.length > 1
+          ? `${nextPhotos.length} foto HD terpasang! Widget akan berganti otomatis ✨`
+          : "Foto HD widget berhasil diperbarui! Cek layar beranda HP ✨"
+      );
     } catch {
       setStatus("Gagal memproses foto. Coba pilih foto lain.");
     } finally {
@@ -262,39 +321,14 @@ export function WidgetPhotoSettingsCard() {
     }
   };
 
-  const handleResetPhoto = () => {
-    setPreview(null);
+  const handleRemovePhotoAt = async (index: number) => {
+    const nextPhotos = photos.filter((_, idx) => idx !== index);
+    await persistPhotos(nextPhotos, "Foto widget diperbarui ✨");
+  };
+
+  const handleResetPhoto = async () => {
     setCropState(null);
-    try {
-      localStorage.removeItem(PREVIEW_KEY);
-    } catch {
-      // Ignore storage errors
-    }
-    const bridge = (
-      window as Window & {
-        MelodiAndroid?: { clearWidgetPhoto?: () => void };
-      }
-    ).MelodiAndroid;
-    if (bridge?.clearWidgetPhoto) {
-      bridge.clearWidgetPhoto();
-    }
-    const supabase = getSupabaseBrowserClient();
-    if (supabase) {
-      supabase.auth
-        .getUser()
-        .then(({ data }) => {
-          if (data.user?.id) {
-            return supabase
-              .from("profiles")
-              .update({ widget_photo_url: null })
-              .eq("id", data.user.id);
-          }
-        })
-        .catch(() => {
-          // Ignore cloud reset error
-        });
-    }
-    setStatus("Foto widget dikembalikan ke animasi Capybara");
+    await persistPhotos([], "Foto widget dikembalikan ke animasi Capybara");
   };
 
   const cropPreviewStyle = cropState
@@ -318,10 +352,10 @@ export function WidgetPhotoSettingsCard() {
     <div className="rounded-2xl border-[2.5px] border-d2-dark bg-d2-lavender/60 p-3.5 shadow-neo-sm space-y-2.5">
       <div className="flex items-center gap-3">
         <div className="h-14 w-14 rounded-2xl border-2 border-d2-dark bg-white overflow-hidden flex items-center justify-center shrink-0">
-          {preview ? (
+          {photos[0] ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={preview}
+              src={photos[0]}
               alt="Foto Widget Berdua"
               className="h-full w-full object-cover"
             />
@@ -337,15 +371,41 @@ export function WidgetPhotoSettingsCard() {
 
         <div className="min-w-0 flex-1">
           <p className="font-display text-xs sm:text-sm font-black text-d2-dark">
-            Foto Widget Layar Beranda
+            Foto Widget Layar Beranda ({photos.length}/{MAX_PHOTOS})
           </p>
           <p className="text-[11px] font-bold text-d2-dark/80 leading-snug">
             {isAndroidApp
-              ? "Upload & atur crop/zoom foto berdua untuk bingkai widget HP."
-              : "Upload & atur crop/zoom foto berdua untuk widget Melodi.apk."}
+              ? "Upload hingga 4 foto HD; kalau lebih dari 1 foto akan berganti otomatis."
+              : "Upload hingga 4 foto HD untuk slideshow widget Melodi.apk."}
           </p>
         </div>
       </div>
+
+      {photos.length > 0 && (
+        <div className="grid grid-cols-4 gap-2">
+          {photos.map((photoSrc, idx) => (
+            <div
+              key={`${idx}-${photoSrc.slice(-16)}`}
+              className="relative aspect-square rounded-xl border-2 border-d2-dark bg-white overflow-hidden"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={photoSrc}
+                alt={`Foto Widget ${idx + 1}`}
+                className="h-full w-full object-cover"
+              />
+              <button
+                type="button"
+                onClick={() => handleRemovePhotoAt(idx)}
+                aria-label={`Hapus foto ${idx + 1}`}
+                className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full border border-d2-dark bg-white/95 text-d2-dark shadow-sm"
+              >
+                <X size={11} strokeWidth={3} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
 
       <input
         ref={inputRef}
@@ -358,14 +418,21 @@ export function WidgetPhotoSettingsCard() {
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
+          disabled={photos.length >= MAX_PHOTOS}
           onClick={() => inputRef.current?.click()}
-          className="inline-flex items-center gap-1.5 rounded-xl border-2 border-d2-dark bg-d2-butter px-3 py-1.5 text-xs font-black text-d2-dark shadow-neo-sm transition-transform duration-75 active:scale-95"
+          className="inline-flex items-center gap-1.5 rounded-xl border-2 border-d2-dark bg-d2-butter px-3 py-1.5 text-xs font-black text-d2-dark shadow-neo-sm transition-transform duration-75 active:scale-95 disabled:opacity-50"
         >
           <ImagePlus size={14} strokeWidth={2.5} />
-          <span>{preview ? "Ganti / Crop Foto" : "Pilih Foto Berdua"}</span>
+          <span>
+            {photos.length >= MAX_PHOTOS
+              ? "Maksimal 4 Foto"
+              : photos.length > 0
+              ? `Tambah Foto (${photos.length}/${MAX_PHOTOS})`
+              : "Pilih Foto Berdua"}
+          </span>
         </button>
 
-        {preview && (
+        {photos.length > 0 && (
           <button
             type="button"
             onClick={handleResetPhoto}

@@ -224,10 +224,42 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun setWidgetPhotos(jsonArrayStr: String) {
+            try {
+                val arr = org.json.JSONArray(jsonArrayStr)
+                val count = minOf(arr.length(), MelodiWidgetProvider.MAX_PHOTO_SLOTS)
+                for (i in 0 until MelodiWidgetProvider.MAX_PHOTO_SLOTS) {
+                    val slotFile = File(filesDir, "${MelodiWidgetProvider.PHOTO_SLOT_PREFIX}$i.jpg")
+                    if (i < count) {
+                        val raw = arr.optString(i, "")
+                        val cleanBase64 = raw.substringAfter(",", raw)
+                        val bytes = Base64.decode(cleanBase64, Base64.DEFAULT)
+                        slotFile.writeBytes(bytes)
+                    } else if (slotFile.exists()) {
+                        slotFile.delete()
+                    }
+                }
+                val legacyFile = File(filesDir, MelodiWidgetProvider.PHOTO_FILENAME)
+                if (legacyFile.exists()) legacyFile.delete()
+                runOnUiThread {
+                    MelodiWidgetProvider.updateAllWidgets(applicationContext)
+                }
+            } catch (_: Exception) {
+                // Ignore invalid photo array payloads
+            }
+        }
+
+        @JavascriptInterface
         fun clearWidgetPhoto() {
             try {
                 val outFile = File(filesDir, MelodiWidgetProvider.PHOTO_FILENAME)
                 if (outFile.exists()) outFile.delete()
+                for (i in 0 until MelodiWidgetProvider.MAX_PHOTO_SLOTS) {
+                    val slotFile = File(filesDir, "${MelodiWidgetProvider.PHOTO_SLOT_PREFIX}$i.jpg")
+                    if (slotFile.exists()) slotFile.delete()
+                }
+                val renderedDir = File(filesDir, MelodiWidgetProvider.RENDERED_DIR_NAME)
+                if (renderedDir.exists()) renderedDir.deleteRecursively()
                 runOnUiThread {
                     MelodiWidgetProvider.updateAllWidgets(applicationContext)
                 }
