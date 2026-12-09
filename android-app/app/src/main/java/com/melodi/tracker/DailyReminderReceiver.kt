@@ -54,8 +54,15 @@ class DailyReminderReceiver : BroadcastReceiver() {
         private const val CHANNEL_ID = "melodi_daily_reminder"
         private const val NOTIFICATION_ID = 2026
         private const val ALARM_REQUEST_CODE = 3030
+        private const val PREFS = "melodi_daily_reminder_prefs"
 
         fun schedule(context: Context, enabled: Boolean, hour: Int, minute: Int) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putBoolean("enabled", enabled)
+                .putInt("hour", hour.coerceIn(0, 23))
+                .putInt("minute", minute.coerceIn(0, 59))
+                .apply()
+
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             val intent = Intent(context, DailyReminderReceiver::class.java)
             val pendingIntent = PendingIntent.getBroadcast(
@@ -84,6 +91,13 @@ class DailyReminderReceiver : BroadcastReceiver() {
                 AlarmManager.INTERVAL_DAY,
                 pendingIntent
             )
+        }
+
+        // Called after reboot / app update, when Android has dropped all scheduled alarms.
+        fun restore(context: Context) {
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            if (!prefs.getBoolean("enabled", false)) return
+            schedule(context, true, prefs.getInt("hour", 21), prefs.getInt("minute", 0))
         }
     }
 }
