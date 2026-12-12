@@ -22,6 +22,7 @@ import {
   TransactionScope,
 } from "@/types/database";
 import { DEFAULT_CATEGORIES } from "@/utils/categories";
+import { formatIDR } from "@/utils/currency";
 import {
   createCoupleCategory,
   createCoupleSavingsGoal,
@@ -784,6 +785,65 @@ export function CoupleWorkspaceProvider({
       saveCoupleDetails,
     ]
   );
+
+  // Sync today's per-account expense to the Android home screen widget from ANY page
+  useEffect(() => {
+    if (typeof window === "undefined" || !profile?.id || isLoading) return;
+    const bridge = (
+      window as Window & {
+        MelodiAndroid?: {
+          updateTodayWidget?: (amount: string, subtitle: string, badge: string) => void;
+          updateWidgetFull?: (
+            amount: string,
+            subtitle: string,
+            badge: string,
+            monthExpense: string,
+            monthNet: string
+          ) => void;
+        };
+      }
+    ).MelodiAndroid;
+    if (!bridge?.updateTodayWidget && !bridge?.updateWidgetFull) return;
+
+    const now = new Date();
+    const todayStr = format(now, "yyyy-MM-dd");
+    let todayExpense = 0;
+    let todayCount = 0;
+    for (const tx of transactions) {
+      if (
+        tx.type === "expense" &&
+        tx.paid_by === profile.id &&
+        tx.occurred_on?.startsWith(todayStr)
+      ) {
+        todayExpense += Math.round(Number(tx.amount) || 0);
+        todayCount += 1;
+      }
+    }
+
+    const moodText =
+      todayExpense === 0
+        ? "Belum jajan hari ini, hemat!"
+        : todayExpense >= 500_000
+        ? "Melewati batas harian!"
+        : todayExpense >= 350_000
+        ? "Mulai agak boros, rem ya!"
+        : "Masih aman terkendali";
+
+    const badge = `MELODI • ${format(now, "dd MMM").toUpperCase()}`;
+    const subtitle =
+      todayCount > 0 ? `${todayCount} transaksi • ${moodText}` : moodText;
+    const amountFormatted = isPrivacyMode ? "Rp •••••••" : formatIDR(todayExpense);
+
+    try {
+      if (bridge.updateWidgetFull) {
+        bridge.updateWidgetFull(amountFormatted, subtitle, badge, "Rp0", "Rp0");
+      } else if (bridge.updateTodayWidget) {
+        bridge.updateTodayWidget(amountFormatted, subtitle, badge);
+      }
+    } catch {
+      // Ignore bridge errors
+    }
+  }, [transactions, profile?.id, isLoading, isPrivacyMode]);
 
   return (
     <CoupleWorkspaceContext.Provider value={value}>
