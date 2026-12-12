@@ -29,3 +29,12 @@ android-app/build/
 android-app/app/build/
 android-app/local.properties
 
+# Agent & internal docs (local only)
+.agents/
+.codex/
+API_DOCUMENTATION.md
+DATABASE_DESIGN.md
+DEPLOYMENT.md
+SYSTEM_REQUIREMENTS.md
+TESTING.md
+
