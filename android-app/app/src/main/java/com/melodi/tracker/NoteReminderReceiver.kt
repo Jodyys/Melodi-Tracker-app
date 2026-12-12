@@ -17,6 +17,7 @@ class NoteReminderReceiver : BroadcastReceiver() {
         val alarmId = intent.getIntExtra(EXTRA_ALARM_ID, 4000)
         val title = intent.getStringExtra(EXTRA_TITLE) ?: "Pengingat Janji Melodi"
         val body = intent.getStringExtra(EXTRA_BODY) ?: "Waktunya cek catatan pribadimu di Melodi!"
+        val repeatDaily = intent.getBooleanExtra(EXTRA_REPEAT_DAILY, false)
 
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
@@ -44,7 +45,11 @@ class NoteReminderReceiver : BroadcastReceiver() {
             .build()
 
         manager.notify(alarmId, notification)
-        removeStored(context, alarmId)
+        if (repeatDaily) {
+            schedule(context, alarmId, title, body, System.currentTimeMillis() + 24L * 60 * 60 * 1000, true)
+        } else {
+            removeStored(context, alarmId)
+        }
     }
 
     companion object {
@@ -52,6 +57,7 @@ class NoteReminderReceiver : BroadcastReceiver() {
         private const val EXTRA_ALARM_ID = "alarm_id"
         private const val EXTRA_TITLE = "note_title"
         private const val EXTRA_BODY = "note_body"
+        private const val EXTRA_REPEAT_DAILY = "note_repeat_daily"
         private const val PREFS = "melodi_note_alarms"
         private const val MISSED_GRACE_MS = 12L * 60 * 60 * 1000
 
@@ -72,12 +78,14 @@ class NoteReminderReceiver : BroadcastReceiver() {
             context: Context,
             alarmId: Int,
             title: String,
-            body: String
+            body: String,
+            repeatDaily: Boolean = false
         ): PendingIntent {
             val intent = Intent(context, NoteReminderReceiver::class.java).apply {
                 putExtra(EXTRA_ALARM_ID, alarmId)
                 putExtra(EXTRA_TITLE, title)
                 putExtra(EXTRA_BODY, body)
+                putExtra(EXTRA_REPEAT_DAILY, repeatDaily)
             }
             return PendingIntent.getBroadcast(
                 context,
@@ -93,12 +101,13 @@ class NoteReminderReceiver : BroadcastReceiver() {
             alarmId: Int,
             title: String,
             body: String,
-            triggerAtMillis: Long
+            triggerAtMillis: Long,
+            repeatDaily: Boolean = false
         ) {
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             alarmManager.setAlarmClock(
                 AlarmManager.AlarmClockInfo(triggerAtMillis, openNotesIntent(context, alarmId)),
-                broadcastIntent(context, alarmId, title, body)
+                broadcastIntent(context, alarmId, title, body, repeatDaily)
             )
         }
 
@@ -128,16 +137,21 @@ class NoteReminderReceiver : BroadcastReceiver() {
             alarmId: Int,
             title: String,
             body: String,
-            triggerAtMillis: Long
+            triggerAtMillis: Long,
+            repeatDaily: Boolean = false
         ) {
             if (triggerAtMillis <= System.currentTimeMillis()) return
             val store = readStore(context)
             store.put(
                 alarmId.toString(),
-                JSONObject().put("t", title).put("b", body).put("at", triggerAtMillis)
+                JSONObject()
+                    .put("t", title)
+                    .put("b", body)
+                    .put("at", triggerAtMillis)
+                    .put("rd", repeatDaily)
             )
             writeStore(context, store)
-            arm(context, alarmId, title, body, triggerAtMillis)
+            arm(context, alarmId, title, body, triggerAtMillis, repeatDaily)
         }
 
         fun cancel(context: Context, alarmId: Int) {
@@ -157,11 +171,12 @@ class NoteReminderReceiver : BroadcastReceiver() {
                 val at = item.optLong("at", 0L)
                 val title = item.optString("t", "Pengingat Janji Melodi")
                 val body = item.optString("b", "")
+                val repeatDaily = item.optBoolean("rd", false)
                 when {
-                    at > now -> arm(context, alarmId, title, body, at)
+                    at > now -> arm(context, alarmId, title, body, at, repeatDaily)
                     now - at < MISSED_GRACE_MS ->
                         // Alarm time passed while the phone was off: remind right away.
-                        arm(context, alarmId, title, body, now + 3000)
+                        arm(context, alarmId, title, body, now + 3000, repeatDaily)
                     else -> store.remove(key)
                 }
             }
