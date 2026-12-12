@@ -1,24 +1,48 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { format, isValid, parseISO } from "date-fns";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { format, parseISO } from "date-fns";
 import {
   AlarmClock,
   Check,
   CheckCircle2,
-  CheckSquare,
+  Cloud,
+  CloudOff,
   Lock,
-  NotebookPen,
   Plus,
-  Pencil,
   StickyNote,
   Trash2,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { CoralPageHeader, NeoCard } from "@/components/ui/NeoDesignSystem";
+import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
-// shortcut: personal notes & alarms are stored per-device in localStorage so they stay 100% private and work offline.
-import { NOTES_KEY, noteAlarmTime, type PersonalNote } from "@/components/notes/NoteAlarmPopup";
+// Notes are cached in localStorage (works offline) and synced to the private,
+// owner-only Supabase table `personal_notes` (migration 005) so they survive
+// app reinstall / new phone.
+const NOTES_KEY = "melodi_personal_notes_v1";
+
+interface PersonalNote {
+  id: string; // client_id
+  alarmId: number;
+  title: string;
+  body: string;
+  remindAt?: string; // local time, YYYY-MM-DDTHH:mm
+  done: boolean;
+  createdAt: string;
+  synced?: boolean;
+}
+
+interface NoteRow {
+  client_id: string;
+  alarm_id: number;
+  title: string;
+  body: string;
+  remind_at: string | null;
+  done: boolean;
+  created_at: string;
+}
 
 type AndroidNotesBridge = {
   scheduleNoteReminder?: (
@@ -27,7 +51,6 @@ type AndroidNotesBridge = {
     body: string,
     triggerAtMillis: number
   ) => boolean;
-  scheduleDailyNoteReminder?: AndroidNotesBridge["scheduleNoteReminder"];
   cancelNoteReminder?: (alarmId: number) => void;
 };
 
@@ -37,137 +60,272 @@ function getAndroidBridge(): AndroidNotesBridge | undefined {
     .MelodiAndroid;
 }
 
-function scheduleNativeAlarm(note: PersonalNote) {
-  const bridge = getAndroidBridge();
-  const schedule = note.repeatDaily ? bridge?.scheduleDailyNoteReminder : bridge?.scheduleNoteReminder;
-  return schedule?.(note.alarmId, note.title, note.body || "Alarm Notes Melodi", noteAlarmTime(note, true)) ?? false;
+const FALLBACK_BODY = "Pengingat janji dari Catatan Pribadi Melodi";
+
+function rowToNote(row: NoteRow): PersonalNote {
+  return {
+    id: row.client_id,
+    alarmId: row.alarm_id,
+    title: row.title,
+    body: row.body || "",
+    remindAt: row.remind_at
+      ? format(new Date(row.remind_at), "yyyy-MM-dd'T'HH:mm")
+      : undefined,
+    done: row.done,
+    createdAt: row.created_at,
+    synced: true,
+  };
 }
 
-function defaultAlarm() {
-  return format(Date.now() + 60 * 60 * 1000, "yyyy-MM-dd'T'HH:mm");
+function noteToRow(note: PersonalNote, userId: string) {
+  return {
+    user_id: userId,
+    client_id: note.id,
+    alarm_id: note.alarmId,
+    title: note.title,
+    body: note.body,
+    remind_at: note.remindAt ? new Date(note.remindAt).toISOString() : null,
+    done: note.done,
+    created_at: note.createdAt,
+    updated_at: new Date().toISOString(),
+  };
+}
+
+function armAlarm(note: PersonalNote) {
+  if (note.done || !note.remindAt) return;
+  const triggerMs = new Date(note.remindAt).getTime();
+  if (Number.isNaN(triggerMs) || triggerMs <= Date.now()) return;
+  getAndroidBridge()?.scheduleNoteReminder?.(
+    note.alarmId,
+    note.title,
+    note.body || FALLBACK_BODY,
+    triggerMs
+  );
+}
+
+function readLocalNotes(): PersonalNote[] {
+  try {
+    const raw = localStorage.getItem(NOTES_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return [];
 }
 
 export default function PersonalNotesPage() {
+  const { profile } = useCoupleWorkspace();
+  const userId = profile?.id;
+
   const [notes, setNotes] = useState<PersonalNote[]>([]);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [remindAt, setRemindAt] = useState("");
-  const [repeatDaily, setRepeatDaily] = useState(false);
-  const [editing, setEditing] = useState<PersonalNote | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
   const [hasAndroidAlarm, setHasAndroidAlarm] = useState(false);
-  const [showForm, setShowForm] = useState(false);
-  const [activeTab, setActiveTab] = useState<"notes" | "alarms" | "done">("notes");
-  const [formMode, setFormMode] = useState<"note" | "alarm">("note");
+  const [syncState, setSyncState] = useState<
+    "local" | "syncing" | "synced" | "error"
+  >("local");
+  const notesRef = useRef<PersonalNote[]>([]);
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    setRemindAt(defaultAlarm());
-    setHasAndroidAlarm(Boolean(getAndroidBridge()?.scheduleNoteReminder));
-    try {
-      const raw = localStorage.getItem(NOTES_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) setNotes(parsed);
-      }
-    } catch {
-      // Ignore storage errors
-    }
-  }, []);
-
-  const persist = (next: PersonalNote[]) => {
+  const persist = useCallback((next: PersonalNote[]) => {
+    notesRef.current = next;
     setNotes(next);
     try {
       localStorage.setItem(NOTES_KEY, JSON.stringify(next));
     } catch {
       // Ignore storage errors
     }
-  };
+  }, []);
 
-  const resetForm = () => {
-    setEditing(null);
-    setTitle("");
-    setBody("");
-    setRepeatDaily(false);
-    setFormMode("note");
-    setRemindAt(defaultAlarm());
-  };
+  // Load local cache first so the page is instant & works offline.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    setHasAndroidAlarm(Boolean(getAndroidBridge()?.scheduleNoteReminder));
+    const local = readLocalNotes();
+    notesRef.current = local;
+    setNotes(local);
+    local.forEach(armAlarm);
+  }, []);
 
-  const handleSaveNote = (e: React.FormEvent) => {
+  // Pull from server, push never-synced notes, then re-arm alarms (new phone / reinstall).
+  useEffect(() => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase || !userId) return;
+    let cancelled = false;
+
+    (async () => {
+      setSyncState("syncing");
+      const { data, error } = await supabase
+        .from("personal_notes")
+        .select(
+          "client_id, alarm_id, title, body, remind_at, done, created_at"
+        )
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false });
+
+      if (cancelled) return;
+      if (error) {
+        setSyncState("error");
+        return;
+      }
+
+      const remote = ((data || []) as NoteRow[]).map(rowToNote);
+      const remoteIds = new Set(remote.map((n) => n.id));
+      // Unsynced local notes were created offline / before sync existed: upload them.
+      // Synced local notes missing on the server were deleted elsewhere: drop them.
+      const pending = notesRef.current.filter(
+        (n) => !n.synced && !remoteIds.has(n.id)
+      );
+
+      if (pending.length > 0) {
+        const { error: upErr } = await supabase
+          .from("personal_notes")
+          .upsert(
+            pending.map((n) => noteToRow(n, userId)),
+            { onConflict: "user_id,client_id" }
+          );
+        if (cancelled) return;
+        if (upErr) {
+          setSyncState("error");
+          return;
+        }
+      }
+
+      const merged = [
+        ...pending.map((n) => ({ ...n, synced: true })),
+        ...remote,
+      ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+      persist(merged);
+      merged.forEach(armAlarm);
+      setSyncState("synced");
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, persist]);
+
+  const handleAddNote = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanTitle = title.trim();
     if (!cleanTitle) return;
 
-    const triggerMs = new Date(remindAt).getTime();
-    const isAlarm = formMode === "alarm";
-    if (isAlarm && !(triggerMs > Date.now()) && remindAt !== editing?.remindAt) {
-      setBanner("Pilih tanggal dan jam alarm yang masih akan datang.");
-      return;
-    }
-
     const note: PersonalNote = {
-      id: editing?.id ?? (crypto.randomUUID?.() ?? `note-${Date.now()}`),
-      alarmId: editing?.alarmId ?? Math.floor(Date.now() % 1_000_000_000),
+      id: `note-${Date.now()}`,
+      alarmId: Math.floor(Date.now() % 1_000_000_000),
       title: cleanTitle,
       body: body.trim(),
-      remindAt: isAlarm ? remindAt : undefined,
-      repeatDaily: isAlarm && repeatDaily,
-      done: notes.find(item => item.id === editing?.id)?.done ?? false,
-      createdAt: editing?.createdAt ?? new Date().toISOString(),
+      remindAt: remindAt || undefined,
+      done: false,
+      createdAt: new Date().toISOString(),
+      synced: false,
     };
-    persist(editing ? notes.map(item => item.id === note.id ? note : item) : [note, ...notes]);
 
-    const bridge = getAndroidBridge();
-    if (editing) bridge?.cancelNoteReminder?.(note.alarmId);
-    const scheduled = !note.done && note.remindAt && noteAlarmTime(note, true) > Date.now();
-    const nativeScheduled = scheduled && scheduleNativeAlarm(note);
-    setBanner(scheduled
-      ? nativeScheduled ? "Alarm disimpan dan dijadwalkan ke HP." : "Alarm disimpan. Notifikasi muncul saat Couple Tracker terbuka."
-      : isAlarm ? "Alarm disimpan." : "Catatan disimpan.");
-    resetForm();
-    setShowForm(false);
-  };
+    persist([note, ...notesRef.current]);
+    setTitle("");
+    setBody("");
+    setRemindAt("");
+    armAlarm(note);
 
-  const handleEdit = (note: PersonalNote) => {
-    setShowForm(true);
-    setEditing(note);
-    setFormMode(note.remindAt ? "alarm" : "note");
-    setTitle(note.title);
-    setBody(note.body);
-    setRepeatDaily(Boolean(note.repeatDaily));
-    setRemindAt(note.remindAt || defaultAlarm());
-    document.getElementById("note-title")?.focus();
-  };
-
-  const handleToggleDone = (note: PersonalNote) => {
-    const nextDone = !note.done;
-    const bridge = getAndroidBridge();
-    if (nextDone) {
-      bridge?.cancelNoteReminder?.(note.alarmId);
-    } else if (note.remindAt && noteAlarmTime(note, true) > Date.now()) {
-      scheduleNativeAlarm(note);
+    let msg = "Catatan pribadi berhasil disimpan!";
+    if (note.remindAt) {
+      const triggerMs = new Date(note.remindAt).getTime();
+      if (Number.isNaN(triggerMs) || triggerMs <= Date.now()) {
+        msg = "Catatan tersimpan (waktu alarm sudah lewat).";
+      } else if (getAndroidBridge()?.scheduleNoteReminder) {
+        msg = `Catatan & alarm dijadwalkan ${format(
+          parseISO(note.remindAt),
+          "dd MMM yyyy, HH:mm"
+        )}!`;
+      } else {
+        msg =
+          "Catatan tersimpan! Update ke Melodi.apk terbaru agar alarm berbunyi di HP.";
+      }
     }
-    persist(notes.map((n) => (n.id === note.id ? { ...n, done: nextDone } : n)));
+
+    const supabase = getSupabaseBrowserClient();
+    if (supabase && userId) {
+      const { error } = await supabase
+        .from("personal_notes")
+        .upsert(noteToRow(note, userId), { onConflict: "user_id,client_id" });
+      if (error) {
+        setSyncState("error");
+        msg += " (Belum tersinkron ke akun, akan dicoba lagi saat halaman dibuka.)";
+      } else {
+        setSyncState("synced");
+        persist(
+          notesRef.current.map((n) =>
+            n.id === note.id ? { ...n, synced: true } : n
+          )
+        );
+      }
+    }
+    setBanner(msg);
   };
 
-  const handleDelete = (note: PersonalNote) => {
+  const handleToggleDone = async (note: PersonalNote) => {
+    const nextDone = !note.done;
+    const supabase = getSupabaseBrowserClient();
+    if (supabase && userId && note.synced) {
+      const { error } = await supabase
+        .from("personal_notes")
+        .update({ done: nextDone, updated_at: new Date().toISOString() })
+        .eq("user_id", userId)
+        .eq("client_id", note.id);
+      if (error) {
+        setSyncState("error");
+        setBanner("Gagal menyimpan perubahan ke akun. Cek koneksi internet.");
+        return;
+      }
+    }
+
+    const updated = { ...note, done: nextDone };
+    if (nextDone) {
+      getAndroidBridge()?.cancelNoteReminder?.(note.alarmId);
+    } else {
+      armAlarm(updated);
+    }
+    persist(notesRef.current.map((n) => (n.id === note.id ? updated : n)));
+  };
+
+  const handleDelete = async (note: PersonalNote) => {
+    const supabase = getSupabaseBrowserClient();
+    if (supabase && userId && note.synced) {
+      const { error } = await supabase
+        .from("personal_notes")
+        .delete()
+        .eq("user_id", userId)
+        .eq("client_id", note.id);
+      if (error) {
+        setSyncState("error");
+        setBanner("Gagal menghapus di akun. Cek koneksi internet.");
+        return;
+      }
+    }
     getAndroidBridge()?.cancelNoteReminder?.(note.alarmId);
-    persist(notes.filter((n) => n.id !== note.id));
-    if (editing?.id === note.id) resetForm();
+    persist(notesRef.current.filter((n) => n.id !== note.id));
   };
 
-  const visibleNotes = notes.filter(note => {
-    if (activeTab === "done") return note.done;
-    if (activeTab === "alarms") return !note.done && Boolean(note.remindAt);
-    return !note.done && !note.remindAt;
-  });
+  const syncLabel =
+    syncState === "synced"
+      ? "Tersimpan aman di akun Melodi kamu"
+      : syncState === "syncing"
+      ? "Menyinkronkan ke akun..."
+      : syncState === "error"
+      ? "Belum tersinkron ke akun (offline / tabel belum dibuat)"
+      : "Tersimpan di HP ini saja";
 
   return (
     <AppShell>
       <div className="space-y-5">
         <CoralPageHeader
-          title="Notes"
-          subtitle="Catatan pribadi dan alarm, masing-masing di tab sendiri."
+          title="Catatan & Alarm Pribadi"
+          subtitle="Simpan notes pribadi & set notifikasi pengingat janji (hanya untuk akun kamu)"
           backHref="/dashboard"
           backLabel="Kembali"
         />
@@ -179,43 +337,33 @@ export default function PersonalNotesPage() {
           </div>
         )}
 
-        <div className="rounded-3xl border-2 border-d2-dark bg-white p-3 shadow-neo-sm">
-          <div className="grid grid-cols-3 gap-2">
-            <button type="button" onClick={() => setActiveTab("notes")} className={`flex min-h-12 items-center justify-center gap-2 rounded-2xl px-2 text-xs font-black sm:text-sm ${activeTab === "notes" ? "bg-d2-butter text-d2-dark" : "text-d2-muted"}`}><NotebookPen size={19} />Catatan</button>
-            <button type="button" onClick={() => setActiveTab("alarms")} className={`flex min-h-12 items-center justify-center gap-2 rounded-2xl px-2 text-xs font-black sm:text-sm ${activeTab === "alarms" ? "bg-d2-butter text-d2-dark" : "text-d2-muted"}`}><AlarmClock size={19} />Alarm</button>
-            <button type="button" onClick={() => setActiveTab("done")} className={`flex min-h-12 items-center justify-center gap-2 rounded-2xl px-2 text-xs font-black sm:text-sm ${activeTab === "done" ? "bg-d2-butter text-d2-dark" : "text-d2-muted"}`}><CheckSquare size={19} />Selesai</button>
-          </div>
-        </div>
-
         {/* Create Note & Alarm Form */}
-        {showForm && <>
         <NeoCard className="p-4 sm:p-6 space-y-3.5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-d2-dark bg-d2-butter shadow-neo-sm">
-                <StickyNote size={17} />
-              </span>
-              <div>
-                <h2 className="font-display text-base font-black text-d2-dark leading-tight">{editing ? (formMode === "alarm" ? "Edit Alarm" : "Edit Catatan") : (formMode === "alarm" ? "Alarm Baru" : "Catatan Baru")}</h2>
-                <p className="text-[11px] font-bold text-d2-muted inline-flex items-center gap-1">
-                  <Lock size={10} />
-                  <span>100% Pribadi — tidak terlihat oleh pasangan</span>
-                </p>
-              </div>
+          <div className="flex items-center gap-2">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-d2-dark bg-d2-butter shadow-neo-sm">
+              <StickyNote size={17} />
+            </span>
+            <div className="min-w-0">
+              <h2 className="font-display text-base font-black text-d2-dark leading-tight">
+                Buat Notes / Pengingat Janji
+              </h2>
+              <p className="text-[11px] font-bold text-d2-muted inline-flex items-center gap-1">
+                <Lock size={10} />
+                <span>100% Pribadi — pasangan tidak bisa melihat</span>
+              </p>
             </div>
-            <button type="button" onClick={() => { setShowForm(false); resetForm(); }} className="min-h-10 rounded-xl px-3 text-sm font-bold text-d2-muted">Tutup</button>
           </div>
 
-          <form onSubmit={handleSaveNote} className="space-y-3">
+          <form onSubmit={handleAddNote} className="space-y-3">
             <div>
               <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
-                Judul
+                Judul Catatan / Janji
               </label>
               <input
                 type="text"
                 required
-                id="note-title"
-                placeholder="Contoh: Bayar cicilan"
+                maxLength={200}
+                placeholder="Contoh: Janji dokter gigi / Bayar cicilan / Meeting"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className="w-full rounded-2xl border-2 border-d2-dark bg-white px-3.5 py-2.5 text-sm font-extrabold text-d2-dark focus:outline-none"
@@ -228,6 +376,7 @@ export default function PersonalNotesPage() {
               </label>
               <textarea
                 rows={2}
+                maxLength={5000}
                 placeholder="Tulis detail tempat, bawa apa, atau catatan lain..."
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
@@ -235,64 +384,73 @@ export default function PersonalNotesPage() {
               />
             </div>
 
-            {formMode === "alarm" && <div>
-              <label className="mb-2 block text-sm font-bold">Tanggal dan waktu alarm</label>
+            <div>
+              <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+                Set Alarm Notifikasi (Opsional)
+              </label>
               <div className="flex items-center gap-2 rounded-2xl border-2 border-d2-dark bg-d2-cream px-3 py-2">
                 <AlarmClock size={16} className="text-d2-coral shrink-0" />
                 <input
                   type="datetime-local"
-                  aria-label="Tanggal dan jam alarm"
-                  required
                   value={remindAt}
                   onChange={(e) => setRemindAt(e.target.value)}
                   className="w-full bg-transparent text-xs sm:text-sm font-black text-d2-dark focus:outline-none"
                 />
               </div>
-              {
-                <label className="mt-2 flex min-h-11 items-center gap-2 text-sm font-bold">
-                  <input type="checkbox" checked={repeatDaily} onChange={e => setRepeatDaily(e.target.checked)} />
-                  Ulangi setiap hari
-                </label>
-              }
               {!hasAndroidAlarm && (
                 <p className="mt-1 text-[10.5px] font-bold text-d2-muted">
-                  Alarm web aktif saat halaman Couple Tracker terbuka. Di aplikasi Android, alarm dijadwalkan ke HP.
+                  Alarm notifikasi HP aktif otomatis di Melodi.apk terbaru.
                 </p>
               )}
-            </div>}
+            </div>
 
             <button
               type="submit"
               className="w-full inline-flex items-center justify-center gap-1.5 rounded-2xl border-2 border-d2-dark bg-d2-dark py-3 px-4 font-display text-xs sm:text-sm font-black text-white shadow-neo-sm active:scale-95 transition-transform duration-75"
             >
               <Plus size={16} strokeWidth={2.8} />
-              <span>{editing ? "Simpan Perubahan" : formMode === "alarm" ? "Simpan Alarm" : "Simpan Catatan"}</span>
+              <span>Simpan Catatan &amp; Alarm</span>
             </button>
-            {editing && <button type="button" onClick={resetForm} className="min-h-11 w-full text-sm font-bold">Batal edit</button>}
           </form>
         </NeoCard>
-        </>}
 
         {/* Notes List */}
         <NeoCard className="p-4 sm:p-6 space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <h3 className="font-display text-sm sm:text-base font-black text-d2-dark">
-              {activeTab === "done" ? "Catatan Selesai" : activeTab === "alarms" ? "Jadwal Alarm" : "Catatan Terbaru"} ({visibleNotes.length})
+              Daftar Catatan ({notes.length})
             </h3>
+            <span
+              className={`inline-flex items-center gap-1 rounded-full border-2 border-d2-dark px-2 py-0.5 text-[10px] font-black ${
+                syncState === "synced"
+                  ? "bg-d2-mint"
+                  : syncState === "error"
+                  ? "bg-d2-coral-light"
+                  : "bg-d2-cream"
+              }`}
+            >
+              {syncState === "error" || syncState === "local" ? (
+                <CloudOff size={11} />
+              ) : (
+                <Cloud size={11} />
+              )}
+              <span className="truncate max-w-[190px]">{syncLabel}</span>
+            </span>
           </div>
 
-          {visibleNotes.length === 0 ? (
+          {notes.length === 0 ? (
             <div className="rounded-2xl border-2 border-dashed border-d2-dark/25 bg-d2-cream p-6 text-center">
               <p className="text-xs font-black text-d2-dark">
                 Belum ada catatan pribadi
               </p>
               <p className="mt-1 text-[11px] font-bold text-d2-muted">
-                {activeTab === "alarms" ? "Belum ada alarm. Tekan tombol Alarm + untuk menambahkan." : activeTab === "done" ? "Catatan yang selesai akan muncul di sini." : "Tekan tombol Catatan + untuk membuat catatan pertama."}
+                Tulis catatan atau jadwal janji di atas biar diingatkan otomatis
+                lewat notifikasi HP!
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 items-start gap-3">
-              {visibleNotes.map((note) => {
+            <div className="space-y-2.5">
+              {notes.map((note) => {
                 const formattedAlarm = note.remindAt
                   ? (() => {
                       try {
@@ -309,7 +467,7 @@ export default function PersonalNotesPage() {
                 return (
                   <div
                     key={note.id}
-                    className={`relative min-h-44 rounded-3xl border border-d2-dark/10 p-4 pb-14 shadow-sm flex flex-col items-start gap-2 transition ${
+                    className={`rounded-2xl border-2 border-d2-dark p-3.5 shadow-neo-sm flex items-start justify-between gap-2.5 transition ${
                       note.done ? "bg-d2-cream/60 opacity-70" : "bg-white"
                     }`}
                   >
@@ -317,16 +475,16 @@ export default function PersonalNotesPage() {
                       type="button"
                       onClick={() => handleToggleDone(note)}
                       aria-label="Tandai selesai"
-                      className={`absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-lg ${
+                      className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 border-d2-dark ${
                         note.done ? "bg-d2-mint" : "bg-d2-cream"
                       }`}
                     >
                       {note.done && <Check size={13} strokeWidth={3} />}
                     </button>
 
-                    <div className="min-w-0 w-full flex-1 space-y-1 pr-1">
+                    <div className="min-w-0 flex-1 space-y-1">
                       <p
-                        className={`pr-8 font-display text-sm font-black text-d2-dark leading-snug ${
+                        className={`font-display text-sm font-black text-d2-dark leading-snug ${
                           note.done ? "line-through" : ""
                         }`}
                       >
@@ -338,26 +496,18 @@ export default function PersonalNotesPage() {
                         </p>
                       )}
                       {formattedAlarm && (
-                        <span className="mt-2 inline-flex max-w-full items-center gap-1 rounded-full border border-d2-dark bg-d2-butter px-2 py-1 text-[10px] font-black text-d2-dark">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-d2-dark bg-d2-butter px-2 py-0.5 text-[10px] font-black text-d2-dark">
                           <AlarmClock size={11} />
-                          <span className="truncate">{formattedAlarm}{note.repeatDaily && " · Setiap hari"}</span>
+                          <span>{formattedAlarm}</span>
                         </span>
                       )}
                     </div>
 
-                    <p className="absolute bottom-4 left-4 max-w-[calc(100%-7rem)] truncate text-[10px] font-semibold text-d2-muted">
-                      {isValid(parseISO(note.createdAt)) ? format(parseISO(note.createdAt), "dd MMM yyyy") : ""}
-                    </p>
-
-                    <button type="button" onClick={() => handleEdit(note)} aria-label="Edit notes"
-                      title="Edit catatan" className="absolute bottom-3 right-12 grid h-8 w-8 place-items-center rounded-xl bg-d2-cream">
-                      <Pencil size={14} />
-                    </button>
                     <button
                       type="button"
                       onClick={() => handleDelete(note)}
                       aria-label="Hapus catatan"
-                      title="Hapus catatan" className="absolute bottom-3 right-3 flex h-8 w-8 items-center justify-center rounded-xl bg-d2-coral-light text-d2-dark active:scale-95 transition-transform duration-75"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-d2-dark bg-d2-coral-light text-d2-dark active:scale-95 transition-transform duration-75"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -367,7 +517,6 @@ export default function PersonalNotesPage() {
             </div>
           )}
         </NeoCard>
-        <button type="button" onClick={() => { setEditing(null); setTitle(""); setBody(""); setRepeatDaily(false); setFormMode(activeTab === "alarms" ? "alarm" : "note"); setRemindAt(defaultAlarm()); setShowForm(true); }} aria-label={activeTab === "alarms" ? "Buat alarm" : "Buat catatan"} title={activeTab === "alarms" ? "Buat alarm" : "Buat catatan"} className="fixed bottom-24 right-5 z-30 flex h-14 items-center justify-center gap-2 rounded-full bg-amber-400 px-4 text-white shadow-lg"><Plus size={25} /><span className="text-sm font-bold">{activeTab === "alarms" ? "Alarm" : "Catatan"}</span></button>
       </div>
     </AppShell>
   );
