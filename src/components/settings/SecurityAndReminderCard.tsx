@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Bell, Lock, ShieldCheck, Unlock } from "lucide-react";
+import { Bell, KeyRound, Lock, ShieldCheck, Unlock } from "lucide-react";
 import {
   hashPin,
   PIN_HASH_KEY,
   SESSION_UNLOCKED_KEY,
 } from "@/components/ui/AppLockOverlay";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const REMINDER_KEY = "melodi_daily_reminder_v1";
 
@@ -20,6 +21,12 @@ export function SecurityAndReminderCard() {
   const [reminderTime, setReminderTime] = useState("21:00");
   const [reminderStatus, setReminderStatus] = useState<string | null>(null);
   const [hasAndroidReminder, setHasAndroidReminder] = useState(false);
+
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [isSavingPassword, setIsSavingPassword] = useState(false);
+  const [passwordStatus, setPasswordStatus] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -70,6 +77,40 @@ export function SecurityAndReminderCard() {
     setHasPin(false);
     setIsSettingPin(false);
     setPinStatus("Kunci PIN dimatikan.");
+  };
+
+  const handleSavePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPasswordStatus(null);
+    if (newPassword.length < 6) {
+      setPasswordStatus("Password minimal 6 karakter.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordStatus("Konfirmasi password tidak cocok.");
+      return;
+    }
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      setPasswordStatus("Mode lokal tidak mendukung ganti password cloud.");
+      return;
+    }
+    setIsSavingPassword(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) {
+        setPasswordStatus(error.message || "Gagal mengganti password.");
+        return;
+      }
+      setNewPassword("");
+      setConfirmPassword("");
+      setIsChangingPassword(false);
+      setPasswordStatus("Password berhasil diperbarui!");
+    } catch {
+      setPasswordStatus("Gagal mengganti password. Coba lagi.");
+    } finally {
+      setIsSavingPassword(false);
+    }
   };
 
   const applyReminder = (enabled: boolean, timeStr: string) => {
@@ -197,6 +238,85 @@ export function SecurityAndReminderCard() {
         {pinStatus && (
           <p className="text-[11px] font-extrabold text-d2-dark bg-white/80 rounded-xl border border-d2-dark/20 px-2.5 py-1.5">
             {pinStatus}
+          </p>
+        )}
+      </div>
+
+      {/* Change Account Password */}
+      <div className="rounded-2xl border-[2.5px] border-d2-dark bg-d2-tosca-light p-3.5 shadow-neo-sm space-y-2.5">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-d2-dark bg-white">
+            <KeyRound size={16} />
+          </span>
+          <div className="min-w-0">
+            <p className="font-display text-xs sm:text-sm font-black text-d2-dark">
+              Password Akun
+            </p>
+            <p className="text-[11px] font-bold text-d2-dark/80 leading-snug">
+              Ganti password login akun kamu kapan saja
+            </p>
+          </div>
+        </div>
+
+        {isChangingPassword ? (
+          <form onSubmit={handleSavePassword} className="space-y-2">
+            <input
+              type="password"
+              autoComplete="new-password"
+              minLength={6}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="Password baru (min. 6 karakter)"
+              className="w-full rounded-xl border-2 border-d2-dark bg-white px-3 py-1.5 text-xs font-bold text-d2-dark outline-none"
+            />
+            <input
+              type="password"
+              autoComplete="new-password"
+              minLength={6}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="Ulangi password baru"
+              className="w-full rounded-xl border-2 border-d2-dark bg-white px-3 py-1.5 text-xs font-bold text-d2-dark outline-none"
+            />
+            <div className="flex items-center gap-2">
+              <button
+                type="submit"
+                disabled={isSavingPassword}
+                className="rounded-xl border-2 border-d2-dark bg-d2-tosca px-3 py-1.5 text-xs font-black text-d2-dark shadow-neo-sm active:scale-95 transition-transform duration-75 disabled:opacity-60"
+              >
+                {isSavingPassword ? "Menyimpan..." : "Simpan Password"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsChangingPassword(false);
+                  setNewPassword("");
+                  setConfirmPassword("");
+                  setPasswordStatus(null);
+                }}
+                className="rounded-xl border-2 border-d2-dark bg-white px-2.5 py-1.5 text-xs font-black text-d2-dark"
+              >
+                Batal
+              </button>
+            </div>
+          </form>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              setIsChangingPassword(true);
+              setPasswordStatus(null);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl border-2 border-d2-dark bg-white px-3 py-1.5 text-xs font-black text-d2-dark shadow-neo-sm active:scale-95 transition-transform duration-75"
+          >
+            <KeyRound size={14} />
+            <span>Ganti Password</span>
+          </button>
+        )}
+
+        {passwordStatus && (
+          <p className="text-[11px] font-extrabold text-d2-dark bg-white/80 rounded-xl border border-d2-dark/20 px-2.5 py-1.5">
+            {passwordStatus}
           </p>
         )}
       </div>
