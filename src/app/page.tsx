@@ -1,18 +1,35 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 import { BrandLogo, CapyMiniIcon } from "@/components/ui/BrandLogo";
 import { LandingSections } from "@/components/landing/LandingSections";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
 
+const ONBOARDING_STORAGE_KEY = "melodi_onboarding_seen_v1";
+
 export default function WelcomePage() {
   const { profile } = useCoupleWorkspace();
-  const [isOnboardingOpen, setIsOnboardingOpen] = useState(true);
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (!profile && !window.localStorage.getItem(ONBOARDING_STORAGE_KEY)) {
+        setIsOnboardingOpen(true);
+      }
+    } catch {
+      // Ignore storage access errors in private browsing
+    }
+  }, [profile]);
 
   const closeOnboarding = () => {
     setIsOnboardingOpen(false);
+    try {
+      window.localStorage.setItem(ONBOARDING_STORAGE_KEY, "1");
+    } catch {
+      // Ignore storage access errors
+    }
   };
 
   const [slide, setSlide] = useState(0);
@@ -35,7 +52,10 @@ export default function WelcomePage() {
             <h1 className="mt-3 text-center font-display text-xl font-black leading-tight sm:mt-4 sm:text-2xl">{onboarding[slide].title}</h1>
             <p className="mt-1.5 text-center text-sm font-bold leading-relaxed text-d2-muted">{onboarding[slide].description}</p>
             <div className="mt-3 flex justify-center gap-2" aria-label={`Slide ${slide + 1} dari 3`}>{onboarding.map((_, index) => <button key={index} type="button" onClick={() => setSlide(index)} aria-label={`Buka slide ${index + 1}`} className={`h-2.5 w-2.5 rounded-full border border-d2-dark ${slide === index ? "bg-d2-coral" : "bg-white"}`} />)}</div>
-            <button type="button" onClick={() => slide < 2 ? setSlide(slide + 1) : closeOnboarding()} className="mt-3 inline-flex min-h-11 shrink-0 items-center justify-center rounded-2xl border-[2.5px] border-d2-dark bg-d2-coral px-5 py-2.5 font-display font-black text-white shadow-neo-sm sm:mt-4">{slide < 2 ? "Lanjut" : "Mulai Sekarang"}<ArrowRight size={18} className="ml-2" /></button>
+            <div className="mt-3 flex gap-2 sm:mt-4">
+              <button type="button" onClick={closeOnboarding} className="inline-flex min-h-11 items-center justify-center rounded-2xl border-[2.5px] border-d2-dark bg-white px-4 py-2.5 font-display text-sm font-black text-d2-dark shadow-neo-sm">Lewati</button>
+              <button type="button" onClick={() => slide < 2 ? setSlide(slide + 1) : closeOnboarding()} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-2xl border-[2.5px] border-d2-dark bg-d2-coral px-5 py-2.5 font-display font-black text-white shadow-neo-sm">{slide < 2 ? "Lanjut" : "Mulai"}</button>
+            </div>
           </section>
         </div>
       )}
@@ -47,8 +67,7 @@ export default function WelcomePage() {
           </div>
           <nav className="mr-auto ml-10 hidden items-center gap-7 text-sm font-bold text-d2-dark md:flex" aria-label="Navigasi utama">
             <a href="#fitur" className="hover:text-d2-coral">Fitur</a>
-            <a href="#cara-kerja" className="hover:text-d2-coral">Cara Kerja</a>
-            <a href="#testimoni" className="hover:text-d2-coral">Testimoni</a>
+            <a href="#cara-kerja" className="hover:text-d2-coral">Alur Kerja</a>
           </nav>
           <div className="ml-auto flex items-center gap-1.5 sm:gap-3 shrink-0">
 
@@ -59,7 +78,6 @@ export default function WelcomePage() {
                 className="inline-flex items-center gap-1.5 sm:gap-2 rounded-xl sm:rounded-2xl border-[2.5px] border-d2-dark bg-d2-butter px-3 py-1.5 sm:px-5 sm:py-2.5 font-display text-xs sm:text-sm font-black text-d2-dark shadow-neo-sm transition-transform duration-75 hover:-translate-y-0.5 active:scale-95 whitespace-nowrap"
               >
                 <span>Buka Dashboard</span>
-                <ArrowRight size={15} />
               </Link>
             ) : (
               <>
@@ -71,14 +89,9 @@ export default function WelcomePage() {
                 </Link>
                 <Link
                   href="/register"
-                  className="inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-xl sm:rounded-2xl border-[2.5px] border-d2-dark bg-d2-coral px-2.5 py-1.5 sm:px-5 sm:py-2 font-display text-[11px] sm:text-sm font-black text-white shadow-neo-sm transition-transform duration-75 hover:-translate-y-0.5 active:scale-95 whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl sm:rounded-2xl border-[2.5px] border-d2-dark bg-d2-coral px-3 py-1.5 sm:px-5 sm:py-2 font-display text-[11px] sm:text-sm font-black text-white shadow-neo-sm transition-transform duration-75 hover:-translate-y-0.5 active:scale-95 whitespace-nowrap"
                 >
-                  <span>Mulai Gratis</span>
-                  <span className="hidden sm:inline-flex">
-                    <CapyMiniIcon variant="wave" size={18} />
-                  </span>
-                  <ArrowRight size={13} className="sm:hidden shrink-0" />
-                  <ArrowRight size={14} className="hidden sm:inline shrink-0" />
+                  <span>Daftar Gratis</span>
                 </Link>
               </>
             )}
