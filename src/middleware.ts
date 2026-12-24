@@ -8,6 +8,7 @@ const PROTECTED_PREFIXES = [
   "/statistics",
   "/budget",
   "/savings",
+  "/notes",
   "/settings",
   "/invite",
 ];
@@ -75,8 +76,10 @@ export async function middleware(request: NextRequest) {
       const redirectParam = request.nextUrl.searchParams.get("redirect");
       const redirectUrl = request.nextUrl.clone();
       redirectUrl.pathname =
-        redirectParam && redirectParam.startsWith("/")
-          ? redirectParam
+        redirectParam &&
+        redirectParam.startsWith("/") &&
+        !redirectParam.startsWith("//")
+          ? redirectParam.split("?")[0]
           : "/dashboard";
       redirectUrl.search = "";
       return NextResponse.redirect(redirectUrl);

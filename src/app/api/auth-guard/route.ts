@@ -7,7 +7,17 @@ interface AttemptRecord {
 
 const WINDOW_MS = 2 * 60 * 1000; // 2 minutes
 const MAX_ATTEMPTS = 5;
+const MAX_TRACKED_IPS = 1000;
 const attemptsMap = new Map<string, AttemptRecord>();
+
+function pruneExpired(now: number) {
+  if (attemptsMap.size < MAX_TRACKED_IPS) return;
+  attemptsMap.forEach((record, key) => {
+    if (now - record.windowStart > WINDOW_MS) {
+      attemptsMap.delete(key);
+    }
+  });
+}
 
 function getClientIp(req: NextRequest): string {
   const forwarded = req.headers.get("x-forwarded-for");
@@ -21,16 +31,11 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => null);
     const kind = body?.kind === "register" ? "register" : "login";
-    const mode = body?.mode === "reset" ? "reset" : "check";
     const ip = getClientIp(req);
     const key = `${kind}:${ip}`;
 
-    if (mode === "reset") {
-      attemptsMap.delete(key);
-      return NextResponse.json({ allowed: true });
-    }
-
     const now = Date.now();
+    pruneExpired(now);
     const record = attemptsMap.get(key);
 
     if (!record || now - record.windowStart > WINDOW_MS) {

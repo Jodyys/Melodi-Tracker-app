@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import React, { Suspense, useEffect, useRef, useState } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, KeyRound, Mail } from "lucide-react";
@@ -13,34 +13,32 @@ import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
 
 function LoginContent() {
   const searchParams = useSearchParams();
-  const redirectTarget = searchParams.get("redirect") || "/dashboard";
-  const emailParam = searchParams.get("email") || "";
-  const passwordParam = searchParams.get("password") || "";
+  const rawRedirect = searchParams.get("redirect") || "/dashboard";
+  const redirectTarget =
+    rawRedirect.startsWith("/") && !rawRedirect.startsWith("//")
+      ? rawRedirect
+      : "/dashboard";
 
   const { setAuthenticatedProfile, isLiveSupabase } = useCoupleWorkspace();
 
-  const [email, setEmail] = useState<string>(emailParam);
-  const [password, setPassword] = useState<string>(passwordParam);
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [honeypot, setHoneypot] = useState<string>("");
   const [showPassword, setShowPassword] = useState(false);
-  const autoLoginAttempted = useRef(false);
 
   const performLogin = async (targetEmail: string, targetPassword: string) => {
     setAuthError(null);
     if (honeypot) return; // Reject automated bot submissions
 
-    let trimmedEmail = targetEmail.trim().toLowerCase();
-    if (!trimmedEmail) {
-      trimmedEmail = "jodi@gmail.com";
-    }
-    if (!trimmedEmail.includes("@")) {
-      trimmedEmail = `${trimmedEmail}@gmail.com`;
+    const trimmedEmail = targetEmail.trim().toLowerCase();
+    if (!trimmedEmail || !trimmedEmail.includes("@")) {
+      setAuthError("Masukkan alamat email yang valid.");
+      return;
     }
 
-    const effectivePassword = targetPassword || "123456";
-    if (isLiveSupabase && effectivePassword.length < 6) {
+    if (!targetPassword || (isLiveSupabase && targetPassword.length < 6)) {
       setAuthError("Password minimal harus 6 karakter.");
       return;
     }
@@ -64,12 +62,7 @@ function LoginContent() {
 
       const profile = await loginWithEmail({
         email: trimmedEmail,
-        password: effectivePassword,
-      });
-      void fetch("/api/auth-guard", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "login", mode: "reset" }),
+        password: targetPassword,
       });
       await setAuthenticatedProfile(profile);
       // Hard navigation ensures clean loading across mobile browsers and tunnels
@@ -83,17 +76,6 @@ function LoginContent() {
       setIsSubmitting(false);
     }
   };
-
-  // Auto-handle if URL contains ?email=...&password=... from a previous form submit
-  useEffect(() => {
-    if (emailParam && passwordParam && !autoLoginAttempted.current) {
-      autoLoginAttempted.current = true;
-      setEmail(emailParam);
-      setPassword(passwordParam);
-      void performLogin(emailParam, passwordParam);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [emailParam, passwordParam]);
 
   const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

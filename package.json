@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "test": "node --test scripts/test-core-logic.mjs",
     "test:security": "node scripts/verify-rls-and-scenarios.mjs"
   },
   "dependencies": {

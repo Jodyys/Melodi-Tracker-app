@@ -80,30 +80,7 @@ export async function registerWithEmail(params: {
   const now = new Date().toISOString();
   const existing = db.users.find((u) => u.email.toLowerCase() === email);
   if (existing) {
-    existing.passwordHash = btoa(encodeURIComponent(params.password));
-    let existingProfile = db.profiles.find((p) => p.id === existing.id);
-    if (existingProfile) {
-      existingProfile.full_name = fullName || existingProfile.full_name;
-      existingProfile.avatar_color =
-        params.avatarColor || existingProfile.avatar_color;
-      existingProfile.avatar_emoji =
-        params.avatarEmoji || existingProfile.avatar_emoji;
-      existingProfile.updated_at = now;
-    } else {
-      existingProfile = {
-        id: existing.id,
-        email,
-        full_name: fullName || "Partner",
-        avatar_color: params.avatarColor || "#5CE18B",
-        avatar_emoji: params.avatarEmoji || "capy:box1",
-        created_at: now,
-        updated_at: now,
-      };
-      db.profiles.push(existingProfile);
-    }
-    writeLocalDb(db);
-    setLocalSessionUserId(existing.id);
-    return existingProfile;
+    throw new Error("Email sudah terdaftar. Silakan masuk dengan akun yang ada.");
   }
 
   const userId = createUUID();
