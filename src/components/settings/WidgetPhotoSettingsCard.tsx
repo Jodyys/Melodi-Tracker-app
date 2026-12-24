@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useRef, useState } from "react";
 import { Check, ImagePlus, Move, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
@@ -311,8 +311,8 @@ export function WidgetPhotoSettingsCard() {
       await persistPhotos(
         nextPhotos,
         nextPhotos.length > 1
-          ? `${nextPhotos.length} foto HD terpasang! Widget akan berganti otomatis ✨`
-          : "Foto HD widget berhasil diperbarui! Cek layar beranda HP ✨"
+          ? `${nextPhotos.length} foto HD terpasang! Widget akan berganti otomatis âœ¨`
+          : "Foto HD widget berhasil diperbarui! Cek layar beranda HP âœ¨"
       );
     } catch {
       setStatus("Gagal memproses foto. Coba pilih foto lain.");
@@ -323,7 +323,7 @@ export function WidgetPhotoSettingsCard() {
 
   const handleRemovePhotoAt = async (index: number) => {
     const nextPhotos = photos.filter((_, idx) => idx !== index);
-    await persistPhotos(nextPhotos, "Foto widget diperbarui ✨");
+    await persistPhotos(nextPhotos, "Foto widget diperbarui âœ¨");
   };
 
   const handleResetPhoto = async () => {

@@ -40,7 +40,7 @@ export default function WelcomePage() {
   ];
 
   return (
-    <div className="min-h-screen bg-d2-cream text-d2-dark flex flex-col overflow-x-hidden">
+    <div className="min-h-[100dvh] bg-d2-cream text-d2-dark flex flex-col overflow-x-hidden">
       {isOnboardingOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-d2-coral-light p-4 sm:p-6">
           <section aria-label="Perkenalan Melodi Couple Tracker" className="flex max-h-[calc(100dvh-1rem)] w-full max-w-md flex-col overflow-y-auto rounded-[2rem] border-[2.5px] border-d2-dark bg-white p-4 shadow-neo-lg sm:max-h-[calc(100dvh-2rem)] sm:p-5">
@@ -54,7 +54,7 @@ export default function WelcomePage() {
             <div className="mt-3 flex justify-center gap-2" aria-label={`Slide ${slide + 1} dari 3`}>{onboarding.map((_, index) => <button key={index} type="button" onClick={() => setSlide(index)} aria-label={`Buka slide ${index + 1}`} className={`h-2.5 w-2.5 rounded-full border border-d2-dark ${slide === index ? "bg-d2-coral" : "bg-white"}`} />)}</div>
             <div className="mt-3 flex gap-2 sm:mt-4">
               <button type="button" onClick={closeOnboarding} className="inline-flex min-h-11 items-center justify-center rounded-2xl border-[2.5px] border-d2-dark bg-white px-4 py-2.5 font-display text-sm font-black text-d2-dark shadow-neo-sm">Lewati</button>
-              <button type="button" onClick={() => slide < 2 ? setSlide(slide + 1) : closeOnboarding()} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-2xl border-[2.5px] border-d2-dark bg-d2-coral px-5 py-2.5 font-display font-black text-white shadow-neo-sm">{slide < 2 ? "Lanjut" : "Mulai"}</button>
+              <button type="button" onClick={() => slide < 2 ? setSlide(slide + 1) : closeOnboarding()} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-2xl border-[2.5px] border-d2-dark bg-d2-coral-dark px-5 py-2.5 font-display font-black text-white shadow-neo-sm">{slide < 2 ? "Lanjut" : "Mulai"}</button>
             </div>
           </section>
         </div>
@@ -89,7 +89,7 @@ export default function WelcomePage() {
                 </Link>
                 <Link
                   href="/register"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl sm:rounded-2xl border-[2.5px] border-d2-dark bg-d2-coral px-3 py-1.5 sm:px-5 sm:py-2 font-display text-[11px] sm:text-sm font-black text-white shadow-neo-sm transition-transform duration-75 hover:-translate-y-0.5 active:scale-95 whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl sm:rounded-2xl border-[2.5px] border-d2-dark bg-d2-coral-dark px-3 py-1.5 sm:px-5 sm:py-2 font-display text-[11px] sm:text-sm font-black text-white shadow-neo-sm transition-transform duration-75 hover:-translate-y-0.5 active:scale-95 whitespace-nowrap"
                 >
                   <span>Daftar Gratis</span>
                 </Link>

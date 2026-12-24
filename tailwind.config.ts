@@ -17,7 +17,7 @@ const config: Config = {
           coral: "#EE6A5E",
           "coral-card": "#F47A75",
           "coral-light": "#FFEAE8",
-          "coral-dark": "#D14B3F",
+          "coral-dark": "#C43E32",
           // Mint Green (Income KPI Card & Success)
           mint: "#5CE18B",
           "mint-dark": "#1F9D55",

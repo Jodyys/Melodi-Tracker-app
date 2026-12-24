@@ -27,12 +27,11 @@ export function LandingSections() {
         <div className="grid items-center gap-10 lg:grid-cols-[0.86fr_1.14fr] lg:gap-12">
           <div className="text-center lg:text-left">
             <h1 className="font-display text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
-              <span className="hidden lg:inline">Satu ruang untuk </span>
-              <span className="lg:hidden">Atur </span>
+              Satu ruang untuk{" "}
               <span className="inline-block rounded-2xl border-[2.5px] border-d2-dark bg-d2-mint px-2.5 shadow-neo-sm">
                 Cuan
               </span>{" "}
-              <span className="inline-block rounded-2xl border-[2.5px] border-d2-dark bg-d2-coral px-2.5 text-white shadow-neo-sm">
+              <span className="inline-block rounded-2xl border-[2.5px] border-d2-dark bg-d2-coral-dark px-2.5 text-white shadow-neo-sm">
                 Berdua
               </span>
             </h1>
@@ -42,7 +41,7 @@ export function LandingSections() {
             <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap sm:justify-center lg:justify-start">
               <Link
                 href={primaryHref}
-                className="inline-flex min-h-12 items-center justify-center rounded-2xl border-[2.5px] border-d2-dark bg-d2-coral px-6 py-3 font-display font-black text-white shadow-neo-sm transition hover:-translate-y-0.5"
+                className="inline-flex min-h-12 items-center justify-center rounded-2xl border-[2.5px] border-d2-dark bg-d2-coral-dark px-6 py-3 font-display font-black text-white shadow-neo-sm transition hover:-translate-y-0.5"
               >
                 {profile ? "Buka Dashboard" : "Buat Ruang Berdua"}
               </Link>
@@ -217,7 +216,7 @@ export function LandingSections() {
 
       <section
         id="mulai"
-        className="border-y-[2.5px] border-d2-dark bg-d2-coral px-4 py-7 text-white sm:py-9"
+        className="border-y-[2.5px] border-d2-dark bg-d2-coral-dark px-4 py-7 text-white sm:py-9"
       >
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 text-center sm:flex-row sm:justify-between sm:text-left">
           <div className="flex items-center gap-3">

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from "react";
 import { Bell, KeyRound, Lock, ShieldCheck, Unlock } from "lucide-react";
@@ -170,7 +170,7 @@ export function SecurityAndReminderCard() {
               </p>
               <p className="text-[11px] font-bold text-d2-dark/80 leading-snug">
                 {hasPin
-                  ? "Aktif — minta PIN / sidik jari saat buka Couple Tracker"
+                  ? "Aktif â€” minta PIN / sidik jari saat buka Couple Tracker"
                   : "Lindungi Couple Tracker dengan PIN 4 digit"}
               </p>
             </div>

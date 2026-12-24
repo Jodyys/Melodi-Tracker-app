@@ -128,7 +128,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-d2-cream text-d2-dark flex flex-col lg:flex-row overflow-x-hidden">
+    <div className="min-h-[100dvh] bg-d2-cream text-d2-dark flex flex-col lg:flex-row overflow-x-hidden">
       <AppLockOverlay onSignOut={handleLogout} />
       {/* DESKTOP SIDEBAR */}
       <aside className="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 border-r-[2.5px] border-d2-dark bg-white z-30">
@@ -276,7 +276,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* MAIN CONTENT AREA */}
-      <div className="flex-1 lg:pl-72 flex flex-col min-h-screen pb-28 lg:pb-12 min-w-0">
+      <div className="flex-1 lg:pl-72 flex flex-col min-h-[100dvh] pb-28 lg:pb-12 min-w-0">
         {/* TOP HEADER (Mobile & Desktop) */}
         <header className="sticky top-0 z-20 border-b-[2.5px] border-d2-dark bg-d2-cream lg:bg-d2-cream/95 lg:backdrop-blur-md px-3 py-2.5 sm:px-6 lg:px-8">
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-2">

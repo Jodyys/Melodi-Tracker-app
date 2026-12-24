@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import {
   Plus,
   X,
@@ -195,7 +196,7 @@ export function CategoryManagerModal({
           {/* Header */}
           <div className="flex items-center justify-between border-b-[2.5px] border-d2-dark bg-d2-cream p-4 sm:p-5">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-2xl border-2 border-d2-dark bg-d2-butter shadow-neo-sm p-1">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/mascots/category-manager-capy.png" alt="" className="h-full w-full object-contain" /></span>
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl border-2 border-d2-dark bg-d2-butter shadow-neo-sm p-1"><Image src="/mascots/category-manager-capy.png" alt="" width={32} height={32} className="h-full w-full object-contain" /></span>
               <div>
                 <h2 className="font-display text-lg sm:text-xl font-black text-d2-dark leading-tight">
                   Kelola Kategori Cuan
@@ -230,7 +231,7 @@ export function CategoryManagerModal({
                     : "bg-white text-d2-muted hover:text-d2-dark"
                 )}
               >
-                💸 Pengeluaran ({categories.filter((c) => c.type === "expense").length})
+                ðŸ’¸ Pengeluaran ({categories.filter((c) => c.type === "expense").length})
               </button>
               <button
                 type="button"
@@ -245,7 +246,7 @@ export function CategoryManagerModal({
                     : "bg-white text-d2-muted hover:text-d2-dark"
                 )}
               >
-                💰 Pemasukan ({categories.filter((c) => c.type === "income").length})
+                ðŸ’° Pemasukan ({categories.filter((c) => c.type === "income").length})
               </button>
             </div>
 
@@ -435,7 +436,7 @@ export function CategoryManagerModal({
                         </p>
                         <p className="text-[10px] font-bold text-d2-muted">
                           {cat.type === "expense" ? "Pengeluaran" : "Pemasukan"}
-                          {isDefault && " • Bawaan"}
+                          {isDefault && " â€¢ Bawaan"}
                         </p>
                       </div>
                     </div>
@@ -466,9 +467,7 @@ export function CategoryManagerModal({
         </div>
       </div>
 
-      {/* =========================================================================
-          UNIVERSAL CONFIRMATION MODAL (FOR ADD, EDIT, AND DELETE CATEGORY)
-          ========================================================================= */}
+      {/* Confirmation modal for add, edit, and delete category */}
       {confirmModal && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-d2-dark/70 backdrop-blur-sm p-4 animate-in fade-in duration-150">
           <div
@@ -499,7 +498,7 @@ export function CategoryManagerModal({
                       {confirmModal.type === "delete" &&
                         `Hapus Kategori "${confirmModal.category.name}"?`}
                     </h3>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}<img src="/mascots/category-manager-capy.png" alt="" className="h-6 w-6 object-contain" />
+                    <Image src="/mascots/category-manager-capy.png" alt="" width={24} height={24} className="h-6 w-6 object-contain" />
                   </div>
                   <p className="text-xs font-bold text-d2-muted">
                     {confirmModal.type === "add" && "Konfirmasi Tambah Kategori"}

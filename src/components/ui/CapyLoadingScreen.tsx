@@ -37,15 +37,40 @@ export function CapyLoadingScreen() {
         </p>
       </section>
 
-      <footer className="mx-auto mb-[2vh] w-full max-w-[700px]">
-        <div className="h-3.5 overflow-hidden rounded-full border-[2.5px] border-d2-dark bg-d2-cream sm:h-4">
-          <div className="h-full w-3/4 animate-pulse rounded-full bg-[#F18F8F]" />
-        </div>
-        <p className="mt-5 flex items-center justify-center gap-3 text-sm font-bold text-d2-dark sm:mt-8 sm:text-xl">
-          <span className="h-3.5 w-3.5 shrink-0 rounded-full bg-[#65BF96] sm:h-5 sm:w-5" aria-hidden="true" />
+      <footer className="mx-auto mb-[2vh] flex w-full max-w-[700px] flex-col items-center">
+        <BatteryChargeLoader />
+        <p className="mt-4 flex items-center justify-center gap-2.5 text-sm font-bold text-d2-dark sm:mt-6 sm:text-lg">
+          <span className="h-3 w-3 shrink-0 rounded-full bg-d2-mint border border-d2-dark" aria-hidden="true" />
           Sedang menyinkronkan data
         </p>
       </footer>
     </main>
+  );
+}
+
+export function BatteryChargeLoader({ className = "" }: { className?: string }) {
+  return (
+    <div
+      className={`inline-flex items-center ${className}`}
+      role="progressbar"
+      aria-label="Memuat"
+    >
+      <div className="relative flex h-11 w-24 items-center gap-1 rounded-xl border-[3px] border-d2-dark bg-d2-butter p-1.5 shadow-neo-sm">
+        <span className="animate-battery-1 h-full flex-1 rounded-md bg-d2-dark" />
+        <span className="animate-battery-2 h-full flex-1 rounded-md bg-d2-dark" />
+        <span className="animate-battery-3 h-full flex-1 rounded-md bg-d2-dark" />
+        <svg
+          viewBox="0 0 24 24"
+          className="pointer-events-none absolute inset-0 m-auto h-5 w-5 text-d2-butter drop-shadow-[0_0_2px_#141414]"
+          fill="currentColor"
+          stroke="#141414"
+          strokeWidth="2"
+          aria-hidden="true"
+        >
+          <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />
+        </svg>
+      </div>
+      <span className="h-4 w-1.5 rounded-r-md bg-d2-dark" aria-hidden="true" />
+    </div>
   );
 }

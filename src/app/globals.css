@@ -51,6 +51,16 @@ button:not(:disabled):active,
   transition-duration: 50ms !important;
 }
 
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2.5px solid #141414 !important;
+  outline-offset: 2px;
+}
+
 /* Neobrutalist Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
@@ -71,9 +81,7 @@ button:not(:disabled):active,
   background: #5CE18B;
 }
 
-/* ==========================================================================
-   Capybara Neo-Brutalist Sticker Animations
-   ========================================================================== */
+/* Capybara sticker animations */
 @keyframes capy-scooter {
   0%, 100% {
     transform: translateY(0px) rotate(0deg);
@@ -231,6 +239,36 @@ button:not(:disabled):active,
 .animate-capy-bounce {
   animation: capy-bounce-gentle 2s ease-in-out infinite;
   transform-origin: bottom center;
+}
+
+@keyframes battery-seg-1 {
+  0%, 15% { opacity: 0.15; }
+  25%, 90% { opacity: 1; }
+  100% { opacity: 0.15; }
+}
+
+@keyframes battery-seg-2 {
+  0%, 40% { opacity: 0.15; }
+  50%, 90% { opacity: 1; }
+  100% { opacity: 0.15; }
+}
+
+@keyframes battery-seg-3 {
+  0%, 65% { opacity: 0.15; }
+  75%, 90% { opacity: 1; }
+  100% { opacity: 0.15; }
+}
+
+.animate-battery-1 {
+  animation: battery-seg-1 1.6s ease-in-out infinite;
+}
+
+.animate-battery-2 {
+  animation: battery-seg-2 1.6s ease-in-out infinite;
+}
+
+.animate-battery-3 {
+  animation: battery-seg-3 1.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

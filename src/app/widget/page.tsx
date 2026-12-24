@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { format, getDaysInMonth } from "date-fns";
 import { Camera, Eye, EyeOff, Plus, RefreshCw, ScanLine } from "lucide-react";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
@@ -105,7 +106,7 @@ export default function MelodiHomeWidgetPage() {
           </div>
         ) : (
           <div className="relative z-10 my-5 flex flex-col gap-4 sm:my-7 sm:flex-row sm:items-center sm:gap-6">
-            {!widgetPhoto && <img src={mood.img} alt="Maskot Capy" className="hidden h-32 w-32 object-contain drop-shadow md:block" />}
+            {!widgetPhoto && <Image src={mood.img} alt="Maskot Capy" width={128} height={128} className="hidden h-32 w-32 object-contain drop-shadow md:block" />}
             <div className={cn("min-w-0 flex-1", widgetPhoto ? "text-white" : "text-d2-dark")}>
               <p className={cn("text-xs font-black uppercase tracking-wider sm:text-sm", widgetPhoto ? "text-white/80" : "text-d2-muted")}>Jajan Hari Ini{couple ? ` • ${todayCount} transaksi` : ""}</p>
               <p className="mt-1 truncate font-display text-4xl font-black leading-tight tabular-nums sm:text-6xl">{isPrivacyMode ? "Rp ••••••" : formatIDR(todayExpense)}</p>
@@ -120,7 +121,7 @@ export default function MelodiHomeWidgetPage() {
         )}
 
         <footer className="relative z-10 flex items-center gap-3 rounded-2xl border-2 border-d2-dark bg-white/95 p-3 text-d2-dark shadow-neo-sm sm:px-4">
-          <img src={mood.img} alt="Maskot status" className="h-10 w-10 shrink-0 object-contain" />
+          <Image src={mood.img} alt="Maskot status" width={40} height={40} className="h-10 w-10 shrink-0 object-contain" />
           <div className="min-w-0"><p className="font-display text-sm font-black">{mood.status === "AMAN" ? "Aman Terkendali" : mood.label}</p><p className="truncate text-xs font-bold text-d2-muted">{isOverDaily ? "Pengeluaran hari ini melewati batas." : "Jajan hari ini masih santai, semangat!"}</p></div>
         </footer>
       </section>
