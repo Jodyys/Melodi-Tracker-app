@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect, useState } from "react";
 import { CalendarClock, CheckCircle2, Plus, Repeat, Trash2 } from "lucide-react";
@@ -158,7 +158,7 @@ export function RecurringBillsCard() {
               Tagihan Rutin Bulanan
             </h2>
             <p className="text-xs font-bold text-d2-muted">
-              Kosan, WiFi, listrik, atau langganan â€” catat 1-klik tiap bulan!
+              Kosan, WiFi, listrik, atau langganan — catat 1-klik tiap bulan!
             </p>
           </div>
         </div>
@@ -222,7 +222,7 @@ export function RecurringBillsCard() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
-                Jatuh Tempo (Tgl 1â€“31)
+                Jatuh Tempo (Tgl 1–31)
               </label>
               <input
                 type="number"
@@ -311,7 +311,7 @@ export function RecurringBillsCard() {
                       <p className="text-[11px] font-bold text-d2-muted flex items-center gap-1">
                         <CalendarClock size={11} />
                         <span>
-                          Tgl {bill.due_day} â€¢ {payer?.profile?.full_name.split(" ")[0] || "Partner"}
+                          Tgl {bill.due_day} • {payer?.profile?.full_name.split(" ")[0] || "Partner"}
                         </span>
                       </p>
                     </div>
@@ -343,7 +343,7 @@ export function RecurringBillsCard() {
                       onClick={() => handlePayOneClick(bill)}
                       className="inline-flex items-center gap-1 rounded-xl border-2 border-d2-dark bg-d2-butter px-3 py-1 text-[11px] font-black text-d2-dark shadow-neo-sm transition-transform duration-75 active:scale-95 disabled:opacity-50"
                     >
-                      <span>{payingId === bill.id ? "Mencatat..." : "âš¡ Catat 1-Klik"}</span>
+                      <span>{payingId === bill.id ? "Mencatat..." : "⚡ Catat 1-Klik"}</span>
                     </button>
                   )}
                 </div>

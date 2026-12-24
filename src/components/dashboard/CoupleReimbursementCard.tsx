@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useMemo, useState } from "react";
 import { Check, Copy, Sparkles } from "lucide-react";
@@ -90,10 +90,10 @@ export function CoupleReimbursementCard({
 
   const handleCopyNote = () => {
     if (!settlement.creditor || !settlement.debtor) return;
-    const text = `ðŸ¦« Catatan Reimburse Couple Tracker:
-${settlement.debtor.profile?.full_name.split(" ")[0]} âž¡ï¸ ${settlement.creditor.profile?.full_name.split(" ")[0]}
+    const text = `🦫 Catatan Reimburse Couple Tracker:
+${settlement.debtor.profile?.full_name.split(" ")[0]} ➡️ ${settlement.creditor.profile?.full_name.split(" ")[0]}
 Jumlah Talangan: ${formatIDR(settlement.transferAmount)}
-(Kas Bersama: Total ${formatIDR(totalSharedExpenses)}, bagi 2 masing-masing ${formatIDR(settlement.fairSharePerPerson)}) âœ¨`;
+(Kas Bersama: Total ${formatIDR(totalSharedExpenses)}, bagi 2 masing-masing ${formatIDR(settlement.fairSharePerPerson)}) ✨`;
 
     navigator.clipboard.writeText(text);
     setCopied(true);
@@ -117,7 +117,7 @@ Jumlah Talangan: ${formatIDR(settlement.transferAmount)}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b-2 border-d2-dark/10 pb-3.5">
         <div className="flex items-center gap-2.5">
           <span className="flex h-10 w-10 items-center justify-center rounded-2xl border-2 border-d2-dark bg-d2-butter shadow-neo-sm text-lg shrink-0">
-            âš–ï¸
+            ⚖️
           </span>
           <div>
             <h3 className="font-display text-base sm:text-lg font-black text-d2-dark flex flex-wrap items-center gap-2">
@@ -203,7 +203,7 @@ Jumlah Talangan: ${formatIDR(settlement.transferAmount)}
         <div className="md:col-span-5">
           {settlement.isBalanced ? (
             <div className="rounded-2xl border-2 border-d2-dark bg-d2-mint p-3.5 sm:p-4 text-center space-y-1 shadow-neo-sm">
-              <p className="text-lg">ðŸ¦«ðŸŽ‰</p>
+              <p className="text-lg">🦫🎉</p>
               <p className="font-display text-xs sm:text-sm font-black text-d2-dark">
                 Kas Bersama 100% Seimbang!
               </p>
@@ -231,7 +231,7 @@ Jumlah Talangan: ${formatIDR(settlement.transferAmount)}
                   {maskIDR(settlement.transferAmount)}
                 </span>
                 <span className="text-xs font-black text-d2-dark">
-                  {debtorName} âž¡ï¸ {creditorName}
+                  {debtorName} ➡️ {creditorName}
                 </span>
               </div>
 
@@ -261,10 +261,10 @@ Jumlah Talangan: ${formatIDR(settlement.transferAmount)}
       {/* Info footer */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-d2-muted pt-1">
         <span>
-          ðŸ’¡ Total pengeluaran bersama bulan ini: <strong>{maskIDR(totalSharedExpenses)}</strong> (Porsi adil berdua: {maskIDR(settlement.fairSharePerPerson)} / orang)
+          💡 Total pengeluaran bersama bulan ini: <strong>{maskIDR(totalSharedExpenses)}</strong> (Porsi adil berdua: {maskIDR(settlement.fairSharePerPerson)} / orang)
         </span>
         <span className="text-d2-dark font-extrabold">
-          ðŸ”’ Transaksi pribadi tidak dihitung dalam split bill ini.
+          🔒 Transaksi pribadi tidak dihitung dalam split bill ini.
         </span>
       </div>
 
@@ -277,13 +277,13 @@ Jumlah Talangan: ${formatIDR(settlement.transferAmount)}
                 variant="float"
                 size="lg"
                 interactive={true}
-                bubbleText="Capy senang kas kalian adil! ðŸ¦«ðŸ¥‚"
+                bubbleText="Capy senang kas kalian adil! 🦫🥂"
                 showBubble={true}
               />
             </div>
             <div>
               <h4 className="font-display text-lg font-black text-d2-dark">
-                Tos Berdua! Kas Impas! ðŸŽ‰
+                Tos Berdua! Kas Impas! 🎉
               </h4>
               <p className="mt-1 text-xs font-bold text-d2-muted leading-relaxed">
                 Talangan pengeluaran bersama sudah dicatat seimbang. Hubungan makin harmonis dan cuan makin berkah!

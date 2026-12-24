@@ -231,7 +231,7 @@ export function CategoryManagerModal({
                     : "bg-white text-d2-muted hover:text-d2-dark"
                 )}
               >
-                ðŸ’¸ Pengeluaran ({categories.filter((c) => c.type === "expense").length})
+                💸 Pengeluaran ({categories.filter((c) => c.type === "expense").length})
               </button>
               <button
                 type="button"
@@ -246,7 +246,7 @@ export function CategoryManagerModal({
                     : "bg-white text-d2-muted hover:text-d2-dark"
                 )}
               >
-                ðŸ’° Pemasukan ({categories.filter((c) => c.type === "income").length})
+                💰 Pemasukan ({categories.filter((c) => c.type === "income").length})
               </button>
             </div>
 
@@ -436,7 +436,7 @@ export function CategoryManagerModal({
                         </p>
                         <p className="text-[10px] font-bold text-d2-muted">
                           {cat.type === "expense" ? "Pengeluaran" : "Pemasukan"}
-                          {isDefault && " â€¢ Bawaan"}
+                          {isDefault && " • Bawaan"}
                         </p>
                       </div>
                     </div>
@@ -467,7 +467,9 @@ export function CategoryManagerModal({
         </div>
       </div>
 
-      {/* Confirmation modal for add, edit, and delete category */}
+      {/* =========================================================================
+          UNIVERSAL CONFIRMATION MODAL (FOR ADD, EDIT, AND DELETE CATEGORY)
+          ========================================================================= */}
       {confirmModal && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-d2-dark/70 backdrop-blur-sm p-4 animate-in fade-in duration-150">
           <div

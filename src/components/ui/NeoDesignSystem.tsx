@@ -30,7 +30,9 @@ import { formatIDR } from "@/utils/currency";
 import { cn } from "@/utils/cn";
 import { useLanguage } from "@/hooks/useLanguage";
 
+// ============================================================================
 // 1. NEO CARD
+// ============================================================================
 export type NeoCardVariant =
   | "white"
   | "mint"
@@ -83,7 +85,9 @@ export function NeoCard({
   );
 }
 
+// ============================================================================
 // 2. NEO BUTTON
+// ============================================================================
 export type NeoButtonVariant =
   | "black"
   | "coral"
@@ -136,7 +140,9 @@ export function NeoButton({
   );
 }
 
-// 3. NEO SEGMENTED PILL TABS (Like "ðŸ’µ Arus Kas | ðŸª™ Kekayaan & Portofolio")
+// ============================================================================
+// 3. NEO SEGMENTED PILL TABS (Like "💵 Arus Kas | 🪙 Kekayaan & Portofolio")
+// ============================================================================
 export interface SegmentedTabItem<T extends string = string> {
   id: T;
   label: string;
@@ -191,7 +197,9 @@ export function NeoSegmentedTabs<T extends string>({
   );
 }
 
+// ============================================================================
 // 4. SUMMARY KPI 3-COLUMN CARDS (Mint, Coral, Butter Yellow + Formula Caption)
+// ============================================================================
 export interface SummaryKpiPartnerItem {
   userId: string;
   name: string;
@@ -243,11 +251,11 @@ export function SummaryKpiGrid({
   }, [partnerSplits]);
 
   const displayIncome =
-    incomeFormatted ?? (isPrivacyMode ? "Rp â€¢â€¢â€¢â€¢â€¢â€¢" : formatIDR(income));
+    incomeFormatted ?? (isPrivacyMode ? "Rp ••••••" : formatIDR(income));
   const displayExpense =
-    expenseFormatted ?? (isPrivacyMode ? "Rp â€¢â€¢â€¢â€¢â€¢â€¢" : formatIDR(expense));
+    expenseFormatted ?? (isPrivacyMode ? "Rp ••••••" : formatIDR(expense));
   const displayNet =
-    netFormatted ?? (isPrivacyMode ? "Rp â€¢â€¢â€¢â€¢â€¢â€¢" : formatIDR(netCashFlow));
+    netFormatted ?? (isPrivacyMode ? "Rp ••••••" : formatIDR(netCashFlow));
 
   return (
     <div className="space-y-3">
@@ -359,13 +367,15 @@ export function SummaryKpiGrid({
       </div>
 
       <p className="text-center text-xs font-bold text-d2-muted">
-        ðŸ’¡ Sisa Saldo = Pemasukan dikurangi Pengeluaran periode ini
+        💡 Sisa Saldo = Pemasukan dikurangi Pengeluaran periode ini
       </p>
     </div>
   );
 }
 
+// ============================================================================
 // 5. CAPY & BARA AI SUMMARY CARD (Soft Lavender with Twin Couple Capybara)
+// ============================================================================
 interface CapyAiSummaryCardProps {
   title?: string;
   message: string;
@@ -401,13 +411,15 @@ export function CapyAiSummaryCard({
       </div>
 
       <p className="mt-2.5 sm:mt-3 text-xs sm:text-base font-bold text-d2-dark/90 leading-relaxed">
-        ðŸ“Š {message}
+        📊 {message}
       </p>
     </div>
   );
 }
 
+// ============================================================================
 // 6. CORAL HERO HEADER BANNER WITH FLOATING PERIOD & FILTER CARD
+// ============================================================================
 export type PeriodMode = "month" | "quarter" | "year" | "all";
 export type PeriodFilterMode = PeriodMode;
 
@@ -477,7 +489,7 @@ export function CoralPageHeader({
             <span className="mb-1 inline-flex items-center gap-1.5 rounded-xl border-2 border-d2-dark bg-d2-butter px-2.5 py-1 text-[11px] font-extrabold text-d2-dark shadow-neo-sm sm:text-xs">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/mascots/capy-heart-logo.png?v=4" alt="" aria-hidden="true" className="h-5 w-5 object-contain" />
-              <span><span className="text-d2-dark">Melodi</span><span className="text-d2-coral"> Â· Couple Tracker</span></span>
+              <span><span className="text-d2-dark">Melodi</span><span className="text-d2-coral"> · Couple Tracker</span></span>
             </span>
           )}
           <h1 className={cn("font-display text-xl sm:text-4xl font-extrabold tracking-tight break-words leading-tight", lightHeader ? "text-d2-dark" : "text-white drop-shadow-sm")}>
@@ -589,7 +601,9 @@ export function CoralPageHeader({
   );
 }
 
+// ============================================================================
 // 7. TRANSACTION ITEM CARD
+// ============================================================================
 export interface TransactionItemCardProps {
   id: string;
   description: string;
@@ -626,7 +640,7 @@ export function TransactionItemCard({
   categoryColor,
   occurredOnFormatted,
   paidByName,
-  paidByEmoji = "ðŸ¦«",
+  paidByEmoji = "🦫",
   createdByName,
   reactions,
   onReact,
@@ -646,7 +660,7 @@ export function TransactionItemCard({
     if (!onReact) return null;
     return (
       <div className="flex flex-wrap items-center gap-1">
-        {(["â¤ï¸", "ðŸ™Œ", "ðŸ’¸", "ðŸ˜‚", "ðŸ‘"] as const).map((emoji) => {
+        {(["❤️", "🙌", "💸", "😂", "👍"] as const).map((emoji) => {
           const reactionUsers = Object.entries(reactions || {})
             .filter(([, val]) => val === emoji)
             .map(([uId]) => uId);
@@ -737,9 +751,9 @@ export function TransactionItemCard({
   const renderMetaRow = () => (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-bold text-d2-muted">
       <span className="whitespace-nowrap">{occurredOnFormatted}</span>
-      <span className="text-d2-dark/30">â€¢</span>
+      <span className="text-d2-dark/30">•</span>
       <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-d2-dark bg-d2-butter-light px-2 py-0.5 text-[10px] font-extrabold text-d2-dark">
-        {paidByEmoji === "ðŸ¦«" || !paidByEmoji || paidByEmoji?.startsWith("capy:") ? (
+        {paidByEmoji === "🦫" || !paidByEmoji || paidByEmoji?.startsWith("capy:") ? (
           <CapyMiniIcon variant={getCapyVariantForName(paidByName)} size={13} />
         ) : (
           <span>{paidByEmoji}</span>
@@ -762,14 +776,14 @@ export function TransactionItemCard({
         <div className="min-w-0">
           <p className="line-clamp-2 font-display text-sm font-bold leading-snug text-d2-dark [overflow-wrap:anywhere]">{description || categoryName}</p>
           <p className="mt-0.5 text-[11px] leading-snug text-d2-muted [overflow-wrap:anywhere]">
-            {categoryName} Â· {paidByName}{!groupedByDay && ` Â· ${occurredOnFormatted}`}
+            {categoryName} · {paidByName}{!groupedByDay && ` · ${occurredOnFormatted}`}
           </p>
         </div>
         <p className={cn("font-display text-sm font-extrabold tabular-nums whitespace-nowrap", isIncome ? "text-emerald-700" : "text-d2-dark")}>{amountFormatted}</p>
         <ChevronDown aria-hidden="true" size={16} className="mt-1 text-d2-muted group-open:rotate-180" />
       </summary>
       <div className="mb-3 space-y-2 rounded-xl bg-d2-cream px-3 py-2 text-xs leading-relaxed text-d2-dark [overflow-wrap:anywhere]">
-        <p>{isIncome ? t.diterimaOleh : t.dibayarOleh} {paidByName} Â· {t.dicatatOleh} {createdByName}</p>
+        <p>{isIncome ? t.diterimaOleh : t.dibayarOleh} {paidByName} · {t.dicatatOleh} {createdByName}</p>
         {walletName && <p>{walletName}</p>}
         {renderReactions()}
         {renderActionButtons("h-11 w-11")}
@@ -798,7 +812,7 @@ export function TransactionItemCard({
                 </span>
                 {walletName && (
                   <span className="rounded-full border border-d2-dark bg-white px-2 py-0.5 text-[9px] font-black text-d2-dark whitespace-nowrap">
-                    ðŸ’³ {walletName}
+                    💳 {walletName}
                   </span>
                 )}
               </div>
@@ -849,7 +863,7 @@ export function TransactionItemCard({
             </span>
             {walletName && (
               <span className="rounded-full border border-d2-dark bg-white px-2 py-0.5 text-[9px] sm:text-[10px] font-black text-d2-dark shrink-0">
-                ðŸ’³ {walletName}
+                💳 {walletName}
               </span>
             )}
           </div>
