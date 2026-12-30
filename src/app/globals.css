@@ -192,12 +192,18 @@ button:not(:disabled):active,
 
 a:focus-visible,
 button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
 [role="button"]:focus-visible {
-  outline: 2.5px solid #141414 !important;
+  outline: 2px solid rgba(34, 25, 227, 0.35) !important;
   outline-offset: 2px;
+}
+
+input:focus,
+input:focus-visible,
+select:focus,
+select:focus-visible,
+textarea:focus,
+textarea:focus-visible {
+  outline: none !important;
 }
 
 /* Neobrutalist Custom Scrollbar */

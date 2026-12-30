@@ -359,135 +359,122 @@ export default function SettingsPage() {
               )}
             </NeoCard>
 
-            {/* Custom Category Management Card */}
-            <NeoCard className="p-6 space-y-4">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-d2-dark bg-d2-butter shadow-neo-sm p-1.5">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/mascots/category-manager-capy.png" alt="" className="h-full w-full object-contain" />
-                  </div>
-                  <div>
-                    <h2 className="font-display text-lg font-black text-d2-dark">
-                      Kategori Keuangan Pasangan
-                    </h2>
-                    <p className="text-xs font-bold text-d2-muted">
-                      Atur nama, stiker Capybara, dan warna kategori
-                    </p>
-                  </div>
+            {/* Redesigned: Custom Category Management Action Card */}
+            <div className="rounded-3xl border-[1.5px] border-d2-dark bg-white p-5 shadow-neo-sm flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-d2-dark/20 bg-d2-butter-light p-1.5">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/mascots/category-manager-capy.png" alt="" className="h-full w-full object-contain" />
                 </div>
-              </div>
-
-              <p className="text-xs font-bold text-d2-dark/80 leading-relaxed">
-                Kalian bisa menambah kategori custom (seperti Skincare, Kopi, Hobi), mengganti stiker Capybara lucu untuk tiap pos, atau menghapus kategori yang jarang digunakan.
-              </p>
-
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setIsCategoryModalOpen(true)}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-d2-dark bg-d2-butter py-3 px-4 text-xs font-black text-d2-dark shadow-neo-sm transition hover:-translate-y-0.5 active:translate-y-0"
-                >
-                  <Tags size={15} />
-                  <span>Buka Kelola Kategori Capybara</span>
-                </button>
-              </div>
-            </NeoCard>
-
-            {/* Security & System Diagnostics */}
-            <NeoCard className="p-6 space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl border-2 border-d2-dark bg-d2-mint shadow-neo-sm">
-                  <ShieldCheck size={18} />
-                </div>
-                <div>
-                  <h2 className="font-display text-lg font-black text-d2-dark">
-                    Diagnostik Keamanan &amp; Realtime
+                <div className="min-w-0">
+                  <h2 className="font-display text-base font-black text-d2-dark truncate">
+                    Kategori Keuangan
                   </h2>
-                  <p className="text-xs font-bold text-d2-muted">
-                    Row Level Security (RLS) &amp; Sinkronisasi Langsung
+                  <p className="text-xs font-semibold text-d2-muted truncate">
+                    Custom nama, stiker Capybara &amp; warna
                   </p>
                 </div>
               </div>
+              <button
+                type="button"
+                onClick={() => setIsCategoryModalOpen(true)}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border-[1.5px] border-d2-dark bg-d2-butter px-3.5 py-2 text-xs font-black text-d2-dark transition hover:scale-[1.02] active:scale-95"
+              >
+                <Tags size={14} />
+                <span>Kelola</span>
+              </button>
+            </div>
+          </div>
+        </div>
 
-              <div className="space-y-2.5 text-xs font-bold">
-                <div className="flex items-center justify-between rounded-xl border-2 border-d2-dark bg-d2-cream px-3.5 py-2.5">
-                  <span className="flex items-center gap-2 text-d2-muted">
-                    <Database size={14} />
-                    Database Engine
+        {/* Redesigned: Lower Settings Bento Grid (Widget, Security, System & Account) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="lg:col-span-6 space-y-5">
+            <WidgetPhotoSettingsCard />
+            <SecurityAndReminderCard />
+          </div>
+
+          <div className="lg:col-span-6 space-y-5">
+            {/* Compact System & Realtime Bento Card */}
+            <NeoCard className="p-5 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-d2-mint text-d2-dark border border-d2-dark/20">
+                    <ShieldCheck size={17} />
                   </span>
-                  <span className="font-black text-d2-dark">
-                    {isLiveSupabase
-                      ? "Supabase PostgreSQL (Live)"
-                      : "Local Multi-Tab RLS Engine"}
-                  </span>
+                  <div>
+                    <h2 className="font-display text-base font-black text-d2-dark leading-tight">
+                      Status Sistem &amp; Sinkronisasi
+                    </h2>
+                    <p className="text-[11px] font-semibold text-d2-muted">
+                      RLS aktif &amp; sinkronisasi real-time
+                    </p>
+                  </div>
                 </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-extrabold text-emerald-700 border border-emerald-200">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  {realtimeStatus}
+                </span>
+              </div>
 
-                <div className="flex items-center justify-between rounded-xl border-2 border-d2-dark bg-d2-cream px-3.5 py-2.5">
-                  <span className="text-d2-muted">Status Kanal Realtime</span>
-                  <span className="font-black text-d2-dark">
-                    {realtimeStatus}
-                  </span>
+              <div className="grid grid-cols-2 gap-2.5 text-xs">
+                <div className="rounded-2xl border border-d2-dark/15 bg-d2-cream p-3">
+                  <p className="text-[10px] font-bold uppercase text-d2-muted flex items-center gap-1">
+                    <Database size={11} /> Database
+                  </p>
+                  <p className="mt-1 font-display text-xs font-black text-d2-dark truncate">
+                    {isLiveSupabase ? "Supabase Live" : "Local Engine"}
+                  </p>
                 </div>
-
-                <div className="flex items-center justify-between rounded-xl border-2 border-d2-dark bg-d2-cream px-3.5 py-2.5">
-                  <span className="text-d2-muted">Anggota Aktif Workspace</span>
-                  <span className="font-black text-d2-dark">
-                    {members.length} / 2 Maksimal
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between rounded-xl border-2 border-d2-dark bg-d2-cream px-3.5 py-2.5">
-                  <span className="text-d2-muted">Tipe Penyimpanan Nominal</span>
-                  <span className="font-black text-d2-dark">
-                    BIGINT (IDR Rupiah)
-                  </span>
+                <div className="rounded-2xl border border-d2-dark/15 bg-d2-cream p-3">
+                  <p className="text-[10px] font-bold uppercase text-d2-muted">
+                    Anggota Aktif
+                  </p>
+                  <p className="mt-1 font-display text-xs font-black text-d2-dark">
+                    {members.length} / 2 Partner
+                  </p>
                 </div>
               </div>
 
               <PwaInstallBanner />
 
-              <WidgetPhotoSettingsCard />
-
-              <SecurityAndReminderCard />
-
+              {/* Sleek APK Update Row */}
               <a
                 href="https://drive.google.com/drive/folders/1bbNliNtzupSFbVp_qQ5CvxcO09iXNrZa?usp=drive_link"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full flex items-center justify-between gap-2.5 rounded-2xl border-[2.5px] border-d2-dark bg-d2-mint px-3.5 py-3 shadow-neo-sm transition-transform duration-75 active:scale-95"
+                className="flex items-center justify-between gap-3 rounded-2xl border-[1.5px] border-d2-dark bg-d2-mint p-3.5 transition hover:opacity-95 active:scale-[0.99]"
               >
-                <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex items-center gap-3 min-w-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src="/mascots/capy-heart-logo.png?v=4"
                     alt="Couple Tracker Android APK"
-                    className="h-8 w-8 object-contain shrink-0"
+                    className="h-9 w-9 object-contain shrink-0"
                   />
                   <div className="min-w-0">
                     <p className="font-display text-xs sm:text-sm font-black text-d2-dark truncate">
-                      Update Couple Tracker.apk
+                      Update Melodi.apk
                     </p>
-                    <p className="text-[11px] font-bold text-d2-dark/80 truncate">
-                      Download APK terbaru via Drive
+                    <p className="text-[11px] font-semibold text-d2-dark/75 truncate">
+                      Download versi Android terbaru
                     </p>
                   </div>
                 </div>
-                <span className="rounded-xl border-2 border-d2-dark bg-white px-2.5 py-1 text-[11px] font-black text-d2-dark shrink-0 whitespace-nowrap">
-                  Buka Drive ↗
+                <span className="rounded-full bg-white px-3 py-1 text-[11px] font-black text-d2-dark border border-d2-dark/20 shrink-0">
+                  Drive ↗
                 </span>
               </a>
 
-              <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={() => signOut()}
-                  className="w-full flex items-center justify-center gap-2 rounded-2xl border-2 border-d2-dark bg-d2-coral-light py-3 px-4 text-xs font-black text-d2-dark shadow-neo-sm transition hover:-translate-y-0.5"
-                >
-                  <LogOut size={15} />
-                  <span>Keluar dari Akun Couple Tracker</span>
-                </button>
-              </div>
+              {/* Clean Sign Out Action */}
+              <button
+                type="button"
+                onClick={() => signOut()}
+                className="w-full flex items-center justify-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 py-3 px-4 text-xs font-black text-rose-600 transition hover:bg-rose-100 active:scale-[0.99]"
+              >
+                <LogOut size={15} />
+                <span>Keluar dari Akun</span>
+              </button>
             </NeoCard>
           </div>
         </div>
