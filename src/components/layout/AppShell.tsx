@@ -100,6 +100,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       capyAlt: "Capy Dream Planner Pelampung",
     },
     {
+      href: "/notes",
+      label: language === "id" ? "Catatan" : "Notes",
+      icon: StickyNote,
+      capySrc: "/mascots/capy-boba-sip.png",
+      capyAlt: "Catatan Pribadi",
+    },
+    {
       href: "/invite",
       label: t.navInvite,
       icon: UserPlus,
@@ -514,8 +521,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <nav className="divide-y divide-d2-dark/15">
                   {[
                     { href: "/savings", label: t.navSavings, icon: PiggyBank },
+                    { href: "/notes", label: language === "id" ? "Catatan" : "Notes", icon: StickyNote },
                     { href: "/invite", label: t.navInvite, icon: UserPlus },
-                    { href: "/notes", label: "Notes", icon: StickyNote },
                     { href: "/settings", label: t.navSettings, icon: Settings },
                   ].map(({ href, label, icon: Icon }) => (
                     <Link key={href} href={href} onClick={() => mobileMenu.current?.close()}

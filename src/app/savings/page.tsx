@@ -444,6 +444,21 @@ export default function SavingsGoalsPage() {
           backLabel={t.kembali}
         />
 
+        {/* Quick Switcher: Tabungan <-> Catatan Pribadi */}
+        <div className="grid grid-cols-2 gap-2 rounded-full border-2 border-d2-dark bg-white p-1 shadow-neo-sm">
+          <div className="flex items-center justify-center gap-1.5 rounded-full bg-d2-dark py-2 px-3 text-xs font-black text-white">
+            <span>🐷</span>
+            <span>{language === "en" ? "Savings" : "Tabungan"}</span>
+          </div>
+          <Link
+            href="/notes"
+            className="flex items-center justify-center gap-1.5 rounded-full py-2 px-3 text-xs font-black text-d2-dark hover:bg-d2-cream transition"
+          >
+            <span>📝</span>
+            <span>{language === "en" ? "Personal Notes" : "Catatan Pribadi"}</span>
+          </Link>
+        </div>
+
         {!couple ? (
           <NeoCard className="p-8 text-center">
             <HeartHandshake size={28} className="mx-auto mb-3 text-d2-dark" />

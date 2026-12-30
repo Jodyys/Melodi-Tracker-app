@@ -27,17 +27,29 @@ export function DesignThemeProvider({
 }) {
   const [theme, setThemeState] = useState<DesignTheme>("classic");
 
+  const applyThemeMeta = (next: DesignTheme) => {
+    if (typeof document === "undefined") return;
+    document.documentElement.setAttribute("data-design-theme", next);
+    let meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.setAttribute("name", "theme-color");
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute("content", next === "creso" ? "#FFFFFF" : "#EE6A5E");
+  };
+
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved === "creso" || saved === "classic") {
         setThemeState(saved);
-        document.documentElement.setAttribute("data-design-theme", saved);
+        applyThemeMeta(saved);
       } else {
-        document.documentElement.setAttribute("data-design-theme", "classic");
+        applyThemeMeta("classic");
       }
     } catch {
-      document.documentElement.setAttribute("data-design-theme", "classic");
+      applyThemeMeta("classic");
     }
   }, []);
 
@@ -48,9 +60,7 @@ export function DesignThemeProvider({
     } catch {
       // ignore storage errors
     }
-    if (typeof document !== "undefined") {
-      document.documentElement.setAttribute("data-design-theme", next);
-    }
+    applyThemeMeta(next);
   };
 
   const toggleTheme = () => {

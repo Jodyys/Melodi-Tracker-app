@@ -12,6 +12,7 @@ import {
   NeoCard,
   TransactionItemCard,
 } from "@/components/ui/NeoDesignSystem";
+import { useDesignTheme } from "@/hooks/useDesignTheme";
 
 interface DashboardRecentTransactionsProps {
   transactions: Transaction[];
@@ -37,10 +38,73 @@ export function DashboardRecentTransactions({
   compact = false,
 }: DashboardRecentTransactionsProps) {
   const [txPartnerFilter, setTxPartnerFilter] = useState<string>("all");
+  const { isCreso } = useDesignTheme();
 
   const latestTransactions = transactions.slice(0, 10);
 
   if (compact) {
+    if (isCreso) {
+      return (
+        <div className="rounded-3xl border-[1.5px] border-[#0B0B0D]/15 bg-white p-4 sm:p-5 shadow-[0_6px_20px_rgba(11,11,13,0.05)]">
+          <div className="flex items-center justify-between gap-3 mb-3">
+            <h2 className="font-display text-base sm:text-lg font-black text-[#0B0B0D]">
+              {language === "en" ? "Recent Activity" : "Transaksi Terbaru"}
+            </h2>
+            <Link
+              href="/transactions"
+              className="shrink-0 text-xs font-extrabold text-[#FF2B7A] hover:underline"
+            >
+              {language === "en" ? "See all →" : "Lihat semua →"}
+            </Link>
+          </div>
+          {latestTransactions.length === 0 ? (
+            <p className="text-sm font-semibold text-[#6B7280] py-2">
+              Belum ada transaksi.
+            </p>
+          ) : (
+            <div className="divide-y divide-black/6">
+              {latestTransactions.slice(0, 4).map((tx) => (
+                <Link
+                  key={tx.id}
+                  href="/transactions"
+                  className="flex items-center gap-3 py-3 first:pt-1 last:pb-1 transition hover:bg-[#F8F9FB] -mx-2 px-2 rounded-2xl"
+                >
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#0B0B0D]/15 bg-[#F8F9FB]">
+                    <CategoryIcon
+                      iconName={tx.category?.icon || "Wallet"}
+                      categoryName={tx.category?.name}
+                      color={tx.category?.color}
+                      size="sm"
+                      className="h-full w-full border-0 shadow-none"
+                    />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-extrabold text-[#0B0B0D]">
+                      {tx.description}
+                    </span>
+                    <span className="block truncate text-[11px] font-semibold text-[#6B7280]">
+                      {tx.category?.name || "Transaksi"} ·{" "}
+                      {tx.payer_profile?.full_name?.split(" ")[0] || "Pasangan"}
+                    </span>
+                  </span>
+                  <span
+                    className={`shrink-0 font-display text-sm font-black tabular-nums ${
+                      tx.type === "income"
+                        ? "text-emerald-600"
+                        : "text-[#0B0B0D]"
+                    }`}
+                  >
+                    {tx.type === "income" ? "+" : "-"}
+                    {maskIDR(Number(tx.amount))}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    }
+
     return (
       <NeoCard className="space-y-3 !p-4 sm:!p-5">
         <div className="flex items-center justify-between gap-3">
