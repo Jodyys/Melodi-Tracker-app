@@ -29,6 +29,7 @@ import { TransactionType } from "@/types/database";
 import { formatIDR } from "@/utils/currency";
 import { cn } from "@/utils/cn";
 import { useLanguage } from "@/hooks/useLanguage";
+import { useDesignTheme } from "@/hooks/useDesignTheme";
 
 // ============================================================================
 // 1. NEO CARD
@@ -56,6 +57,15 @@ const CARD_VARIANT_STYLES: Record<NeoCardVariant, string> = {
   cream: "bg-d2-cream text-d2-dark",
 };
 
+const CRESO_CARD_VARIANT_STYLES: Record<NeoCardVariant, string> = {
+  white: "bg-white text-[#0B0B0D]",
+  mint: "bg-[#CDFF00] text-[#0B0B0D]",
+  coral: "bg-[#FF2B7A] text-white",
+  lavender: "bg-[#A97BFF] text-white",
+  butter: "bg-[#CDFF00] text-[#0B0B0D]",
+  cream: "bg-[#F8F9FB] text-[#0B0B0D]",
+};
+
 export function NeoCard({
   variant = "white",
   shadowSize = "md",
@@ -63,18 +73,22 @@ export function NeoCard({
   children,
   ...props
 }: NeoCardProps) {
-  const shadowClass =
-    shadowSize === "sm"
-      ? "shadow-neo-sm"
-      : shadowSize === "lg"
-      ? "shadow-neo-lg"
-      : "shadow-neo";
+  const { isCreso } = useDesignTheme();
+  const shadowClass = isCreso
+    ? "shadow-[0_6px_24px_rgba(11,11,13,0.06)]"
+    : shadowSize === "sm"
+    ? "shadow-neo-sm"
+    : shadowSize === "lg"
+    ? "shadow-neo-lg"
+    : "shadow-neo";
 
   return (
     <div
       className={cn(
-        "rounded-2xl sm:rounded-3xl border-[2.5px] border-d2-dark p-4 sm:p-6 min-w-0",
-        CARD_VARIANT_STYLES[variant],
+        isCreso
+          ? "rounded-3xl border-[1.5px] border-[#0B0B0D]/15 p-4 sm:p-6 min-w-0"
+          : "rounded-2xl sm:rounded-3xl border-[2.5px] border-d2-dark p-4 sm:p-6 min-w-0",
+        isCreso ? CRESO_CARD_VARIANT_STYLES[variant] : CARD_VARIANT_STYLES[variant],
         shadowClass,
         className
       )}
@@ -111,6 +125,15 @@ const BUTTON_VARIANT_STYLES: Record<NeoButtonVariant, string> = {
   white: "bg-white text-d2-dark hover:bg-d2-cream",
 };
 
+const CRESO_BUTTON_VARIANT_STYLES: Record<NeoButtonVariant, string> = {
+  black: "bg-[#0B0B0D] text-white hover:bg-[#1E1E24]",
+  coral: "bg-[#FF2B7A] text-white hover:bg-[#E01F68]",
+  mint: "bg-[#CDFF00] text-[#0B0B0D] hover:bg-[#BEEB00]",
+  lavender: "bg-[#A97BFF] text-white hover:bg-[#9360F5]",
+  butter: "bg-[#CDFF00] text-[#0B0B0D] hover:bg-[#BEEB00]",
+  white: "bg-white text-[#0B0B0D] hover:bg-[#F5F6F8]",
+};
+
 export function NeoButton({
   variant = "black",
   size = "md",
@@ -118,6 +141,7 @@ export function NeoButton({
   children,
   ...props
 }: NeoButtonProps) {
+  const { isCreso } = useDesignTheme();
   const sizeClass =
     size === "sm"
       ? "min-h-[44px] sm:min-h-0 px-3.5 py-2 text-xs rounded-2xl"
@@ -128,8 +152,10 @@ export function NeoButton({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-2 border-[2.5px] border-d2-dark font-display font-extrabold shadow-neo-sm transition-transform duration-75 ease-out hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50",
-        BUTTON_VARIANT_STYLES[variant],
+        isCreso
+          ? "inline-flex items-center justify-center gap-2 border-[1.5px] border-[#0B0B0D] font-display font-bold shadow-[0_3px_10px_rgba(11,11,13,0.08)] transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-50"
+          : "inline-flex items-center justify-center gap-2 border-[2.5px] border-d2-dark font-display font-extrabold shadow-neo-sm transition-transform duration-75 ease-out hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50",
+        isCreso ? CRESO_BUTTON_VARIANT_STYLES[variant] : BUTTON_VARIANT_STYLES[variant],
         sizeClass,
         className
       )}
@@ -162,10 +188,13 @@ export function NeoSegmentedTabs<T extends string>({
   onChange,
   className,
 }: NeoSegmentedTabsProps<T>) {
+  const { isCreso } = useDesignTheme();
   return (
     <div
       className={cn(
-        "grid rounded-full border-[2.5px] border-d2-dark bg-white p-1 shadow-neo-sm overflow-hidden",
+        isCreso
+          ? "grid rounded-full border-[1.5px] border-[#0B0B0D]/15 bg-[#F5F6F8] p-1 overflow-hidden"
+          : "grid rounded-full border-[2.5px] border-d2-dark bg-white p-1 shadow-neo-sm overflow-hidden",
         options.length === 2
           ? "grid-cols-2"
           : options.length === 3
@@ -183,7 +212,11 @@ export function NeoSegmentedTabs<T extends string>({
             onClick={() => onChange(tab.id)}
             className={cn(
               "flex items-center justify-center gap-1.5 sm:gap-2 rounded-full py-2 sm:py-2.5 px-2.5 sm:px-4 font-display text-[11px] sm:text-sm font-extrabold transition-all min-w-0",
-              isActive
+              isCreso
+                ? isActive
+                  ? "bg-[#2219E3] text-white shadow-sm"
+                  : "bg-transparent text-[#0B0B0D] hover:bg-white/70"
+                : isActive
                 ? "bg-d2-dark text-white shadow-sm"
                 : "bg-transparent text-d2-dark hover:bg-d2-cream"
             )}
@@ -238,6 +271,7 @@ export function SummaryKpiGrid({
   partnerSplits = [],
 }: SummaryKpiGridProps) {
   const { t } = useLanguage();
+  const { isCreso } = useDesignTheme();
   const effectiveIncomeLabel = incomeLabel || t.pemasukan;
   const effectiveExpenseLabel = expenseLabel || t.pengeluaran;
   const effectiveNetLabel = netLabel || "Sisa Saldo";
@@ -256,6 +290,106 @@ export function SummaryKpiGrid({
     expenseFormatted ?? (isPrivacyMode ? "Rp ••••••" : formatIDR(expense));
   const displayNet =
     netFormatted ?? (isPrivacyMode ? "Rp ••••••" : formatIDR(netCashFlow));
+
+  if (isCreso) {
+    return (
+      <div className="space-y-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          {/* Creso Two-Tone Stat Card 1: Income */}
+          <div className="overflow-hidden rounded-3xl border-[1.5px] border-[#0B0B0D]/15 bg-white shadow-[0_6px_20px_rgba(11,11,13,0.05)] flex flex-col justify-between">
+            <div className="bg-[#0B0B0D] px-3.5 py-2.5 flex items-center justify-between">
+              <p className="text-[11px] font-bold text-white tracking-wide">
+                {effectiveIncomeLabel}
+              </p>
+              <span className="h-2 w-2 rounded-full bg-[#CDFF00]" />
+            </div>
+            <div className="p-3.5 sm:p-4">
+              <p className="font-display text-base sm:text-xl font-black text-[#0B0B0D] break-words leading-tight tabular-nums">
+                {displayIncome}
+              </p>
+              {uniquePartnerSplits.length > 0 && (
+                <div className="mt-2.5 flex flex-wrap gap-1">
+                  {uniquePartnerSplits.map((p) => (
+                    <span
+                      key={`creso-inc-${p.userId}`}
+                      className="inline-flex items-center gap-1 rounded-full bg-[#CDFF00]/40 px-2 py-0.5 text-[10px] font-bold text-[#0B0B0D]"
+                    >
+                      <span>{p.name.split(" ")[0]}:</span>
+                      <span>{p.incomeFormatted}</span>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Creso Two-Tone Stat Card 2: Expense */}
+          <div className="overflow-hidden rounded-3xl border-[1.5px] border-[#0B0B0D]/15 bg-white shadow-[0_6px_20px_rgba(11,11,13,0.05)] flex flex-col justify-between">
+            <div className="bg-[#0B0B0D] px-3.5 py-2.5 flex items-center justify-between">
+              <p className="text-[11px] font-bold text-white tracking-wide">
+                {effectiveExpenseLabel}
+              </p>
+              <span className="h-2 w-2 rounded-full bg-[#FF2B7A]" />
+            </div>
+            <div className="p-3.5 sm:p-4">
+              <p className="font-display text-base sm:text-xl font-black text-[#0B0B0D] break-words leading-tight tabular-nums">
+                {displayExpense}
+              </p>
+              {uniquePartnerSplits.length > 0 && (
+                <div className="mt-2.5 flex flex-wrap gap-1">
+                  {uniquePartnerSplits.map((p) => (
+                    <span
+                      key={`creso-exp-${p.userId}`}
+                      className="inline-flex items-center gap-1 rounded-full bg-[#FF2B7A]/15 px-2 py-0.5 text-[10px] font-bold text-[#FF2B7A]"
+                    >
+                      <span>{p.name.split(" ")[0]}:</span>
+                      <span>{p.expenseFormatted}</span>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Creso Two-Tone Stat Card 3: Net */}
+          <div className="col-span-2 sm:col-span-1 overflow-hidden rounded-3xl border-[1.5px] border-[#0B0B0D] bg-[#CDFF00] shadow-[0_6px_20px_rgba(11,11,13,0.06)] flex flex-col justify-between">
+            <div className="bg-[#0B0B0D] px-3.5 py-2.5 flex items-center justify-between">
+              <p className="text-[11px] font-bold text-white tracking-wide">
+                {effectiveNetLabel}
+              </p>
+              {onTogglePrivacy && (
+                <button
+                  type="button"
+                  onClick={onTogglePrivacy}
+                  className="text-white/80 hover:text-white transition"
+                >
+                  {isPrivacyMode ? <EyeOff size={13} /> : <Eye size={13} />}
+                </button>
+              )}
+            </div>
+            <div className="p-3.5 sm:p-4">
+              <p className="font-display text-lg sm:text-xl font-black text-[#0B0B0D] break-words leading-tight tabular-nums">
+                {displayNet}
+              </p>
+              {uniquePartnerSplits.length > 0 && (
+                <div className="mt-2.5 flex flex-wrap gap-1">
+                  {uniquePartnerSplits.map((p) => (
+                    <span
+                      key={`creso-net-${p.userId}`}
+                      className="inline-flex items-center gap-1 rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-bold text-[#0B0B0D]"
+                    >
+                      <span>{p.name.split(" ")[0]}:</span>
+                      <span>{p.netFormatted}</span>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-3">
@@ -390,19 +524,38 @@ export function CapyAiSummaryCard({
   badgeText,
   rightSlot,
 }: CapyAiSummaryCardProps) {
+  const { isCreso } = useDesignTheme();
   return (
-    <div className="rounded-2xl sm:rounded-3xl border-[2.5px] border-d2-dark bg-d2-lavender p-4 sm:p-6 shadow-neo">
+    <div
+      className={cn(
+        isCreso
+          ? "relative overflow-hidden rounded-3xl border-[1.5px] border-[#0B0B0D] bg-[#A97BFF] p-4 sm:p-6 text-white shadow-[0_8px_24px_rgba(169,123,255,0.28)]"
+          : "rounded-2xl sm:rounded-3xl border-[2.5px] border-d2-dark bg-d2-lavender p-4 sm:p-6 shadow-neo"
+      )}
+    >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/mascots/capy-couple-boba-new.png" alt="Capy dan Bara" className="h-16 w-16 shrink-0 object-contain sm:h-20 sm:w-20" />
           <div className="min-w-0">
             {badgeText && (
-              <span className="inline-block rounded-full border-2 border-d2-dark bg-white px-2.5 py-0.5 text-[10px] sm:text-[11px] font-extrabold text-d2-dark mb-1">
+              <span
+                className={cn(
+                  "inline-block rounded-full px-2.5 py-0.5 text-[10px] sm:text-[11px] font-extrabold mb-1",
+                  isCreso
+                    ? "bg-[#CDFF00] text-[#0B0B0D] border border-[#0B0B0D]"
+                    : "border-2 border-d2-dark bg-white text-d2-dark"
+                )}
+              >
                 {badgeText}
               </span>
             )}
-            <h2 className="font-display text-base sm:text-xl font-extrabold text-d2-dark leading-tight">
+            <h2
+              className={cn(
+                "font-display text-base sm:text-xl font-extrabold leading-tight",
+                isCreso ? "text-white" : "text-d2-dark"
+              )}
+            >
               {title}
             </h2>
           </div>
@@ -410,7 +563,12 @@ export function CapyAiSummaryCard({
         {rightSlot && <div className="shrink-0">{rightSlot}</div>}
       </div>
 
-      <p className="mt-2.5 sm:mt-3 text-xs sm:text-base font-bold text-d2-dark/90 leading-relaxed">
+      <p
+        className={cn(
+          "mt-2.5 sm:mt-3 text-xs sm:text-base font-bold leading-relaxed",
+          isCreso ? "text-white/95" : "text-d2-dark/90"
+        )}
+      >
         📊 {message}
       </p>
     </div>
@@ -451,6 +609,7 @@ export function CoralPageHeader({
   actionButton,
 }: CoralPageHeaderProps) {
   const { language, t } = useLanguage();
+  const { isCreso } = useDesignTheme();
   const lightHeader = Boolean(mascotKind && mascotKind !== "home");
   const effectiveBackLabel = backLabel || t.kembali;
   const currentParsed = monthYear ? parseISO(`${monthYear}-01`) : new Date();
@@ -473,34 +632,91 @@ export function CoralPageHeader({
   ];
 
   return (
-    <div className={cn("relative overflow-hidden rounded-2xl sm:rounded-3xl border-[2.5px] border-d2-dark p-4 sm:p-7 shadow-neo-lg", lightHeader ? "bg-d2-cream" : "bg-d2-coral")}>
+    <div
+      className={cn(
+        "relative overflow-hidden p-4 sm:p-7",
+        isCreso
+          ? "rounded-3xl border-[1.5px] border-[#0B0B0D] bg-white shadow-[0_8px_28px_rgba(11,11,13,0.06)]"
+          : cn(
+              "rounded-2xl sm:rounded-3xl border-[2.5px] border-d2-dark shadow-neo-lg",
+              lightHeader ? "bg-d2-cream" : "bg-d2-coral"
+            )
+      )}
+    >
+      {isCreso && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#A97BFF]/25 blur-xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute right-0 top-0 h-full w-20 bg-[#A97BFF]/15 -skew-x-12 translate-x-6"
+          />
+        </>
+      )}
       {/* Top Row: Back Link / Tagline + Mascot Peeking on Right */}
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1 z-10 min-w-0 flex-1">
           {backHref ? (
             <Link
               href={backHref}
-              className={cn("inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold mb-1", lightHeader ? "text-d2-dark" : "text-white/95 hover:text-white")}
+              className={cn(
+                "inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold mb-1",
+                isCreso
+                  ? "text-[#2219E3] hover:underline"
+                  : lightHeader
+                  ? "text-d2-dark"
+                  : "text-white/95 hover:text-white"
+              )}
             >
               <ArrowLeft size={15} strokeWidth={2.8} />
               <span>{effectiveBackLabel}</span>
             </Link>
           ) : (
-            <span className="mb-1 inline-flex items-center gap-1.5 rounded-xl border-2 border-d2-dark bg-d2-butter px-2.5 py-1 text-[11px] font-extrabold text-d2-dark shadow-neo-sm sm:text-xs">
+            <span
+              className={cn(
+                "mb-1 inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-extrabold sm:text-xs",
+                isCreso
+                  ? "rounded-full border border-[#0B0B0D] bg-[#CDFF00] text-[#0B0B0D]"
+                  : "rounded-xl border-2 border-d2-dark bg-d2-butter text-d2-dark shadow-neo-sm"
+              )}
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/mascots/capy-heart-logo.png?v=4" alt="" aria-hidden="true" className="h-5 w-5 object-contain" />
-              <span><span className="text-d2-dark">Melodi</span><span className="text-d2-coral"> · Couple Tracker</span></span>
+              <span>
+                <span className="text-[#0B0B0D]">Melodi</span>
+                <span className={isCreso ? "text-[#2219E3]" : "text-d2-coral"}> · Smart Wallet</span>
+              </span>
             </span>
           )}
-          <h1 className={cn("font-display text-xl sm:text-4xl font-extrabold tracking-tight break-words leading-tight", lightHeader ? "text-d2-dark" : "text-white drop-shadow-sm")}>
+          <h1
+            className={cn(
+              "font-display text-xl sm:text-4xl font-extrabold tracking-tight break-words leading-tight",
+              isCreso
+                ? "text-[#0B0B0D]"
+                : lightHeader
+                ? "text-d2-dark"
+                : "text-white drop-shadow-sm"
+            )}
+          >
             {title}
           </h1>
-          <p className={cn("text-xs sm:text-sm font-semibold max-w-xl", lightHeader ? "text-d2-muted" : "text-white/90")}>
+          <p
+            className={cn(
+              "text-xs sm:text-sm font-semibold max-w-xl",
+              isCreso
+                ? "text-[#6B7280]"
+                : lightHeader
+                ? "text-d2-muted"
+                : "text-white/90"
+            )}
+          >
             {subtitle}
           </p>
         </div>
 
-        <div className="shrink-0 -mt-1 -mr-1">
+        <div className="shrink-0 -mt-1 -mr-1 relative z-10">
           {mascotKind === "home" ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src="/mascots/capy-couple-boba-new.png" alt="Capy dan Bara" className="h-20 w-20 object-contain sm:h-28 sm:w-28" />
@@ -510,7 +726,14 @@ export function CoralPageHeader({
 
       {/* Floating White Period & Filter Control Card inside Coral Banner */}
       {monthYear && onMonthChange && (
-        <div className="mt-4 sm:mt-5 rounded-2xl sm:rounded-3xl border-[2.5px] border-d2-dark bg-d2-cream p-2.5 sm:p-4 shadow-neo space-y-2.5">
+        <div
+          className={cn(
+            "mt-4 sm:mt-5 p-2.5 sm:p-4 space-y-2.5 relative z-10",
+            isCreso
+              ? "rounded-2xl border border-[#0B0B0D]/15 bg-[#F8F9FB]"
+              : "rounded-2xl sm:rounded-3xl border-[2.5px] border-d2-dark bg-d2-cream shadow-neo"
+          )}
+        >
           {/* Period Mode Pills (Bulan | Kuartal | Tahun | Custom/Semua) */}
           {onPeriodModeChange && (
             <div className="grid grid-cols-4 gap-1 sm:gap-1.5 rounded-2xl bg-white/80 p-1 border border-d2-dark/15">

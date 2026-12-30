@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { CoupleWorkspaceProvider } from "@/hooks/useCoupleWorkspace";
+import { DesignThemeProvider } from "@/hooks/useDesignTheme";
 import { LanguageProvider } from "@/hooks/useLanguage";
 import { NoteAlarmPopup } from "@/components/notes/NoteAlarmPopup";
 import { PwaRegister } from "@/components/ui/PwaRegister";
@@ -34,7 +35,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id">
+    <html lang="id" data-design-theme="classic">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -46,9 +47,11 @@ export default function RootLayout({
       <body className="font-sans bg-d2-cream text-d2-dark antialiased selection:bg-d2-lavender selection:text-d2-dark">
         <PwaRegister />
         <NoteAlarmPopup />
-        <LanguageProvider>
-          <CoupleWorkspaceProvider>{children}</CoupleWorkspaceProvider>
-        </LanguageProvider>
+        <DesignThemeProvider>
+          <LanguageProvider>
+            <CoupleWorkspaceProvider>{children}</CoupleWorkspaceProvider>
+          </LanguageProvider>
+        </DesignThemeProvider>
       </body>
     </html>
   );

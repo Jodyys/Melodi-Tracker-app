@@ -25,6 +25,7 @@ import { DeleteConfirmationModal } from "@/components/ui/DeleteConfirmationModal
 import { PwaInstallBanner } from "@/components/ui/PwaInstallBanner";
 import { WidgetPhotoSettingsCard } from "@/components/settings/WidgetPhotoSettingsCard";
 import { SecurityAndReminderCard } from "@/components/settings/SecurityAndReminderCard";
+import { DesignThemeSettingsCard } from "@/components/settings/DesignThemeSettingsCard";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
 import { useLanguage } from "@/hooks/useLanguage";
 import { AVATAR_PALETTE, cn } from "@/utils/cn";
@@ -142,6 +143,8 @@ export default function SettingsPage() {
             {errorMessage}
           </div>
         )}
+
+        <DesignThemeSettingsCard />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Personal Profile Editor */}

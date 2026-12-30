@@ -14,6 +14,14 @@
   --d2-butter: #E6F377;
   --d2-dark: #141414;
   --d2-white: #FFFFFF;
+  /* Creso Smart Wallet Theme Tokens */
+  --creso-lime: #CDFF00;
+  --creso-cobalt: #2219E3;
+  --creso-pink: #FF2B7A;
+  --creso-lavender: #A97BFF;
+  --creso-black: #0B0B0D;
+  --creso-surface: #FFFFFF;
+  --creso-muted: #6B7280;
 }
 
 html,
@@ -26,6 +34,30 @@ body {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: contain;
+}
+
+html[data-design-theme="creso"],
+html[data-design-theme="creso"] body {
+  background-color: #FFFFFF;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(11, 11, 13, 0.035) 0px,
+    rgba(11, 11, 13, 0.035) 1px,
+    transparent 1px,
+    transparent 14px
+  );
+  color: #0B0B0D;
+}
+
+.creso-pinstripe {
+  background-color: #FFFFFF;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(11, 11, 13, 0.035) 0px,
+    rgba(11, 11, 13, 0.035) 1px,
+    transparent 1px,
+    transparent 14px
+  );
 }
 
 button,
@@ -79,6 +111,19 @@ textarea:focus-visible,
 
 ::-webkit-scrollbar-thumb:hover {
   background: #5CE18B;
+}
+
+html[data-design-theme="creso"] ::-webkit-scrollbar-track {
+  background: #FFFFFF;
+}
+
+html[data-design-theme="creso"] ::-webkit-scrollbar-thumb {
+  background: #CDFF00;
+  border: 1.5px solid #0B0B0D;
+}
+
+html[data-design-theme="creso"] ::-webkit-scrollbar-thumb:hover {
+  background: #2219E3;
 }
 
 /* Capybara sticker animations */

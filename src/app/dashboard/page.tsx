@@ -22,7 +22,9 @@ import { DashboardBudgetWidget } from "@/components/dashboard/DashboardBudgetWid
 import { DashboardSavingsWidget } from "@/components/dashboard/DashboardSavingsWidget";
 import { DashboardRecentTransactions } from "@/components/dashboard/DashboardRecentTransactions";
 import { TodayExpenseMiniWidget } from "@/components/dashboard/TodayExpenseMiniWidget";
+import { CresoHeroWalletCard } from "@/components/dashboard/CresoHeroWalletCard";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
+import { useDesignTheme } from "@/hooks/useDesignTheme";
 import { useLanguage } from "@/hooks/useLanguage";
 import {
   buildDailyMonthSeries,
@@ -51,6 +53,7 @@ export default function DashboardPage() {
   } = useCoupleWorkspace();
 
   const { language, t } = useLanguage();
+  const { isCreso } = useDesignTheme();
   const [periodMode, setPeriodMode] = useState<PeriodFilterMode>("month");
   const [activeViewTab, setActiveViewTab] = useState<"cashflow" | "partners">(
     "cashflow"
@@ -315,27 +318,47 @@ export default function DashboardPage() {
           />
         ) : (
           <>
-            <div className="grid gap-3 lg:grid-cols-2">
-              {partnerBreakdowns.map((partner) => (
-                <section key={partner.userId} className="rounded-3xl border-[2.5px] border-d2-dark bg-white p-4 shadow-neo-sm sm:p-5">
-                  <h2 className="mb-3 font-display text-lg font-black">{partner.fullName}</h2>
-                  <div className="rounded-2xl border-2 border-d2-dark bg-d2-tosca p-3">
-                    <div className="text-xs font-black uppercase tracking-wide">Sisa Saldo</div>
-                    <div className="mt-1 font-display text-2xl font-black tabular-nums">{maskIDR(partner.netCashFlow)}</div>
-                  </div>
-                  <div className="mt-3 grid grid-cols-2 gap-3">
-                    <div className="rounded-2xl border-2 border-d2-dark bg-d2-mint p-3">
-                      <div className="text-xs font-black">Pemasukan</div>
-                      <div className="mt-1 font-display text-sm font-black tabular-nums sm:text-lg">{maskIDR(partner.incomePaid)}</div>
+            {isCreso ? (
+              <CresoHeroWalletCard
+                userName={profile?.full_name || "Melodi User"}
+                coupleName={couple.name}
+                totalNetFormatted={maskIDR(combined.netCashFlow)}
+                totalIncomeFormatted={maskIDR(combined.totalIncome)}
+                totalExpenseFormatted={maskIDR(combined.totalExpenses)}
+                isPrivacyMode={isPrivacyMode}
+                onTogglePrivacy={togglePrivacyMode}
+                partners={partnerBreakdowns.map((p) => ({
+                  userId: p.userId,
+                  fullName: p.fullName,
+                  netFormatted: maskIDR(p.netCashFlow),
+                  incomeFormatted: maskIDR(p.incomePaid),
+                  expenseFormatted: maskIDR(p.expensePaid),
+                }))}
+                language={language}
+              />
+            ) : (
+              <div className="grid gap-3 lg:grid-cols-2">
+                {partnerBreakdowns.map((partner) => (
+                  <section key={partner.userId} className="rounded-3xl border-[2.5px] border-d2-dark bg-white p-4 shadow-neo-sm sm:p-5">
+                    <h2 className="mb-3 font-display text-lg font-black">{partner.fullName}</h2>
+                    <div className="rounded-2xl border-2 border-d2-dark bg-d2-tosca p-3">
+                      <div className="text-xs font-black uppercase tracking-wide">Sisa Saldo</div>
+                      <div className="mt-1 font-display text-2xl font-black tabular-nums">{maskIDR(partner.netCashFlow)}</div>
                     </div>
-                    <div className="rounded-2xl border-2 border-d2-dark bg-d2-coral-light p-3">
-                      <div className="text-xs font-black">Pengeluaran</div>
-                      <div className="mt-1 font-display text-sm font-black tabular-nums sm:text-lg">{maskIDR(partner.expensePaid)}</div>
+                    <div className="mt-3 grid grid-cols-2 gap-3">
+                      <div className="rounded-2xl border-2 border-d2-dark bg-d2-mint p-3">
+                        <div className="text-xs font-black">Pemasukan</div>
+                        <div className="mt-1 font-display text-sm font-black tabular-nums sm:text-lg">{maskIDR(partner.incomePaid)}</div>
+                      </div>
+                      <div className="rounded-2xl border-2 border-d2-dark bg-d2-coral-light p-3">
+                        <div className="text-xs font-black">Pengeluaran</div>
+                        <div className="mt-1 font-display text-sm font-black tabular-nums sm:text-lg">{maskIDR(partner.expensePaid)}</div>
+                      </div>
                     </div>
-                  </div>
-                </section>
-              ))}
-            </div>
+                  </section>
+                ))}
+              </div>
+            )}
 
             <TodayExpenseMiniWidget
               transactions={transactions.filter((tx) => tx.paid_by === profile?.id)}

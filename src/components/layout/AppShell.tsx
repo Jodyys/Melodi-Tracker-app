@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   Menu,
   LogOut,
+  Palette,
   PiggyBank,
   Plus,
   Radio,
@@ -20,6 +21,7 @@ import {
   StickyNote,
   Target,
   UserPlus,
+  Wallet,
   X,
 } from "lucide-react";
 import {
@@ -31,6 +33,7 @@ import { CapyLoadingScreen } from "@/components/ui/CapyLoadingScreen";
 import { CapyNavIcon } from "@/components/ui/CapyNavIcon";
 import { AppLockOverlay } from "@/components/ui/AppLockOverlay";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
+import { useDesignTheme } from "@/hooks/useDesignTheme";
 import { useLanguage } from "@/hooks/useLanguage";
 import { cn } from "@/utils/cn";
 
@@ -39,6 +42,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { language, toggleLanguage, t } = useLanguage();
+  const { isCreso, toggleTheme } = useDesignTheme();
   const {
     profile,
     couple,
@@ -128,11 +132,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-d2-cream text-d2-dark flex flex-col lg:flex-row overflow-x-hidden">
+    <div
+      className={cn(
+        "min-h-[100dvh] flex flex-col lg:flex-row overflow-x-hidden",
+        isCreso
+          ? "creso-pinstripe text-[#0B0B0D]"
+          : "bg-d2-cream text-d2-dark"
+      )}
+    >
       <AppLockOverlay onSignOut={handleLogout} />
       {/* DESKTOP SIDEBAR */}
-      <aside className="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 border-r-[2.5px] border-d2-dark bg-white z-30">
-        <div className="p-6 border-b-[2.5px] border-d2-dark bg-d2-cream">
+      <aside
+        className={cn(
+          "hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 bg-white z-30",
+          isCreso
+            ? "border-r border-[#0B0B0D]/12"
+            : "border-r-[2.5px] border-d2-dark"
+        )}
+      >
+        <div
+          className={cn(
+            "p-6",
+            isCreso
+              ? "border-b border-[#0B0B0D]/10 bg-white"
+              : "border-b-[2.5px] border-d2-dark bg-d2-cream"
+          )}
+        >
           <Link href="/dashboard">
             <BrandLogo size="md" />
           </Link>
@@ -141,22 +166,41 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Couple Status Card */}
         <div className="px-5 pt-5">
           {couple ? (
-            <div className="rounded-3xl border-[2.5px] border-d2-dark bg-d2-lavender p-4 shadow-neo-sm">
+            <div
+              className={cn(
+                "rounded-3xl p-4",
+                isCreso
+                  ? "border-[1.5px] border-[#0B0B0D] bg-[#CDFF00] shadow-[0_6px_18px_rgba(11,11,13,0.08)]"
+                  : "border-[2.5px] border-d2-dark bg-d2-lavender shadow-neo-sm"
+              )}
+            >
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-d2-mint px-2.5 py-0.5 text-[11px] font-extrabold text-d2-dark border-2 border-d2-dark">
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold",
+                    isCreso
+                      ? "bg-[#0B0B0D] text-white"
+                      : "bg-d2-mint text-d2-dark border-2 border-d2-dark"
+                  )}
+                >
                   <HeartHandshake size={12} />
                   {members.length === 2 ? t.coupleTerhubung : "1/2 Partner"}
                 </span>
                 <span
                   title={`Realtime: ${realtimeStatus}`}
-                  className="inline-flex items-center gap-1.5 text-[10px] font-black px-2.5 py-0.5 rounded-full border-2 border-d2-dark bg-[#FF4D4D] text-white shadow-neo-sm"
+                  className={cn(
+                    "inline-flex items-center gap-1.5 text-[10px] font-black px-2.5 py-0.5 rounded-full text-white",
+                    isCreso
+                      ? "bg-[#FF2B7A]"
+                      : "border-2 border-d2-dark bg-[#FF4D4D] shadow-neo-sm"
+                  )}
                 >
                   <span className="inline-flex rounded-full h-2 w-2 bg-white" />
                   <span>{t.live}</span>
                 </span>
               </div>
 
-              <p className="mt-2.5 font-display text-base font-black text-d2-dark truncate">
+              <p className="mt-2.5 font-display text-base font-black text-[#0B0B0D] truncate">
                 {couple.name}
               </p>
 
@@ -185,7 +229,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           ) : (
             <Link
               href="/invite"
-              className="block rounded-3xl border-[2.5px] border-dashed border-d2-dark bg-d2-butter p-4 shadow-neo-sm transition hover:-translate-y-0.5"
+              className={cn(
+                "block rounded-3xl p-4 transition hover:-translate-y-0.5",
+                isCreso
+                  ? "border-[1.5px] border-dashed border-[#0B0B0D] bg-[#CDFF00]/60"
+                  : "border-[2.5px] border-dashed border-d2-dark bg-d2-butter shadow-neo-sm"
+              )}
             >
               <div className="flex items-center gap-2 font-display text-sm font-black text-d2-dark">
                 <Sparkles size={16} />
@@ -203,7 +252,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="px-4 pt-4">
           <Link
             href="/transactions/new"
-            className="flex w-full items-center gap-3 rounded-2xl border-[2.5px] border-d2-dark bg-d2-coral py-3 px-4 font-display text-sm font-black text-white shadow-neo-sm transition hover:-translate-y-0.5 hover:bg-d2-coral-dark active:translate-y-0"
+            className={cn(
+              "flex w-full items-center gap-3 rounded-2xl py-3 px-4 font-display text-sm font-black transition hover:-translate-y-0.5 active:translate-y-0",
+              isCreso
+                ? "border-[1.5px] border-[#0B0B0D] bg-[#0B0B0D] text-[#CDFF00] shadow-[0_6px_16px_rgba(11,11,13,0.14)] hover:bg-[#1A1A20]"
+                : "border-[2.5px] border-d2-dark bg-d2-coral text-white shadow-neo-sm hover:bg-d2-coral-dark"
+            )}
           >
             <Plus size={18} strokeWidth={2.8} />
             <span>{t.catatBtn}</span>
@@ -216,6 +270,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             const isActive =
               pathname === item.href ||
               (item.href !== "/dashboard" && pathname.startsWith(item.href));
+            const NavIcon = item.icon;
 
             return (
               <Link
@@ -224,25 +279,41 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 prefetch={true}
                 className={cn(
                   "group flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-extrabold transition active:scale-95 touch-manipulation select-none",
-                  isActive
+                  isCreso
+                    ? isActive
+                      ? "bg-[#2219E3] text-white shadow-[0_6px_16px_rgba(34,25,227,0.28)]"
+                      : "text-[#4B5563] hover:bg-[#F5F6F8] hover:text-[#0B0B0D]"
+                    : isActive
                     ? "border-[2.5px] border-d2-dark bg-d2-tosca-light text-d2-dark shadow-neo-sm"
                     : "border-2 border-transparent text-d2-muted hover:border-d2-dark/30 hover:bg-d2-cream hover:text-d2-dark"
                 )}
               >
-                {/* Capy Sticker Icon Badge */}
-                <div
-                  className={cn(
-                    "flex h-9 w-9 items-center justify-center rounded-xl border-2 border-d2-dark shrink-0 overflow-hidden transition-all duration-200 group-hover:scale-105 group-hover:rotate-3",
-                    isActive
-                      ? "bg-white shadow-neo-sm"
-                      : "bg-white/80 group-hover:bg-white"
-                  )}
-                >
-                  {"capyKind" in item && item.capyKind ? <CapyNavIcon kind={item.capyKind} className="h-7 w-7" /> : (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={item.capySrc} alt={item.capyAlt} draggable={false} className="h-7 w-7 object-contain select-none" />
-                  )}
-                </div>
+                {isCreso ? (
+                  <div
+                    className={cn(
+                      "flex h-9 w-9 items-center justify-center rounded-xl shrink-0 transition-all",
+                      isActive
+                        ? "bg-white/15 text-white"
+                        : "bg-[#F5F6F8] text-[#0B0B0D] group-hover:bg-[#CDFF00]/60"
+                    )}
+                  >
+                    <NavIcon size={18} strokeWidth={2.2} />
+                  </div>
+                ) : (
+                  <div
+                    className={cn(
+                      "flex h-9 w-9 items-center justify-center rounded-xl border-2 border-d2-dark shrink-0 overflow-hidden transition-all duration-200 group-hover:scale-105 group-hover:rotate-3",
+                      isActive
+                        ? "bg-white shadow-neo-sm"
+                        : "bg-white/80 group-hover:bg-white"
+                    )}
+                  >
+                    {"capyKind" in item && item.capyKind ? <CapyNavIcon kind={item.capyKind} className="h-7 w-7" /> : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={item.capySrc} alt={item.capyAlt} draggable={false} className="h-7 w-7 object-contain select-none" />
+                    )}
+                  </div>
+                )}
                 <span className="truncate">{item.label}</span>
               </Link>
             );
@@ -250,7 +321,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         {/* User Footer */}
-        <div className="p-4 border-t-[2.5px] border-d2-dark bg-d2-cream">
+        <div
+          className={cn(
+            "p-4",
+            isCreso
+              ? "border-t border-[#0B0B0D]/10 bg-white"
+              : "border-t-[2.5px] border-d2-dark bg-d2-cream"
+          )}
+        >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               <PartnerAvatar profile={profile} size="sm" />
@@ -278,7 +356,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* MAIN CONTENT AREA */}
       <div className="flex-1 lg:pl-72 flex flex-col min-h-[100dvh] pb-28 lg:pb-12 min-w-0">
         {/* TOP HEADER (Mobile & Desktop) */}
-        <header className="sticky top-0 z-20 border-b-[2.5px] border-d2-dark bg-d2-cream lg:bg-d2-cream/95 lg:backdrop-blur-md px-3 py-2.5 sm:px-6 lg:px-8">
+        <header
+          className={cn(
+            "sticky top-0 z-20 px-3 py-2.5 sm:px-6 lg:px-8",
+            isCreso
+              ? "border-b border-[#0B0B0D]/10 bg-white/95 backdrop-blur-md"
+              : "border-b-[2.5px] border-d2-dark bg-d2-cream lg:bg-d2-cream/95 lg:backdrop-blur-md"
+          )}
+        >
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-2">
             <div className="flex items-center gap-2 lg:hidden min-w-0">
               <Link href="/dashboard" className="shrink-0">
@@ -303,12 +388,39 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </span>
               )}
 
+              {/* Quick Design Theme Switcher (Classic <-> Creso) */}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                title={
+                  isCreso
+                    ? "Ganti ke desain Melodi Classic"
+                    : "Ganti ke desain Creso Smart Wallet"
+                }
+                className={cn(
+                  "inline-flex items-center justify-center gap-1.5 rounded-full h-11 px-3 lg:h-auto lg:py-1 text-xs font-black transition active:scale-95",
+                  isCreso
+                    ? "border-[1.5px] border-[#0B0B0D] bg-[#CDFF00] text-[#0B0B0D] hover:bg-[#BEEB00]"
+                    : "border-2 border-d2-dark bg-white text-d2-dark shadow-neo-sm hover:bg-d2-lavender"
+                )}
+              >
+                <Palette size={14} />
+                <span className="hidden sm:inline">
+                  {isCreso ? "Creso" : "Classic"}
+                </span>
+              </button>
+
               {/* Language Switcher Pill */}
               <button
                 type="button"
                 onClick={toggleLanguage}
                 title={language === "id" ? "Switch to English" : "Ganti ke Bahasa Indonesia"}
-                className="hidden lg:inline-flex items-center justify-center gap-1 rounded-full border-2 border-d2-dark bg-white px-2.5 py-1 text-xs font-black text-d2-dark shadow-neo-sm hover:bg-d2-butter transition active:translate-y-0.5"
+                className={cn(
+                  "hidden lg:inline-flex items-center justify-center gap-1 rounded-full px-2.5 py-1 text-xs font-black transition active:translate-y-0.5",
+                  isCreso
+                    ? "border border-[#0B0B0D]/15 bg-white text-[#0B0B0D] hover:bg-[#F5F6F8]"
+                    : "border-2 border-d2-dark bg-white text-d2-dark shadow-neo-sm hover:bg-d2-butter"
+                )}
               >
                 <span>{language === "id" ? "🇮🇩 ID" : "🇬🇧 EN"}</span>
               </button>
@@ -323,10 +435,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     : "Sensor nominal saldo (Mode Privasi)"
                 }
                 className={cn(
-                  "inline-flex items-center justify-center gap-1.5 rounded-full border-2 border-d2-dark h-11 w-11 lg:h-auto lg:w-auto lg:px-3 lg:py-1 text-xs font-extrabold transition shadow-neo-sm",
-                  isPrivacyMode
-                    ? "bg-d2-butter text-d2-dark"
-                    : "bg-white text-d2-dark hover:bg-d2-butter"
+                  "inline-flex items-center justify-center gap-1.5 rounded-full h-11 w-11 lg:h-auto lg:w-auto lg:px-3 lg:py-1 text-xs font-extrabold transition",
+                  isCreso
+                    ? isPrivacyMode
+                      ? "border-[1.5px] border-[#0B0B0D] bg-[#CDFF00] text-[#0B0B0D]"
+                      : "border border-[#0B0B0D]/15 bg-white text-[#0B0B0D] hover:bg-[#F5F6F8]"
+                    : cn(
+                        "border-2 border-d2-dark shadow-neo-sm",
+                        isPrivacyMode
+                          ? "bg-d2-butter text-d2-dark"
+                          : "bg-white text-d2-dark hover:bg-d2-butter"
+                      )
                 )}
               >
                 {isPrivacyMode ? <EyeOff size={14} /> : <Eye size={14} />}
@@ -339,7 +458,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   href="/invite"
                   title="Ruang Pasangan & Kode Undangan"
-                  className="hidden lg:inline-flex items-center gap-1.5 rounded-full border-2 border-d2-dark bg-white px-2 py-1 sm:px-3 text-xs font-extrabold text-d2-dark shadow-neo-sm"
+                  className={cn(
+                    "hidden lg:inline-flex items-center gap-1.5 rounded-full px-2 py-1 sm:px-3 text-xs font-extrabold",
+                    isCreso
+                      ? "border border-[#0B0B0D]/15 bg-white text-[#0B0B0D]"
+                      : "border-2 border-d2-dark bg-white text-d2-dark shadow-neo-sm"
+                  )}
                 >
                   <div className="flex -space-x-1.5">
                     <PartnerAvatar profile={profile} size="xs" />
@@ -357,15 +481,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </Link>
               ) : null}
               <Link href="/notes" title={language === "id" ? "Catatan" : "Notes"}
-                className="hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-xl border-2 border-d2-dark bg-d2-butter">
+                className={cn(
+                  "hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-xl",
+                  isCreso
+                    ? "border border-[#0B0B0D]/15 bg-[#F5F6F8] text-[#0B0B0D] hover:bg-[#CDFF00]"
+                    : "border-2 border-d2-dark bg-d2-butter"
+                )}>
                 <StickyNote size={15} />
               </Link>
               <button type="button" aria-haspopup="dialog" onClick={() => mobileMenu.current?.showModal()}
-                className="inline-flex lg:hidden h-11 items-center gap-2 rounded-xl border-2 border-d2-dark bg-white px-3 text-sm font-bold">
+                className={cn(
+                  "inline-flex lg:hidden h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold",
+                  isCreso
+                    ? "border border-[#0B0B0D]/15 bg-white text-[#0B0B0D]"
+                    : "border-2 border-d2-dark bg-white"
+                )}>
                 <Menu size={18} /> Menu
               </button>
               <dialog ref={mobileMenu} aria-labelledby="mobile-menu-title"
-                className="m-auto w-[min(90vw,24rem)] rounded-2xl border-2 border-d2-dark bg-d2-cream p-4 text-d2-dark backdrop:bg-black/40"
+                className={cn(
+                  "m-auto w-[min(90vw,24rem)] rounded-3xl p-4 backdrop:bg-black/40",
+                  isCreso
+                    ? "border-[1.5px] border-[#0B0B0D] bg-white text-[#0B0B0D]"
+                    : "border-2 border-d2-dark bg-d2-cream text-d2-dark"
+                )}
                 onClick={event => { if (event.target === event.currentTarget) mobileMenu.current?.close(); }}>
                 <div className="flex items-center justify-between">
                   <h2 id="mobile-menu-title" className="font-display text-lg font-bold">Menu</h2>
@@ -382,6 +521,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <Link key={href} href={href} onClick={() => mobileMenu.current?.close()}
                       className="flex min-h-12 items-center gap-3 px-2 font-semibold"><Icon size={18} />{label}</Link>
                   ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      toggleTheme();
+                      mobileMenu.current?.close();
+                    }}
+                    className="flex min-h-12 w-full items-center gap-3 px-2 font-semibold text-left"
+                  >
+                    <Palette size={18} />
+                    <span>
+                      {isCreso
+                        ? "Gaya Desain: Creso Smart Wallet (Ubah ke Classic)"
+                        : "Gaya Desain: Melodi Classic (Ubah ke Creso)"}
+                    </span>
+                  </button>
                   <button type="button" onClick={toggleLanguage} className="min-h-12 w-full text-left px-2 font-semibold">
                     {language === "id" ? "Bahasa: Indonesia (ID / EN)" : "Language: English (ID / EN)"}
                   </button>
@@ -397,113 +551,198 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </main>
       </div>
 
-      {/* MOBILE BOTTOM NAVIGATION — Kawaii Neobrutalist 5-Tab Bar */}
-      <nav className="fixed bottom-0 inset-x-0 z-30 border-t-[2.5px] border-d2-dark bg-white px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden shadow-[0_-4px_0_#141414]">
-        <div className="grid grid-cols-5 gap-1 items-center max-w-md mx-auto">
-          <Link
-            href="/dashboard"
-            prefetch={true}
-            className={cn(
-              "flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-extrabold transition active:scale-90 touch-manipulation select-none",
-              pathname === "/dashboard"
-                ? "text-d2-dark font-black"
-                : "text-d2-muted hover:text-d2-dark"
-            )}
-          >
-            <CapyNavIcon kind="home" className={pathname === "/dashboard" ? "scale-110" : ""} />
-            <span
+      {/* MOBILE BOTTOM NAVIGATION */}
+      {isCreso ? (
+        /* CRESO FLOATING COBALT-BLUE PILL BOTTOM BAR */
+        <nav className="fixed bottom-3 inset-x-0 z-30 px-4 pb-[env(safe-area-inset-bottom)] lg:hidden pointer-events-none">
+          <div className="pointer-events-auto mx-auto flex max-w-sm items-center justify-between rounded-full bg-[#2219E3] px-4 py-2.5 text-white shadow-[0_14px_32px_rgba(34,25,227,0.38)]">
+            <Link
+              href="/dashboard"
+              prefetch={true}
+              aria-label={t.bottomHome}
               className={cn(
-                "mt-0.5 leading-tight",
-                pathname === "/dashboard" && "underline decoration-2"
+                "relative flex h-11 w-11 items-center justify-center rounded-full transition active:scale-90",
+                pathname === "/dashboard"
+                  ? "bg-white/15 text-[#CDFF00]"
+                  : "text-white/80 hover:text-white"
               )}
             >
-              {t.bottomHome}
-            </span>
-          </Link>
+              <Wallet size={21} strokeWidth={2.1} />
+              {pathname === "/dashboard" && (
+                <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#FF2B7A]" />
+              )}
+            </Link>
 
-          <Link
-            href="/budget"
-            prefetch={true}
-            className={cn(
-              "flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-extrabold transition active:scale-90 touch-manipulation select-none",
-              pathname.startsWith("/budget") || pathname.startsWith("/savings")
-                ? "text-d2-dark font-black"
-                : "text-d2-muted hover:text-d2-dark"
-            )}
-          >
-            <CapyNavIcon kind="budget" className={pathname.startsWith("/budget") || pathname.startsWith("/savings") ? "scale-110" : ""} />
-            <span
+            <Link
+              href="/budget"
+              prefetch={true}
+              aria-label={t.bottomBudget}
               className={cn(
-                "mt-0.5 leading-tight",
-                (pathname.startsWith("/budget") ||
-                  pathname.startsWith("/savings")) &&
-                  "underline decoration-2"
+                "relative flex h-11 w-11 items-center justify-center rounded-full transition active:scale-90",
+                pathname.startsWith("/budget") || pathname.startsWith("/savings")
+                  ? "bg-white/15 text-[#CDFF00]"
+                  : "text-white/80 hover:text-white"
               )}
             >
-              {t.bottomBudget}
-            </span>
-          </Link>
+              <Target size={21} strokeWidth={2.1} />
+              {(pathname.startsWith("/budget") || pathname.startsWith("/savings")) && (
+                <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#FF2B7A]" />
+              )}
+            </Link>
 
-          <Link
-            href="/transactions/new"
-            prefetch={true}
-            className="flex flex-col items-center justify-center -mt-5 active:scale-95 touch-manipulation select-none"
-          >
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-[2.5px] border-d2-dark bg-d2-tosca text-d2-dark shadow-neo-sm transition active:translate-y-0.5">
-              <Plus size={24} strokeWidth={3} />
-            </div>
-            <span className="mt-1 text-[10px] font-black text-d2-dark">
-              {t.bottomCatat}
-            </span>
-          </Link>
+            <Link
+              href="/transactions/new"
+              prefetch={true}
+              aria-label={t.bottomCatat}
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-[#CDFF00] text-[#0B0B0D] border-[1.5px] border-[#0B0B0D] shadow-md transition active:scale-90"
+            >
+              <Plus size={22} strokeWidth={2.8} />
+            </Link>
 
-          <Link
-            href="/transactions"
-            prefetch={true}
-            className={cn(
-              "flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-extrabold transition active:scale-90 touch-manipulation select-none",
-              pathname.startsWith("/transactions") &&
-                pathname !== "/transactions/new"
-                ? "text-d2-dark font-black"
-                : "text-d2-muted hover:text-d2-dark"
-            )}
-          >
-            <CapyNavIcon kind="transactions" className={pathname.startsWith("/transactions") && pathname !== "/transactions/new" ? "scale-110" : ""} />
-            <span
+            <Link
+              href="/transactions"
+              prefetch={true}
+              aria-label={t.bottomTransaksi}
               className={cn(
-                "mt-0.5 leading-tight",
+                "relative flex h-11 w-11 items-center justify-center rounded-full transition active:scale-90",
+                pathname.startsWith("/transactions") && pathname !== "/transactions/new"
+                  ? "bg-white/15 text-[#CDFF00]"
+                  : "text-white/80 hover:text-white"
+              )}
+            >
+              <ArrowLeftRight size={21} strokeWidth={2.1} />
+              {pathname.startsWith("/transactions") && pathname !== "/transactions/new" && (
+                <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#FF2B7A]" />
+              )}
+            </Link>
+
+            <Link
+              href="/statistics"
+              prefetch={true}
+              aria-label={t.bottomReport}
+              className={cn(
+                "relative flex h-11 w-11 items-center justify-center rounded-full transition active:scale-90",
+                pathname.startsWith("/statistics")
+                  ? "bg-white/15 text-[#CDFF00]"
+                  : "text-white/80 hover:text-white"
+              )}
+            >
+              <BarChart3 size={21} strokeWidth={2.1} />
+              {pathname.startsWith("/statistics") && (
+                <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#FF2B7A]" />
+              )}
+            </Link>
+          </div>
+        </nav>
+      ) : (
+        /* CLASSIC KAWAII NEOBRUTALIST 5-TAB BAR */
+        <nav className="fixed bottom-0 inset-x-0 z-30 border-t-[2.5px] border-d2-dark bg-white px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden shadow-[0_-4px_0_#141414]">
+          <div className="grid grid-cols-5 gap-1 items-center max-w-md mx-auto">
+            <Link
+              href="/dashboard"
+              prefetch={true}
+              className={cn(
+                "flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-extrabold transition active:scale-90 touch-manipulation select-none",
+                pathname === "/dashboard"
+                  ? "text-d2-dark font-black"
+                  : "text-d2-muted hover:text-d2-dark"
+              )}
+            >
+              <CapyNavIcon kind="home" className={pathname === "/dashboard" ? "scale-110" : ""} />
+              <span
+                className={cn(
+                  "mt-0.5 leading-tight",
+                  pathname === "/dashboard" && "underline decoration-2"
+                )}
+              >
+                {t.bottomHome}
+              </span>
+            </Link>
+
+            <Link
+              href="/budget"
+              prefetch={true}
+              className={cn(
+                "flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-extrabold transition active:scale-90 touch-manipulation select-none",
+                pathname.startsWith("/budget") || pathname.startsWith("/savings")
+                  ? "text-d2-dark font-black"
+                  : "text-d2-muted hover:text-d2-dark"
+              )}
+            >
+              <CapyNavIcon kind="budget" className={pathname.startsWith("/budget") || pathname.startsWith("/savings") ? "scale-110" : ""} />
+              <span
+                className={cn(
+                  "mt-0.5 leading-tight",
+                  (pathname.startsWith("/budget") ||
+                    pathname.startsWith("/savings")) &&
+                    "underline decoration-2"
+                )}
+              >
+                {t.bottomBudget}
+              </span>
+            </Link>
+
+            <Link
+              href="/transactions/new"
+              prefetch={true}
+              className="flex flex-col items-center justify-center -mt-5 active:scale-95 touch-manipulation select-none"
+            >
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-[2.5px] border-d2-dark bg-d2-tosca text-d2-dark shadow-neo-sm transition active:translate-y-0.5">
+                <Plus size={24} strokeWidth={3} />
+              </div>
+              <span className="mt-1 text-[10px] font-black text-d2-dark">
+                {t.bottomCatat}
+              </span>
+            </Link>
+
+            <Link
+              href="/transactions"
+              prefetch={true}
+              className={cn(
+                "flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-extrabold transition active:scale-90 touch-manipulation select-none",
                 pathname.startsWith("/transactions") &&
-                  pathname !== "/transactions/new" &&
-                  "underline decoration-2"
+                  pathname !== "/transactions/new"
+                  ? "text-d2-dark font-black"
+                  : "text-d2-muted hover:text-d2-dark"
               )}
             >
-              {t.bottomTransaksi}
-            </span>
-          </Link>
+              <CapyNavIcon kind="transactions" className={pathname.startsWith("/transactions") && pathname !== "/transactions/new" ? "scale-110" : ""} />
+              <span
+                className={cn(
+                  "mt-0.5 leading-tight",
+                  pathname.startsWith("/transactions") &&
+                    pathname !== "/transactions/new" &&
+                    "underline decoration-2"
+                )}
+              >
+                {t.bottomTransaksi}
+              </span>
+            </Link>
 
-          <Link
-            href="/statistics"
-            prefetch={true}
-            className={cn(
-              "flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-extrabold transition active:scale-90 touch-manipulation select-none",
-              pathname.startsWith("/statistics")
-                ? "text-d2-dark font-black"
-                : "text-d2-muted hover:text-d2-dark"
-            )}
-          >
-            <CapyNavIcon kind="report" className={pathname.startsWith("/statistics") ? "scale-110" : ""} />
-            <span
+            <Link
+              href="/statistics"
+              prefetch={true}
               className={cn(
-                "mt-0.5 leading-tight",
-                pathname.startsWith("/statistics") &&
-                  "underline decoration-2"
+                "flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-extrabold transition active:scale-90 touch-manipulation select-none",
+                pathname.startsWith("/statistics")
+                  ? "text-d2-dark font-black"
+                  : "text-d2-muted hover:text-d2-dark"
               )}
             >
-              {t.bottomReport}
-            </span>
-          </Link>
-        </div>
-      </nav>
+              <CapyNavIcon kind="report" className={pathname.startsWith("/statistics") ? "scale-110" : ""} />
+              <span
+                className={cn(
+                  "mt-0.5 leading-tight",
+                  pathname.startsWith("/statistics") &&
+                    "underline decoration-2"
+                )}
+              >
+                {t.bottomReport}
+              </span>
+            </Link>
+          </div>
+        </nav>
+      )}
 
       {/* FLOATING TOAST NOTIFICATION */}
       {toast && (
