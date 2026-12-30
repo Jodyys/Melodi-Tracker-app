@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import {
   ArrowDownLeft,
+  ArrowLeftRight,
   ArrowUpRight,
   BarChart3,
   Check,
@@ -11,44 +12,35 @@ import {
   EyeOff,
   PiggyBank,
   Plus,
+  StickyNote,
   Target,
   Wallet,
 } from "lucide-react";
 
-interface PartnerQuickItem {
-  userId: string;
-  fullName: string;
-  netFormatted: string;
-  incomeFormatted: string;
-  expenseFormatted: string;
-}
-
 interface CresoHeroWalletCardProps {
   userName: string;
   coupleName?: string;
-  totalNetFormatted: string;
-  totalIncomeFormatted: string;
-  totalExpenseFormatted: string;
+  personalNetFormatted: string;
+  personalIncomeFormatted: string;
+  personalExpenseFormatted: string;
   isPrivacyMode: boolean;
   onTogglePrivacy: () => void;
-  partners: PartnerQuickItem[];
   language: "id" | "en";
 }
 
 export function CresoHeroWalletCard({
   userName,
   coupleName,
-  totalNetFormatted,
-  totalIncomeFormatted,
-  totalExpenseFormatted,
+  personalNetFormatted,
+  personalIncomeFormatted,
+  personalExpenseFormatted,
   isPrivacyMode,
   onTogglePrivacy,
-  partners,
   language,
 }: CresoHeroWalletCardProps) {
   return (
     <div className="space-y-5">
-      {/* CRESO SPLIT GEOMETRIC HERO WALLET CARD */}
+      {/* MELODI NEO SPLIT GEOMETRIC HERO WALLET CARD */}
       <div className="relative overflow-hidden rounded-[28px] border-[1.5px] border-[#0B0B0D] bg-white shadow-[0_12px_32px_rgba(11,11,13,0.08)]">
         {/* Top White Greeting Section */}
         <div className="relative flex items-center justify-between px-5 pt-5 pb-4 sm:px-7 sm:pt-6">
@@ -71,15 +63,22 @@ export function CresoHeroWalletCard({
             )}
           </div>
 
-          {/* Right Diagonal Lilac-Purple Accent */}
+          {/* Right Diagonal Lilac-Purple Accent + Capybara Mascot */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute right-0 top-0 bottom-0 w-24 sm:w-36 bg-[#A97BFF] border-l-[1.5px] border-[#0B0B0D]"
+            className="pointer-events-none absolute right-0 top-0 bottom-0 w-28 sm:w-40 bg-[#A97BFF] border-l-[1.5px] border-[#0B0B0D]"
             style={{ clipPath: "polygon(28% 0, 100% 0, 100% 100%, 0% 100%)" }}
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/mascots/capy-boba-sip.png"
+            alt="Maskot Capybara"
+            draggable={false}
+            className="relative z-10 h-14 w-14 sm:h-16 sm:w-16 object-contain drop-shadow-sm select-none"
           />
         </div>
 
-        {/* Bottom Electric Acid-Lime Balance Section */}
+        {/* Bottom Electric Acid-Lime Personal Balance Section */}
         <div className="relative border-t-[1.5px] border-[#0B0B0D] bg-[#CDFF00] px-5 py-5 sm:px-7 sm:py-6">
           {/* Right Black Geometric Slice */}
           <div
@@ -103,11 +102,11 @@ export function CresoHeroWalletCard({
 
               <div className="min-w-0">
                 <p className="text-xs font-bold text-[#0B0B0D]/75">
-                  {language === "en" ? "Total Assets" : "Total Saldo Bersama"}
+                  {language === "en" ? "Your Balance" : "Saldo Kamu"}
                 </p>
                 <div className="mt-0.5 flex items-center gap-2">
                   <p className="font-display text-2xl sm:text-3xl font-black text-[#0B0B0D] tabular-nums truncate">
-                    {totalNetFormatted}
+                    {personalNetFormatted}
                   </p>
                   <button
                     type="button"
@@ -139,52 +138,34 @@ export function CresoHeroWalletCard({
         </div>
       </div>
 
-      {/* CRESO CIRCULAR QUICK ACTIONS ROW (Like + Add, ETH, BNB, USDT) */}
+      {/* NEO CIRCULAR QUICK FEATURE SHORTCUTS ROW */}
       <div className="flex items-start gap-3 sm:gap-4 overflow-x-auto pb-1">
         <Link
           href="/transactions/new"
           className="group flex flex-col items-center gap-1.5 shrink-0 w-16"
         >
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#F3F4F6] border border-[#0B0B0D]/15 text-[#0B0B0D] transition group-hover:bg-[#CDFF00] group-hover:border-[#0B0B0D]">
-            <Plus size={22} strokeWidth={2.2} />
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#CDFF00] border-[1.5px] border-[#0B0B0D] text-[#0B0B0D] transition group-hover:scale-105">
+            <Plus size={22} strokeWidth={2.6} />
           </div>
           <span className="text-xs font-bold text-[#0B0B0D]">
             {language === "en" ? "Add" : "Catat"}
           </span>
         </Link>
 
-        {partners.map((partner, idx) => (
-          <Link
-            key={partner.userId}
-            href="/transactions"
-            className="group flex flex-col items-center gap-1.5 shrink-0 min-w-[74px]"
-          >
-            <div
-              className={
-                idx === 0
-                  ? "relative flex h-14 w-14 items-center justify-center rounded-full bg-white border-[1.5px] border-[#0B0B0D] shadow-sm"
-                  : "relative flex h-14 w-14 items-center justify-center rounded-full bg-[#F8F9FB] border border-[#0B0B0D]/15"
-              }
-            >
-              <span className="font-display text-sm font-black text-[#0B0B0D]">
-                {partner.fullName.slice(0, 2).toUpperCase()}
-              </span>
-              {idx === 0 && (
-                <span className="absolute -top-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#0B0B0D] text-white">
-                  <Check size={11} strokeWidth={3} />
-                </span>
-              )}
-            </div>
-            <div className="text-center">
-              <p className="text-xs font-bold text-[#0B0B0D] truncate max-w-[78px]">
-                {partner.fullName.split(" ")[0]}
-              </p>
-              <p className="text-[10px] font-semibold text-[#6B7280] tabular-nums truncate max-w-[78px]">
-                {partner.netFormatted}
-              </p>
-            </div>
-          </Link>
-        ))}
+        <Link
+          href="/transactions"
+          className="group flex flex-col items-center gap-1.5 shrink-0 w-16"
+        >
+          <div className="relative flex h-14 w-14 items-center justify-center rounded-full bg-white border-[1.5px] border-[#0B0B0D] text-[#0B0B0D] shadow-sm transition group-hover:bg-[#F5F6F8]">
+            <ArrowLeftRight size={20} strokeWidth={2.2} />
+            <span className="absolute -top-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#0B0B0D] text-white">
+              <Check size={11} strokeWidth={3} />
+            </span>
+          </div>
+          <span className="text-xs font-bold text-[#0B0B0D]">
+            {language === "en" ? "History" : "Transaksi"}
+          </span>
+        </Link>
 
         <Link
           href="/budget"
@@ -209,6 +190,18 @@ export function CresoHeroWalletCard({
         </Link>
 
         <Link
+          href="/notes"
+          className="group flex flex-col items-center gap-1.5 shrink-0 w-16"
+        >
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#F8F9FB] border border-[#0B0B0D]/15 text-[#7C3AED] transition group-hover:border-[#0B0B0D]">
+            <StickyNote size={20} strokeWidth={2.2} />
+          </div>
+          <span className="text-xs font-bold text-[#0B0B0D]">
+            {language === "en" ? "Notes" : "Catatan"}
+          </span>
+        </Link>
+
+        <Link
           href="/statistics"
           className="group flex flex-col items-center gap-1.5 shrink-0 w-16"
         >
@@ -221,18 +214,18 @@ export function CresoHeroWalletCard({
         </Link>
       </div>
 
-      {/* CRESO TWO-TONE BLACK-HEADER STAT CARDS (Like Market Cap / NFT Cap) */}
+      {/* NEO TWO-TONE BLACK-HEADER PERSONAL STAT CARDS */}
       <div className="grid grid-cols-2 gap-3">
         <div className="overflow-hidden rounded-3xl border-[1.5px] border-[#0B0B0D]/15 bg-white shadow-[0_6px_20px_rgba(11,11,13,0.05)]">
           <div className="bg-[#0B0B0D] px-4 py-2.5 flex items-center justify-between">
             <span className="text-xs font-bold text-white">
-              {language === "en" ? "Total Income" : "Pemasukan"}
+              {language === "en" ? "Your Income" : "Pemasukan Kamu"}
             </span>
             <ArrowDownLeft size={14} className="text-[#CDFF00]" />
           </div>
           <div className="p-4">
             <p className="font-display text-lg sm:text-2xl font-black text-[#0B0B0D] tabular-nums truncate">
-              {totalIncomeFormatted}
+              {personalIncomeFormatted}
             </p>
             <p className="mt-1 text-[11px] font-bold text-emerald-600">
               ▲ {language === "en" ? "Cash In" : "Arus Masuk"}
@@ -243,13 +236,13 @@ export function CresoHeroWalletCard({
         <div className="overflow-hidden rounded-3xl border-[1.5px] border-[#0B0B0D]/15 bg-white shadow-[0_6px_20px_rgba(11,11,13,0.05)]">
           <div className="bg-[#0B0B0D] px-4 py-2.5 flex items-center justify-between">
             <span className="text-xs font-bold text-white">
-              {language === "en" ? "Total Expense" : "Pengeluaran"}
+              {language === "en" ? "Your Expense" : "Pengeluaran Kamu"}
             </span>
             <ArrowUpRight size={14} className="text-[#FF2B7A]" />
           </div>
           <div className="p-4">
             <p className="font-display text-lg sm:text-2xl font-black text-[#0B0B0D] tabular-nums truncate">
-              {totalExpenseFormatted}
+              {personalExpenseFormatted}
             </p>
             <p className="mt-1 text-[11px] font-bold text-[#FF2B7A]">
               ▼ {language === "en" ? "Cash Out" : "Arus Keluar"}

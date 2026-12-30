@@ -60,6 +60,78 @@ html[data-design-theme="creso"] body {
   );
 }
 
+/* Melodi Neo: Override Classic d2-* colors & thick offset shadows globally */
+html[data-design-theme="creso"] .bg-d2-cream,
+html[data-design-theme="creso"] .bg-d2-cream-dark {
+  background-color: #F8F9FB !important;
+}
+
+html[data-design-theme="creso"] .bg-d2-mint,
+html[data-design-theme="creso"] .bg-d2-sage {
+  background-color: #CDFF00 !important;
+  color: #0B0B0D !important;
+}
+
+html[data-design-theme="creso"] .bg-d2-mint-light,
+html[data-design-theme="creso"] .bg-d2-sage-light {
+  background-color: #F4FFD1 !important;
+}
+
+html[data-design-theme="creso"] .bg-d2-coral,
+html[data-design-theme="creso"] .bg-d2-coral-card,
+html[data-design-theme="creso"] .bg-d2-pink {
+  background-color: #FF2B7A !important;
+  color: #FFFFFF !important;
+}
+
+html[data-design-theme="creso"] .bg-d2-coral-light,
+html[data-design-theme="creso"] .bg-d2-pink-light {
+  background-color: #FFE6F0 !important;
+  color: #0B0B0D !important;
+}
+
+html[data-design-theme="creso"] .bg-d2-butter,
+html[data-design-theme="creso"] .bg-d2-butter-warm {
+  background-color: #E8FF8A !important;
+  color: #0B0B0D !important;
+}
+
+html[data-design-theme="creso"] .bg-d2-butter-light {
+  background-color: #F5FFD6 !important;
+}
+
+html[data-design-theme="creso"] .bg-d2-lavender {
+  background-color: #A97BFF !important;
+  color: #FFFFFF !important;
+}
+
+html[data-design-theme="creso"] .bg-d2-lavender-light {
+  background-color: #F2EBFF !important;
+}
+
+html[data-design-theme="creso"] .bg-d2-tosca {
+  background-color: #2219E3 !important;
+  color: #FFFFFF !important;
+}
+
+html[data-design-theme="creso"] .bg-d2-tosca-light {
+  background-color: #ECEBFF !important;
+}
+
+html[data-design-theme="creso"] .shadow-neo,
+html[data-design-theme="creso"] .shadow-neo-sm,
+html[data-design-theme="creso"] .shadow-neo-lg,
+html[data-design-theme="creso"] .shadow-card,
+html[data-design-theme="creso"] .shadow-pop,
+html[data-design-theme="creso"] .shadow-pop-sm,
+html[data-design-theme="creso"] .shadow-pop-lg {
+  box-shadow: 0 6px 20px rgba(11, 11, 13, 0.06) !important;
+}
+
+html[data-design-theme="creso"] .border-d2-dark {
+  border-color: rgba(11, 11, 13, 0.16) !important;
+}
+
 button,
 a,
 input,

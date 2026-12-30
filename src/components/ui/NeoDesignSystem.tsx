@@ -536,9 +536,7 @@ export function CapyAiSummaryCard({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {!isCreso && (
-            <img src="/mascots/capy-couple-boba-new.png" alt="Capy dan Bara" className="h-16 w-16 shrink-0 object-contain sm:h-20 sm:w-20" />
-          )}
+          <img src="/mascots/capy-couple-boba-new.png" alt="Capy dan Bara" className="h-16 w-16 shrink-0 object-contain sm:h-20 sm:w-20" />
           <div className="min-w-0">
             {badgeText && (
               <span
@@ -685,9 +683,7 @@ export function CoralPageHeader({
               )}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {!isCreso && (
-                <img src="/mascots/capy-heart-logo.png?v=4" alt="" aria-hidden="true" className="h-5 w-5 object-contain" />
-              )}
+              <img src="/mascots/capy-heart-logo.png?v=4" alt="" aria-hidden="true" className="h-5 w-5 object-contain" />
               <span>
                 <span className="text-[#0B0B0D]">Melodi</span>
                 <span className={isCreso ? "text-[#2219E3]" : "text-d2-coral"}>
@@ -722,14 +718,12 @@ export function CoralPageHeader({
           </p>
         </div>
 
-        {!isCreso && (
-          <div className="shrink-0 -mt-1 -mr-1 relative z-10">
-            {mascotKind === "home" ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src="/mascots/capy-couple-boba-new.png" alt="Capy dan Bara" className="h-20 w-20 object-contain sm:h-28 sm:w-28" />
-            ) : mascotKind ? <CapyNavIcon kind={mascotKind} className="!h-20 !w-20 sm:!h-28 sm:!w-28" /> : <CapyLaptopIllustration className="w-20 h-16 sm:w-28 sm:h-24" />}
-          </div>
-        )}
+        <div className="shrink-0 -mt-1 -mr-1 relative z-10">
+          {mascotKind === "home" ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src="/mascots/capy-couple-boba-new.png" alt="Capy dan Bara" className="h-20 w-20 object-contain sm:h-28 sm:w-28" />
+          ) : mascotKind ? <CapyNavIcon kind={mascotKind} className="!h-20 !w-20 sm:!h-28 sm:!w-28" /> : <CapyLaptopIllustration className="w-20 h-16 sm:w-28 sm:h-24" />}
+        </div>
       </div>
 
       {/* Floating White Period & Filter Control Card inside Coral Banner */}

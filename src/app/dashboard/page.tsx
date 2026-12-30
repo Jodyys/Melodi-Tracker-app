@@ -362,23 +362,29 @@ export default function DashboardPage() {
         ) : (
           <>
             {isCreso ? (
-              <CresoHeroWalletCard
-                userName={profile?.full_name || "Melodi User"}
-                coupleName={couple.name}
-                totalNetFormatted={maskIDR(combined.netCashFlow)}
-                totalIncomeFormatted={maskIDR(combined.totalIncome)}
-                totalExpenseFormatted={maskIDR(combined.totalExpenses)}
-                isPrivacyMode={isPrivacyMode}
-                onTogglePrivacy={togglePrivacyMode}
-                partners={partnerBreakdowns.map((p) => ({
-                  userId: p.userId,
-                  fullName: p.fullName,
-                  netFormatted: maskIDR(p.netCashFlow),
-                  incomeFormatted: maskIDR(p.incomePaid),
-                  expenseFormatted: maskIDR(p.expensePaid),
-                }))}
-                language={language}
-              />
+              (() => {
+                const myStats =
+                  partnerBreakdowns.find((p) => p.userId === profile?.id) ||
+                  partnerBreakdowns[0];
+                return (
+                  <CresoHeroWalletCard
+                    userName={profile?.full_name || "Melodi User"}
+                    coupleName={couple.name}
+                    personalNetFormatted={maskIDR(
+                      myStats ? myStats.netCashFlow : combined.netCashFlow
+                    )}
+                    personalIncomeFormatted={maskIDR(
+                      myStats ? myStats.incomePaid : combined.totalIncome
+                    )}
+                    personalExpenseFormatted={maskIDR(
+                      myStats ? myStats.expensePaid : combined.totalExpenses
+                    )}
+                    isPrivacyMode={isPrivacyMode}
+                    onTogglePrivacy={togglePrivacyMode}
+                    language={language}
+                  />
+                );
+              })()
             ) : (
               <div className="grid gap-3 lg:grid-cols-2">
                 {partnerBreakdowns.map((partner) => (
@@ -404,6 +410,7 @@ export default function DashboardPage() {
             )}
 
             <TodayExpenseMiniWidget
+              profile={profile}
               transactions={transactions.filter((tx) => tx.paid_by === profile?.id)}
               safeDailySpend={capyInsightData.safeDailySpend}
               monthExpenseFormatted={maskIDR(combined.totalExpenses)}
