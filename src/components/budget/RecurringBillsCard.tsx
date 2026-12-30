@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { CalendarClock, CheckCircle2, Plus, Repeat, Trash2 } from "lucide-react";
+import { CalendarClock, CheckCircle2, Pencil, Plus, Repeat, Trash2 } from "lucide-react";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
 import { RecurringBill } from "@/types/database";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
@@ -18,6 +18,18 @@ import {
   parseIDRInput,
 } from "@/utils/currency";
 
+function normalizeYearMonth(input: string): string {
+  const trimmed = (input || "").trim();
+  const match = trimmed.match(/^(\d{4})-(\d{1,2})/);
+  if (match) {
+    const year = match[1];
+    const monthNum = Math.min(12, Math.max(1, parseInt(match[2], 10)));
+    return `${year}-${String(monthNum).padStart(2, "0")}`;
+  }
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+}
+
 export function RecurringBillsCard() {
   const {
     couple,
@@ -32,6 +44,7 @@ export function RecurringBillsCard() {
   const expenseCategories = categories.filter((c) => c.type === "expense");
   const [bills, setBills] = useState<RecurringBill[]>([]);
   const [isAdding, setIsAdding] = useState(false);
+  const [editingBillId, setEditingBillId] = useState<string | null>(null);
   const [billName, setBillName] = useState("");
   const [amountDisplay, setAmountDisplay] = useState("");
   const [dueDay, setDueDay] = useState("1");
@@ -39,6 +52,8 @@ export function RecurringBillsCard() {
   const [paidBy, setPaidBy] = useState("");
   const [payingId, setPayingId] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  const safeMonth = normalizeYearMonth(selectedMonth);
 
   useEffect(() => {
     if (!couple?.id) {
@@ -69,22 +84,66 @@ export function RecurringBillsCard() {
     }
   }, [paidBy, profile?.id]);
 
+  const resetForm = () => {
+    setEditingBillId(null);
+    setBillName("");
+    setAmountDisplay("");
+    setDueDay("1");
+    setIsAdding(false);
+  };
+
+  const handleStartEdit = (bill: RecurringBill) => {
+    setEditingBillId(bill.id);
+    setBillName(bill.name);
+    setAmountDisplay(formatIDRInputDisplay(Math.round(Number(bill.amount) || 0)));
+    setDueDay(String(bill.due_day || 1));
+    setCategoryId(bill.category_id);
+    setPaidBy(bill.paid_by);
+    setIsAdding(true);
+    setStatusMsg(null);
+  };
+
   const handleAddBill = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!couple || !profile) return;
-    const amt = parseIDRInput(amountDisplay);
-    if (!billName.trim() || amt <= 0) return;
+    const amt = Math.round(parseIDRInput(amountDisplay));
+    const trimmedName = billName.trim().slice(0, 120);
+    if (!trimmedName || amt <= 0) return;
+
+    const clampedDay = Math.min(31, Math.max(1, parseInt(dueDay, 10) || 1));
+    const resolvedCategoryId = categoryId || expenseCategories[0]?.id || "";
+    const resolvedPaidBy = paidBy || profile.id;
+
+    if (editingBillId) {
+      try {
+        const updates: Partial<RecurringBill> = {
+          name: trimmedName,
+          amount: amt,
+          due_day: clampedDay,
+          category_id: resolvedCategoryId,
+          paid_by: resolvedPaidBy,
+        };
+        await updateCoupleRecurringBill(couple.id, editingBillId, updates);
+        setBills((current) =>
+          current.map((b) => (b.id === editingBillId ? { ...b, ...updates } : b))
+        );
+        resetForm();
+        setStatusMsg(`Tagihan rutin "${trimmedName}" berhasil diperbarui!`);
+      } catch (error) {
+        setStatusMsg(error instanceof Error ? error.message : "Tagihan gagal diperbarui.");
+      }
+      return;
+    }
 
     const now = new Date().toISOString();
-    const clampedDay = Math.min(31, Math.max(1, parseInt(dueDay, 10) || 1));
     const newBill: RecurringBill = {
       id: `bill_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       couple_id: couple.id,
-      name: billName.trim(),
+      name: trimmedName,
       amount: amt,
-      category_id: categoryId || expenseCategories[0]?.id || "",
+      category_id: resolvedCategoryId,
       due_day: clampedDay,
-      paid_by: paidBy || profile.id,
+      paid_by: resolvedPaidBy,
       scope: "shared",
       created_by: profile.id,
       created_at: now,
@@ -94,10 +153,7 @@ export function RecurringBillsCard() {
     try {
       const saved = await createCoupleRecurringBill(newBill);
       setBills((current) => [saved, ...current]);
-      setBillName("");
-      setAmountDisplay("");
-      setDueDay("1");
-      setIsAdding(false);
+      resetForm();
       setStatusMsg(`Tagihan rutin "${saved.name}" berhasil ditambahkan!`);
     } catch (error) {
       setStatusMsg(error instanceof Error ? error.message : "Tagihan gagal disimpan.");
@@ -109,22 +165,27 @@ export function RecurringBillsCard() {
     setPayingId(bill.id);
     setStatusMsg(null);
     try {
-      const [year, month] = selectedMonth.split("-").map(Number);
+      const [year, month] = safeMonth.split("-").map(Number);
       const lastDay = new Date(year, month, 0).getDate();
-      const dayStr = String(Math.min(lastDay, bill.due_day)).padStart(2, "0");
+      const clampedDue = Math.min(31, Math.max(1, Number(bill.due_day) || 1));
+      const dayStr = String(Math.min(lastDay, clampedDue)).padStart(2, "0");
       await addTransaction({
         type: "expense",
-        scope: bill.scope,
-        amount: bill.amount,
+        scope: bill.scope === "personal" ? "personal" : "shared",
+        amount: Math.max(1, Math.round(Number(bill.amount) || 0)),
         category_id: bill.category_id,
         paid_by: bill.paid_by,
         description: bill.name,
-        occurred_on: `${selectedMonth}-${dayStr}`,
+        occurred_on: `${safeMonth}-${dayStr}`,
       });
-      await updateCoupleRecurringBill(couple.id, bill.id, { last_paid_month: selectedMonth });
-      setBills((current) => current.map((b) =>
-        b.id === bill.id ? { ...b, last_paid_month: selectedMonth } : b
-      ));
+      await updateCoupleRecurringBill(couple.id, bill.id, {
+        last_paid_month: safeMonth,
+      });
+      setBills((current) =>
+        current.map((b) =>
+          b.id === bill.id ? { ...b, last_paid_month: safeMonth } : b
+        )
+      );
       setStatusMsg(`"${bill.name}" (${formatIDR(bill.amount)}) tercatat untuk bulan ini!`);
     } catch (error) {
       setStatusMsg(error instanceof Error ? error.message : "Tagihan gagal dicatat.");
@@ -138,6 +199,7 @@ export function RecurringBillsCard() {
     try {
       await deleteCoupleRecurringBill(couple.id, id);
       setBills((current) => current.filter((bill) => bill.id !== id));
+      if (editingBillId === id) resetForm();
       setStatusMsg("Tagihan rutin dihapus.");
     } catch (error) {
       setStatusMsg(error instanceof Error ? error.message : "Tagihan gagal dihapus.");
@@ -269,12 +331,21 @@ export function RecurringBillsCard() {
             </div>
           </div>
 
-          <div className="flex justify-end">
+          <div className="flex justify-end gap-2">
+            {editingBillId && (
+              <button
+                type="button"
+                onClick={resetForm}
+                className="rounded-xl border-2 border-d2-dark bg-white px-4 py-2 text-xs font-black text-d2-dark transition-transform duration-75 active:scale-95"
+              >
+                Batal
+              </button>
+            )}
             <button
               type="submit"
               className="rounded-xl border-2 border-d2-dark bg-d2-mint px-4 py-2 text-xs font-black text-d2-dark shadow-neo-sm transition-transform duration-75 active:scale-95"
             >
-              Simpan Tagihan Rutin
+              {editingBillId ? "Perbarui Tagihan" : "Simpan Tagihan Rutin"}
             </button>
           </div>
         </form>
@@ -289,7 +360,7 @@ export function RecurringBillsCard() {
           {bills.map((bill) => {
             const cat = categories.find((c) => c.id === bill.category_id);
             const payer = members.find((m) => m.user_id === bill.paid_by);
-            const isPaidThisMonth = bill.last_paid_month === selectedMonth;
+            const isPaidThisMonth = bill.last_paid_month === safeMonth;
 
             return (
               <div
@@ -316,14 +387,24 @@ export function RecurringBillsCard() {
                       </p>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteBill(bill.id)}
-                    className="h-7 w-7 flex items-center justify-center rounded-lg border border-d2-dark/30 bg-white text-d2-dark hover:bg-d2-coral-light shrink-0"
-                    title="Hapus tagihan rutin"
-                  >
-                    <Trash2 size={13} />
-                  </button>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleStartEdit(bill)}
+                      className="h-7 w-7 flex items-center justify-center rounded-lg border border-d2-dark/30 bg-white text-d2-dark hover:bg-d2-butter"
+                      title="Edit tagihan rutin"
+                    >
+                      <Pencil size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteBill(bill.id)}
+                      className="h-7 w-7 flex items-center justify-center rounded-lg border border-d2-dark/30 bg-white text-d2-dark hover:bg-d2-coral-light"
+                      title="Hapus tagihan rutin"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
                 </div>
 
                 <div className="flex items-center justify-between gap-2 pt-2 border-t border-d2-dark/10">

@@ -507,46 +507,120 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </button>
               <dialog ref={mobileMenu} aria-labelledby="mobile-menu-title"
                 className={cn(
-                  "m-auto w-[min(90vw,24rem)] rounded-3xl p-4 backdrop:bg-black/40",
+                  "m-auto w-[min(92vw,24rem)] rounded-[28px] p-5 backdrop:bg-black/45",
                   isCreso
-                    ? "border-[1.5px] border-[#0B0B0D] bg-white text-[#0B0B0D]"
-                    : "border-2 border-d2-dark bg-d2-cream text-d2-dark"
+                    ? "border-[1.5px] border-[#0B0B0D] bg-white text-[#0B0B0D] shadow-2xl"
+                    : "border-2 border-d2-dark bg-d2-cream text-d2-dark shadow-neo-lg"
                 )}
                 onClick={event => { if (event.target === event.currentTarget) mobileMenu.current?.close(); }}>
-                <div className="flex items-center justify-between">
-                  <h2 id="mobile-menu-title" className="font-display text-lg font-bold">Menu</h2>
-                  <button type="button" aria-label={language === "id" ? "Tutup menu" : "Close menu"}
-                    className="grid h-11 w-11 place-items-center" onClick={() => mobileMenu.current?.close()}><X size={20} /></button>
+                {/* Header */}
+                <div className="flex items-center justify-between gap-3 pb-4 border-b border-black/10">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <PartnerAvatar profile={profile} size="sm" />
+                    <div className="min-w-0">
+                      <h2 id="mobile-menu-title" className="font-display text-base font-black truncate leading-tight">
+                        {profile.full_name}
+                      </h2>
+                      <p className="text-[11px] font-bold text-[#6B7280] truncate">
+                        {couple?.name || "Melodi Tracker"}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={language === "id" ? "Tutup menu" : "Close menu"}
+                    className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F3F4F6] text-[#0B0B0D] hover:bg-[#E5E7EB] transition shrink-0"
+                    onClick={() => mobileMenu.current?.close()}
+                  >
+                    <X size={18} />
+                  </button>
                 </div>
-                <nav className="divide-y divide-d2-dark/15">
-                  {[
-                    { href: "/savings", label: t.navSavings, icon: PiggyBank },
-                    { href: "/notes", label: language === "id" ? "Catatan" : "Notes", icon: StickyNote },
-                    { href: "/invite", label: t.navInvite, icon: UserPlus },
-                    { href: "/settings", label: t.navSettings, icon: Settings },
-                  ].map(({ href, label, icon: Icon }) => (
-                    <Link key={href} href={href} onClick={() => mobileMenu.current?.close()}
-                      className="flex min-h-12 items-center gap-3 px-2 font-semibold"><Icon size={18} />{label}</Link>
-                  ))}
+
+                {/* 2x2 Bento Quick Menu Grid (Catatan swapped before Tabungan) */}
+                <nav className="mt-4 grid grid-cols-2 gap-2.5">
+                  <Link
+                    href="/notes"
+                    onClick={() => mobileMenu.current?.close()}
+                    className="flex flex-col gap-2 rounded-2xl border border-[#0B0B0D]/12 bg-[#F8F9FB] p-3.5 transition hover:border-[#0B0B0D] active:scale-[0.98]"
+                  >
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#A97BFF] text-white">
+                      <StickyNote size={18} />
+                    </span>
+                    <span className="font-display text-xs font-black text-[#0B0B0D]">
+                      {language === "id" ? "Catatan" : "Notes"}
+                    </span>
+                  </Link>
+
+                  <Link
+                    href="/savings"
+                    onClick={() => mobileMenu.current?.close()}
+                    className="flex flex-col gap-2 rounded-2xl border border-[#0B0B0D]/12 bg-[#F8F9FB] p-3.5 transition hover:border-[#0B0B0D] active:scale-[0.98]"
+                  >
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FF2B7A] text-white">
+                      <PiggyBank size={18} />
+                    </span>
+                    <span className="font-display text-xs font-black text-[#0B0B0D]">
+                      {t.navSavings}
+                    </span>
+                  </Link>
+
+                  <Link
+                    href="/invite"
+                    onClick={() => mobileMenu.current?.close()}
+                    className="flex flex-col gap-2 rounded-2xl border border-[#0B0B0D]/12 bg-[#F8F9FB] p-3.5 transition hover:border-[#0B0B0D] active:scale-[0.98]"
+                  >
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#CDFF00] text-[#0B0B0D] border border-[#0B0B0D]/20">
+                      <UserPlus size={18} />
+                    </span>
+                    <span className="font-display text-xs font-black text-[#0B0B0D]">
+                      {t.navInvite}
+                    </span>
+                  </Link>
+
+                  <Link
+                    href="/settings"
+                    onClick={() => mobileMenu.current?.close()}
+                    className="flex flex-col gap-2 rounded-2xl border border-[#0B0B0D]/12 bg-[#F8F9FB] p-3.5 transition hover:border-[#0B0B0D] active:scale-[0.98]"
+                  >
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0B0B0D] text-white">
+                      <Settings size={18} />
+                    </span>
+                    <span className="font-display text-xs font-black text-[#0B0B0D]">
+                      {t.navSettings}
+                    </span>
+                  </Link>
+                </nav>
+
+                {/* Inline Preference Toggles */}
+                <div className="mt-3 space-y-2 pt-3 border-t border-black/10">
                   <button
                     type="button"
                     onClick={() => {
                       toggleTheme();
                       mobileMenu.current?.close();
                     }}
-                    className="flex min-h-12 w-full items-center gap-3 px-2 font-semibold text-left"
+                    className="flex w-full items-center justify-between rounded-2xl border border-[#0B0B0D]/12 bg-[#F8F9FB] px-3.5 py-2.5 text-xs font-extrabold transition hover:border-[#0B0B0D]"
                   >
-                    <Palette size={18} />
-                    <span>
-                      {isCreso
-                        ? "Gaya Desain: Melodi Neo (Ubah ke Classic)"
-                        : "Gaya Desain: Melodi Classic (Ubah ke Neo)"}
+                    <span className="inline-flex items-center gap-2">
+                      <Palette size={15} className="text-[#2219E3]" />
+                      <span>Gaya Desain</span>
+                    </span>
+                    <span className="rounded-full bg-[#2219E3] px-2.5 py-0.5 text-[10px] font-black text-[#CDFF00]">
+                      {isCreso ? "Melodi Neo" : "Classic"}
                     </span>
                   </button>
-                  <button type="button" onClick={toggleLanguage} className="min-h-12 w-full text-left px-2 font-semibold">
-                    {language === "id" ? "Bahasa: Indonesia (ID / EN)" : "Language: English (ID / EN)"}
+
+                  <button
+                    type="button"
+                    onClick={toggleLanguage}
+                    className="flex w-full items-center justify-between rounded-2xl border border-[#0B0B0D]/12 bg-[#F8F9FB] px-3.5 py-2.5 text-xs font-extrabold transition hover:border-[#0B0B0D]"
+                  >
+                    <span>{language === "id" ? "Bahasa" : "Language"}</span>
+                    <span className="rounded-full bg-white border border-black/15 px-2.5 py-0.5 text-[10px] font-black">
+                      {language === "id" ? "🇮🇩 Indonesia" : "🇬🇧 English"}
+                    </span>
                   </button>
-                </nav>
+                </div>
               </dialog>
             </div>
           </div>

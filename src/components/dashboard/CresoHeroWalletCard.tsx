@@ -41,33 +41,28 @@ export function CresoHeroWalletCard({
   return (
     <div className="space-y-5">
       {/* MELODI NEO SPLIT GEOMETRIC HERO WALLET CARD */}
-      <div className="relative overflow-hidden rounded-[28px] border-[1.5px] border-[#0B0B0D] bg-white shadow-[0_12px_32px_rgba(11,11,13,0.08)]">
+      <div className="relative overflow-hidden rounded-[26px] border-[1.5px] border-[#0B0B0D] bg-white shadow-[0_10px_28px_rgba(11,11,13,0.08)]">
         {/* Top White Greeting Section */}
-        <div className="relative flex items-center justify-between px-5 pt-5 pb-4 sm:px-7 sm:pt-6">
-          {/* Left Hot-Pink Geometric Peek */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -left-2 top-6 h-8 w-4 rounded-r-full bg-[#FF2B7A] border border-[#0B0B0D]"
-          />
-          <div className="relative z-10 pl-1">
-            <p className="text-xs font-semibold text-[#6B7280]">
-              {language === "en" ? "Hey" : "Hai"}
+        <div className="relative flex items-center justify-between px-5 py-4 sm:px-6 sm:py-5">
+          <div className="relative z-10 min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+              {language === "en" ? "Welcome back" : "Hai"}
             </p>
-            <h2 className="font-display text-lg sm:text-xl font-black text-[#0B0B0D] tracking-tight">
+            <h2 className="font-display text-xl sm:text-2xl font-black text-[#0B0B0D] tracking-tight truncate">
               {userName}
             </h2>
             {coupleName && (
-              <p className="text-[11px] font-bold text-[#2219E3] mt-0.5">
+              <span className="mt-1 inline-flex items-center rounded-full bg-[#ECEBFF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#2219E3]">
                 {coupleName}
-              </p>
+              </span>
             )}
           </div>
 
           {/* Right Diagonal Lilac-Purple Accent + Capybara Mascot */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute right-0 top-0 bottom-0 w-28 sm:w-40 bg-[#A97BFF] border-l-[1.5px] border-[#0B0B0D]"
-            style={{ clipPath: "polygon(28% 0, 100% 0, 100% 100%, 0% 100%)" }}
+            className="pointer-events-none absolute right-0 top-0 bottom-0 w-28 sm:w-36 bg-[#A97BFF] border-l-[1.5px] border-[#0B0B0D]"
+            style={{ clipPath: "polygon(24% 0, 100% 0, 100% 100%, 0% 100%)" }}
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -79,33 +74,27 @@ export function CresoHeroWalletCard({
         </div>
 
         {/* Bottom Electric Acid-Lime Personal Balance Section */}
-        <div className="relative border-t-[1.5px] border-[#0B0B0D] bg-[#CDFF00] px-5 py-5 sm:px-7 sm:py-6">
+        <div className="relative border-t-[1.5px] border-[#0B0B0D] bg-[#CDFF00] px-5 py-4 sm:px-6 sm:py-5">
           {/* Right Black Geometric Slice */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute right-0 top-0 bottom-0 w-16 sm:w-24 bg-[#0B0B0D]"
-            style={{ clipPath: "polygon(35% 0, 100% 0, 100% 100%, 0% 100%)" }}
+            className="pointer-events-none absolute right-0 top-0 bottom-0 w-12 sm:w-20 bg-[#0B0B0D]"
+            style={{ clipPath: "polygon(38% 0, 100% 0, 100% 100%, 0% 100%)" }}
           />
 
-          <div className="relative z-10 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3 min-w-0">
-              {/* Signature Hot-Pink & Outline Circle Accent */}
-              <div className="relative flex h-11 w-11 shrink-0 items-center justify-center">
-                <span
-                  aria-hidden="true"
-                  className="absolute -top-1.5 left-1 h-7 w-7 rounded-full border border-[#0B0B0D]/60"
-                />
-                <span className="relative h-7 w-7 rounded-full bg-[#FF2B7A] border-[1.5px] border-[#0B0B0D] flex items-center justify-center text-white">
-                  <Wallet size={14} />
-                </span>
+          <div className="relative z-10 flex items-center justify-between gap-3 pr-8 sm:pr-14">
+            <div className="flex items-center gap-3.5 min-w-0">
+              {/* Sleek Dark Wallet Icon Badge */}
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0B0B0D] text-[#CDFF00] shadow-sm">
+                <Wallet size={20} strokeWidth={2.2} />
               </div>
 
               <div className="min-w-0">
-                <p className="text-xs font-bold text-[#0B0B0D]/75">
+                <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#0B0B0D]/70">
                   {language === "en" ? "Your Balance" : "Saldo Kamu"}
                 </p>
                 <div className="mt-0.5 flex items-center gap-2">
-                  <p className="font-display text-2xl sm:text-3xl font-black text-[#0B0B0D] tabular-nums truncate">
+                  <p className="font-display text-2xl sm:text-3xl font-black text-[#0B0B0D] tabular-nums truncate leading-tight">
                     {personalNetFormatted}
                   </p>
                   <button
@@ -114,31 +103,16 @@ export function CresoHeroWalletCard({
                     aria-label={isPrivacyMode ? "Tampilkan saldo" : "Sembunyikan saldo"}
                     className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0B0B0D]/10 text-[#0B0B0D] hover:bg-[#0B0B0D]/20 transition"
                   >
-                    {isPrivacyMode ? <EyeOff size={16} /> : <Eye size={16} />}
+                    {isPrivacyMode ? <EyeOff size={15} /> : <Eye size={15} />}
                   </button>
                 </div>
-              </div>
-            </div>
-
-            {/* Smart Card Chip Graphic */}
-            <div
-              aria-hidden="true"
-              className="hidden sm:flex h-9 w-12 shrink-0 items-center justify-center rounded-lg border-[1.5px] border-[#0B0B0D] bg-white/95 shadow-sm"
-            >
-              <div className="grid grid-cols-3 gap-0.5 w-8 h-5">
-                <span className="rounded-[2px] border border-[#0B0B0D]/40" />
-                <span className="rounded-[2px] border border-[#0B0B0D]/40" />
-                <span className="rounded-[2px] border border-[#0B0B0D]/40" />
-                <span className="rounded-[2px] border border-[#0B0B0D]/40" />
-                <span className="rounded-[2px] border border-[#0B0B0D]/40 bg-[#A97BFF]/40" />
-                <span className="rounded-[2px] border border-[#0B0B0D]/40" />
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* NEO CIRCULAR QUICK FEATURE SHORTCUTS ROW */}
+      {/* NEO CIRCULAR QUICK FEATURE SHORTCUTS ROW (Catatan before Tabungan) */}
       <div className="flex items-start gap-3 sm:gap-4 overflow-x-auto pb-1">
         <Link
           href="/transactions/new"
@@ -178,18 +152,6 @@ export function CresoHeroWalletCard({
         </Link>
 
         <Link
-          href="/savings"
-          className="group flex flex-col items-center gap-1.5 shrink-0 w-16"
-        >
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#F8F9FB] border border-[#0B0B0D]/15 text-[#FF2B7A] transition group-hover:border-[#0B0B0D]">
-            <PiggyBank size={20} strokeWidth={2.2} />
-          </div>
-          <span className="text-xs font-bold text-[#0B0B0D]">
-            {language === "en" ? "Savings" : "Tabungan"}
-          </span>
-        </Link>
-
-        <Link
           href="/notes"
           className="group flex flex-col items-center gap-1.5 shrink-0 w-16"
         >
@@ -198,6 +160,18 @@ export function CresoHeroWalletCard({
           </div>
           <span className="text-xs font-bold text-[#0B0B0D]">
             {language === "en" ? "Notes" : "Catatan"}
+          </span>
+        </Link>
+
+        <Link
+          href="/savings"
+          className="group flex flex-col items-center gap-1.5 shrink-0 w-16"
+        >
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#F8F9FB] border border-[#0B0B0D]/15 text-[#FF2B7A] transition group-hover:border-[#0B0B0D]">
+            <PiggyBank size={20} strokeWidth={2.2} />
+          </div>
+          <span className="text-xs font-bold text-[#0B0B0D]">
+            {language === "en" ? "Savings" : "Tabungan"}
           </span>
         </Link>
 

@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { getDaysInMonth, parseISO } from "date-fns";
+import { format, getDaysInMonth, parseISO } from "date-fns";
 import { Transaction } from "@/types/database";
+import { useDesignTheme } from "@/hooks/useDesignTheme";
 import { formatCompactIDR } from "@/utils/currency";
+import { cn } from "@/utils/cn";
 
 interface MonthlyCalendarViewProps {
   selectedMonth: string; // YYYY-MM
@@ -27,6 +29,9 @@ export function MonthlyCalendarView({
   onSelectDate,
   isPrivacyMode = false,
 }: MonthlyCalendarViewProps) {
+  const { isCreso } = useDesignTheme();
+  const todayStr = format(new Date(), "yyyy-MM-dd");
+
   const { firstDayOfWeek, daysInMonth, dailyTotals } = useMemo(() => {
     const firstDate = parseISO(`${selectedMonth}-01`);
     const firstDow = firstDate.getDay();
@@ -56,33 +61,60 @@ export function MonthlyCalendarView({
   }
 
   return (
-    <div className="space-y-2">
-      <div className="grid grid-cols-7 gap-1 text-center">
+    <div className="space-y-3">
+      {/* Legend Bar */}
+      <div className="flex items-center justify-between gap-2 px-1">
+        <div className="flex items-center gap-3 text-[11px] font-bold text-[#6B7280]">
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            Masuk
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2 w-2 rounded-full bg-[#FF2B7A]" />
+            Keluar
+          </span>
+        </div>
+        {selectedDate && (
+          <button
+            type="button"
+            onClick={() => onSelectDate("")}
+            className="rounded-full bg-[#F3F4F6] px-2.5 py-0.5 text-[10px] font-extrabold text-[#0B0B0D] hover:bg-[#CDFF00] transition"
+          >
+            Reset Tgl
+          </button>
+        )}
+      </div>
+
+      {/* Weekday Header */}
+      <div className="grid grid-cols-7 gap-1.5 text-center">
         {WEEKDAYS.map((wd, idx) => (
           <div
             key={wd}
-            className={`text-[10px] font-black uppercase py-1 ${
-              idx === 0 ? "text-[#D9383A]" : "text-d2-muted"
-            }`}
+            className={cn(
+              "text-[10px] font-extrabold uppercase tracking-wider py-1",
+              idx === 0 ? "text-[#FF2B7A]" : "text-[#6B7280]"
+            )}
           >
             {wd}
           </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-7 gap-1">
+      {/* Calendar Grid */}
+      <div className="grid grid-cols-7 gap-1.5">
         {cells.map((cell) => {
           if (cell.day === null) {
             return (
               <div
                 key={cell.dateStr}
-                className="min-h-[54px] sm:min-h-[64px] rounded-xl bg-d2-cream/35"
+                className="min-h-[58px] sm:min-h-[68px] rounded-2xl bg-transparent"
               />
             );
           }
 
           const totals = dailyTotals.get(cell.dateStr);
           const isSelected = selectedDate === cell.dateStr;
+          const isToday = cell.dateStr === todayStr;
           const hasData = Boolean(
             totals && (totals.income > 0 || totals.expense > 0)
           );
@@ -91,28 +123,41 @@ export function MonthlyCalendarView({
             <button
               key={cell.dateStr}
               type="button"
-              onClick={() =>
-                onSelectDate(isSelected ? "" : cell.dateStr)
-              }
-              className={`min-h-[54px] sm:min-h-[64px] rounded-xl border-2 p-1 flex flex-col justify-between text-left transition-transform duration-75 active:scale-95 ${
-                isSelected
-                  ? "border-d2-dark bg-d2-butter shadow-neo-sm"
+              onClick={() => onSelectDate(isSelected ? "" : cell.dateStr)}
+              className={cn(
+                "min-h-[58px] sm:min-h-[68px] rounded-2xl p-1.5 flex flex-col items-center justify-between text-center transition-all active:scale-95",
+                isCreso
+                  ? isSelected
+                    ? "border-[1.5px] border-[#0B0B0D] bg-[#CDFF00] shadow-sm"
+                    : hasData
+                    ? "border border-[#0B0B0D]/15 bg-white hover:border-[#0B0B0D]/40"
+                    : "border border-transparent bg-[#F8F9FB] hover:bg-white hover:border-[#0B0B0D]/15"
+                  : isSelected
+                  ? "border-2 border-d2-dark bg-d2-butter shadow-neo-sm"
                   : hasData
-                  ? "border-d2-dark/50 bg-white hover:bg-d2-cream"
-                  : "border-d2-dark/15 bg-d2-cream/50 hover:bg-white"
-              }`}
+                  ? "border-2 border-d2-dark/40 bg-white hover:bg-d2-cream"
+                  : "border border-d2-dark/15 bg-d2-cream/50 hover:bg-white"
+              )}
             >
-              <span className="text-[10px] sm:text-[11px] font-black text-d2-dark leading-none">
+              <span
+                className={cn(
+                  "flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-black leading-none",
+                  isToday && !isSelected
+                    ? "bg-[#2219E3] text-white"
+                    : "text-[#0B0B0D]"
+                )}
+              >
                 {cell.day}
               </span>
-              <div className="space-y-0.5 leading-none overflow-hidden">
+
+              <div className="w-full space-y-0.5 leading-none overflow-hidden">
                 {totals && totals.income > 0 && (
-                  <p className="text-[8.5px] sm:text-[9.5px] font-black text-[#0D7A3E] truncate tabular-nums">
+                  <p className="text-[8.5px] sm:text-[9.5px] font-extrabold text-emerald-600 truncate tabular-nums">
                     +{shortAmount(totals.income, isPrivacyMode)}
                   </p>
                 )}
                 {totals && totals.expense > 0 && (
-                  <p className="text-[8.5px] sm:text-[9.5px] font-black text-[#D9383A] truncate tabular-nums">
+                  <p className="text-[8.5px] sm:text-[9.5px] font-extrabold text-[#FF2B7A] truncate tabular-nums">
                     -{shortAmount(totals.expense, isPrivacyMode)}
                   </p>
                 )}

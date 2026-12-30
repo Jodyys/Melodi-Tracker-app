@@ -232,7 +232,7 @@ export default function BudgetPage() {
                         </>
                       ) : (
                         <>
-                          <p className="mt-2 text-xs font-bold text-d2-muted">Terpakai bulan ini: {formatIDR(member.spent)}</p>
+                          <p className="mt-2 text-xs font-extrabold text-[#0B0B0D]">Terpakai bulan ini: {formatIDR(member.spent)}</p>
                           <p className="mt-1 text-xs font-semibold">Sisa belum dihitung karena limit bulanan belum diatur.</p>
                           <a href="#budget-form" className="mt-2 inline-flex rounded-xl border-2 border-d2-dark bg-d2-butter px-3 py-1.5 text-xs font-black shadow-neo-sm">Atur budget bulanan</a>
                         </>

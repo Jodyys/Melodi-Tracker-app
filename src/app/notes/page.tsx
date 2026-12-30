@@ -679,29 +679,104 @@ export default function PersonalNotesPage() {
                 />
               </div>
 
-              {/* Editor Bottom Alarm Toolbar */}
-              <div className="border-t border-black/10 bg-[#F8F9FB] px-4 py-3 space-y-1.5">
-                <div className="flex items-center gap-2">
-                  <AlarmClock size={16} className="text-[#FF2B7A] shrink-0" />
-                  <span className="text-xs font-bold text-[#4B5563] shrink-0">
-                    Alarm:
+              {/* Editor Bottom Smartphone-Style Alarm Toolbar */}
+              <div className="border-t border-black/10 bg-[#F8F9FB] px-4 py-3.5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-black text-[#0B0B0D]">
+                    <AlarmClock size={15} className="text-[#FF2B7A]" />
+                    <span>Alarm Pengingat</span>
                   </span>
-                  <input
-                    type="datetime-local"
-                    value={remindAt}
-                    onChange={(e) => setRemindAt(e.target.value)}
-                    className="flex-1 bg-transparent text-xs font-extrabold text-[#0B0B0D] focus:outline-none"
-                  />
                   {remindAt && (
                     <button
                       type="button"
                       onClick={() => setRemindAt("")}
-                      className="text-xs font-bold text-rose-600"
+                      className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-600 hover:bg-rose-100"
                     >
-                      Hapus
+                      Matikan Alarm
                     </button>
                   )}
                 </div>
+
+                {/* Quick Smartphone Alarm Preset Chips */}
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                  {[
+                    {
+                      label: "Hari ini 19:00",
+                      getValue: () => `${format(new Date(), "yyyy-MM-dd")}T19:00`,
+                    },
+                    {
+                      label: "Besok 08:00",
+                      getValue: () => {
+                        const d = new Date();
+                        d.setDate(d.getDate() + 1);
+                        return `${format(d, "yyyy-MM-dd")}T08:00`;
+                      },
+                    },
+                    {
+                      label: "Besok 19:00",
+                      getValue: () => {
+                        const d = new Date();
+                        d.setDate(d.getDate() + 1);
+                        return `${format(d, "yyyy-MM-dd")}T19:00`;
+                      },
+                    },
+                  ].map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => setRemindAt(preset.getValue())}
+                      className="shrink-0 rounded-full border border-[#0B0B0D]/15 bg-white px-2.5 py-1 text-[11px] font-bold text-[#0B0B0D] hover:bg-[#CDFF00] hover:border-[#0B0B0D] transition"
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Separate Date & Big Clock Time Picker */}
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="flex flex-col rounded-2xl border border-[#0B0B0D]/15 bg-white px-3 py-2">
+                    <span className="text-[10px] font-bold uppercase text-[#6B7280]">
+                      Tanggal
+                    </span>
+                    <input
+                      type="date"
+                      value={remindAt ? remindAt.split("T")[0] : ""}
+                      onChange={(e) => {
+                        const datePart = e.target.value;
+                        if (!datePart) {
+                          setRemindAt("");
+                        } else {
+                          const timePart = remindAt?.split("T")[1] || "08:00";
+                          setRemindAt(`${datePart}T${timePart}`);
+                        }
+                      }}
+                      className="mt-0.5 bg-transparent text-xs sm:text-sm font-black text-[#0B0B0D] focus:outline-none"
+                    />
+                  </label>
+
+                  <label className="flex flex-col rounded-2xl border border-[#0B0B0D]/15 bg-white px-3 py-2">
+                    <span className="text-[10px] font-bold uppercase text-[#6B7280]">
+                      Jam Alarm
+                    </span>
+                    <input
+                      type="time"
+                      value={remindAt ? remindAt.split("T")[1] || "" : ""}
+                      onChange={(e) => {
+                        const timePart = e.target.value;
+                        if (!timePart) {
+                          setRemindAt("");
+                        } else {
+                          const datePart =
+                            remindAt?.split("T")[0] ||
+                            format(new Date(), "yyyy-MM-dd");
+                          setRemindAt(`${datePart}T${timePart}`);
+                        }
+                      }}
+                      className="mt-0.5 bg-transparent font-display text-sm sm:text-base font-black text-[#2219E3] focus:outline-none"
+                    />
+                  </label>
+                </div>
+
                 {!hasAndroidAlarm && (
                   <p className="text-[10px] font-semibold text-[#9CA3AF]">
                     Alarm notifikasi HP aktif otomatis di Melodi.apk terbaru.
