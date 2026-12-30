@@ -66,6 +66,10 @@ html[data-design-theme="creso"] .bg-d2-cream-dark {
   background-color: #F8F9FB !important;
 }
 
+html[data-design-theme="creso"] .bg-\[\#FFFDF7\] {
+  background-color: #FFFFFF !important;
+}
+
 html[data-design-theme="creso"] .bg-d2-mint,
 html[data-design-theme="creso"] .bg-d2-sage {
   background-color: #CDFF00 !important;
@@ -118,6 +122,33 @@ html[data-design-theme="creso"] .bg-d2-tosca-light {
   background-color: #ECEBFF !important;
 }
 
+/* Ensure high-contrast white text inside dark/vibrant Neo cards */
+html[data-design-theme="creso"] .bg-d2-tosca .text-d2-dark,
+html[data-design-theme="creso"] .bg-d2-coral .text-d2-dark,
+html[data-design-theme="creso"] .bg-d2-coral-card .text-d2-dark,
+html[data-design-theme="creso"] .bg-d2-pink .text-d2-dark,
+html[data-design-theme="creso"] .bg-d2-lavender .text-d2-dark {
+  color: #FFFFFF !important;
+}
+
+html[data-design-theme="creso"] .bg-d2-tosca .text-d2-muted,
+html[data-design-theme="creso"] .bg-d2-coral .text-d2-muted,
+html[data-design-theme="creso"] .bg-d2-coral-card .text-d2-muted,
+html[data-design-theme="creso"] .bg-d2-pink .text-d2-muted,
+html[data-design-theme="creso"] .bg-d2-lavender .text-d2-muted {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+/* Preserve dark ink inside nested white badges/pills */
+html[data-design-theme="creso"] .bg-white,
+html[data-design-theme="creso"] .bg-white .text-d2-dark,
+html[data-design-theme="creso"] .bg-white\/80,
+html[data-design-theme="creso"] .bg-white\/80 .text-d2-dark,
+html[data-design-theme="creso"] .bg-white\/90,
+html[data-design-theme="creso"] .bg-white\/90 .text-d2-dark {
+  color: #0B0B0D !important;
+}
+
 html[data-design-theme="creso"] .shadow-neo,
 html[data-design-theme="creso"] .shadow-neo-sm,
 html[data-design-theme="creso"] .shadow-neo-lg,
@@ -130,6 +161,10 @@ html[data-design-theme="creso"] .shadow-pop-lg {
 
 html[data-design-theme="creso"] .border-d2-dark {
   border-color: rgba(11, 11, 13, 0.16) !important;
+}
+
+html[data-design-theme="creso"] .border-\[2\.5px\] {
+  border-width: 1.5px !important;
 }
 
 button,
