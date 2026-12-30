@@ -2,8 +2,8 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { format, parseISO } from "date-fns";
-import { Plus } from "lucide-react";
+import { addMonths, format, parseISO, subMonths } from "date-fns";
+import { ChevronLeft, ChevronRight, Download, Plus } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import {
   CapyAiSummaryCard,
@@ -257,21 +257,64 @@ export default function DashboardPage() {
   return (
     <AppShell>
       <div className="space-y-6">
-        {/* CORAL HERO HEADER */}
-        <CoralPageHeader
-          mascotKind="home"
-          title={profile?.full_name ? `Hai, ${profile.full_name.split(" ")[0]} 👋` : "Hai, selamat datang 👋"}
-          subtitle={
-            language === "en"
-              ? "Couple financial insights from Capy & Bara"
-              : "Keuangan kalian hari ini"
-          }
-          monthYear={selectedMonth}
-          onMonthChange={setSelectedMonth}
-          periodMode={periodMode}
-          onPeriodModeChange={setPeriodMode}
-          onExport={() => setIsPdfPreviewOpen(true)}
-        />
+        {/* HEADER: Clean Neo Bar vs Classic Coral Hero Header */}
+        {isCreso ? (
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <div className="flex items-center gap-1.5 rounded-full border-[1.5px] border-[#0B0B0D]/15 bg-white px-2 py-1 shadow-sm">
+              <button
+                type="button"
+                onClick={() =>
+                  setSelectedMonth(
+                    format(subMonths(parseISO(`${selectedMonth}-01`), 1), "yyyy-MM")
+                  )
+                }
+                aria-label="Bulan sebelumnya"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-[#0B0B0D] hover:bg-[#F3F4F6] transition"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <span className="font-display text-xs sm:text-sm font-black text-[#0B0B0D] px-1">
+                {format(parseISO(`${selectedMonth}-01`), "MMMM yyyy")}
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setSelectedMonth(
+                    format(addMonths(parseISO(`${selectedMonth}-01`), 1), "yyyy-MM")
+                  )
+                }
+                aria-label="Bulan berikutnya"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-[#0B0B0D] hover:bg-[#F3F4F6] transition"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsPdfPreviewOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#0B0B0D] bg-white px-3.5 py-2 text-xs font-extrabold text-[#0B0B0D] hover:bg-[#CDFF00] transition"
+            >
+              <Download size={14} />
+              <span>PDF</span>
+            </button>
+          </div>
+        ) : (
+          <CoralPageHeader
+            mascotKind="home"
+            title={profile?.full_name ? `Hai, ${profile.full_name.split(" ")[0]} 👋` : "Hai, selamat datang 👋"}
+            subtitle={
+              language === "en"
+                ? "Couple financial insights from Capy & Bara"
+                : "Keuangan kalian hari ini"
+            }
+            monthYear={selectedMonth}
+            onMonthChange={setSelectedMonth}
+            periodMode={periodMode}
+            onPeriodModeChange={setPeriodMode}
+            onExport={() => setIsPdfPreviewOpen(true)}
+          />
+        )}
 
         <PdfExportPreviewModal
           isOpen={isPdfPreviewOpen}

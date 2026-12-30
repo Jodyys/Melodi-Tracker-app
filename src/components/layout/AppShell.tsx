@@ -532,8 +532,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <Palette size={18} />
                     <span>
                       {isCreso
-                        ? "Gaya Desain: Creso Smart Wallet (Ubah ke Classic)"
-                        : "Gaya Desain: Melodi Classic (Ubah ke Creso)"}
+                        ? "Gaya Desain: Melodi Neo (Ubah ke Classic)"
+                        : "Gaya Desain: Melodi Classic (Ubah ke Neo)"}
                     </span>
                   </button>
                   <button type="button" onClick={toggleLanguage} className="min-h-12 w-full text-left px-2 font-semibold">

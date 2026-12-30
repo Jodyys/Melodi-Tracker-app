@@ -28,11 +28,11 @@ export function DesignThemeSettingsCard() {
     },
     {
       id: "creso",
-      name: "Creso Smart Wallet",
+      name: "Melodi Neo",
       badge: language === "en" ? "New" : "Baru",
       description:
         language === "en"
-          ? "Crisp white pinstripe canvas, electric acid-lime wallet card, lilac accents, and floating cobalt-blue pill nav."
+          ? "Crisp white pinstripe canvas, electric acid-lime balance card, lilac accents, and floating cobalt-blue pill nav."
           : "Kanvas putih pinstripe bersih, kartu saldo acid-lime elektrik, aksen lilac, dan bottom bar pil biru kobalt.",
     },
   ];
@@ -50,14 +50,14 @@ export function DesignThemeSettingsCard() {
             </h2>
             <p className="text-xs font-bold text-d2-muted">
               {language === "en"
-                ? "Switch instantly between Melodi Classic and Creso Smart Wallet UI"
-                : "Ubah tampilan aplikasi kapan saja antara Melodi Classic dan Creso Smart Wallet"}
+                ? "Switch instantly between Melodi Classic and Melodi Neo"
+                : "Ubah tampilan aplikasi kapan saja antara Melodi Classic dan Melodi Neo"}
             </p>
           </div>
         </div>
         <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-[#2219E3] px-3 py-1 text-[11px] font-bold text-white">
           <Sparkles size={12} />
-          {theme === "creso" ? "Creso" : "Classic"}
+          {theme === "creso" ? "Melodi Neo" : "Classic"}
         </span>
       </div>
 
