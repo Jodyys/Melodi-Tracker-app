@@ -51,8 +51,8 @@ pipeline {
             ssh -o StrictHostKeyChecking=accept-new ${VPS_USER}@${VPS_HOST} '
               set -e
               cd /opt/apps/melodi
-              # Ensure no tracked .env or private keys exist in git tree
-              if git ls-files | grep -E "(^|/)\\.env($|\\.)|\\.pem$|\\.key$"; then
+              # Ensure no tracked .env (other than .env.example) or private keys exist in git tree
+              if git ls-files | grep -vE "(^|/)\\.env\\.example$" | grep -E "(^|/)\\.env($|\\.)|\\.pem$|\\.key$"; then
                 echo "ERROR: Secret file tracked in git!"
                 exit 1
               fi
