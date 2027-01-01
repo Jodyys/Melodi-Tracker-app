@@ -1,0 +1,383 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { format } from "date-fns";
+import {
+  ArrowLeft,
+  Calendar,
+  Edit2,
+  ScanLine,
+  Sparkles,
+  Store,
+  Tag,
+  User,
+} from "lucide-react";
+import { Category, CoupleMember, Profile, TransactionType } from "@/types/database";
+import type { TransactionFormValues } from "@/schemas/validation";
+import { ReceiptScannerModal } from "@/components/transactions/ReceiptScannerModal";
+import { JoySuccessCelebration } from "@/components/ui/JoySuccessCelebration";
+import { formatIDR } from "@/utils/currency";
+import { cn } from "@/utils/cn";
+
+interface JoyTransactionFormProps {
+  currentProfile: Profile;
+  members: CoupleMember[];
+  categories: Category[];
+  initialType?: TransactionType;
+  initialOpenScanner?: boolean;
+  onSubmitTransaction: (values: TransactionFormValues) => Promise<void>;
+}
+
+const QUICK_AMOUNTS = [10_000, 25_000, 50_000, 100_000];
+
+export function JoyTransactionForm({
+  currentProfile,
+  members,
+  categories,
+  initialType = "expense",
+  initialOpenScanner = false,
+  onSubmitTransaction,
+}: JoyTransactionFormProps) {
+  const router = useRouter();
+  const [type, setType] = useState<TransactionType>(initialType);
+  const [amountRaw, setAmountRaw] = useState("");
+  const [voucherRaw, setVoucherRaw] = useState("");
+  const [description, setDescription] = useState("");
+  const [occurredOn, setOccurredOn] = useState(format(new Date(), "yyyy-MM-dd"));
+  const [paidBy, setPaidBy] = useState(currentProfile.id);
+  const [categoryId, setCategoryId] = useState("");
+  const [isScannerOpen, setIsScannerOpen] = useState(initialOpenScanner);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [celebration, setCelebration] = useState<{
+    amount: number;
+    type: TransactionType;
+    description: string;
+    voucherSaved: number;
+  } | null>(null);
+
+  const filteredCategories = useMemo(
+    () => categories.filter((c) => c.type === type),
+    [categories, type]
+  );
+
+  const activeCategoryId =
+    filteredCategories.find((c) => c.id === categoryId)?.id ||
+    filteredCategories[0]?.id ||
+    categories[0]?.id ||
+    "";
+
+  const numericAmount = parseInt(amountRaw.replace(/\D/g, ""), 10) || 0;
+  const numericVoucher = parseInt(voucherRaw.replace(/\D/g, ""), 10) || 0;
+
+  const handleAddQuick = (delta: number) => {
+    setAmountRaw(String(numericAmount + delta));
+    setErrorMsg(null);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (numericAmount <= 0) {
+      setErrorMsg("Masukkan nominal transaksi lebih dari Rp 0.");
+      return;
+    }
+    if (!activeCategoryId) {
+      setErrorMsg("Pilih kategori terlebih dahulu.");
+      return;
+    }
+
+    const baseDesc =
+      description.trim() ||
+      (type === "income" ? "Isi Saldo / Pemasukan" : "Pengeluaran Harian");
+    const finalDesc =
+      numericVoucher > 0
+        ? `${baseDesc} (Hemat voucher ${formatIDR(numericVoucher)})`
+        : baseDesc;
+
+    setIsSubmitting(true);
+    setErrorMsg(null);
+    try {
+      await onSubmitTransaction({
+        type,
+        scope: "shared",
+        amount: numericAmount,
+        category_id: activeCategoryId,
+        paid_by: paidBy || currentProfile.id,
+        description: finalDesc,
+        occurred_on: occurredOn,
+      });
+
+      setCelebration({
+        amount: numericAmount,
+        type,
+        description: baseDesc,
+        voucherSaved: numericVoucher,
+      });
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Gagal menyimpan transaksi."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (celebration) {
+    return (
+      <JoySuccessCelebration
+        isOpen={true}
+        title="Transaksi Berhasil Dicatat!"
+        amount={celebration.amount}
+        type={celebration.type}
+        description={celebration.description}
+        voucherSaved={celebration.voucherSaved}
+        onClose={() => {
+          setCelebration(null);
+          router.push("/dashboard");
+        }}
+      />
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-5 pb-8">
+      {/* Top Clean Bar */}
+      <div className="flex items-center justify-between gap-2 pt-1">
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#1A1A22] shadow-sm border border-black/5 hover:bg-[#F3F4F6] transition"
+          aria-label="Kembali"
+        >
+          <ArrowLeft size={18} />
+        </button>
+
+        <h1 className="font-display text-lg font-black text-[#1A1A22]">
+          Catat Transaksi
+        </h1>
+
+        <button
+          type="button"
+          onClick={() => setIsScannerOpen(true)}
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F6C945] text-[#1A1A22] shadow-sm hover:scale-105 active:scale-95 transition"
+          aria-label="Scan Struk atau QR"
+          title="Scan Struk / Bukti TF"
+        >
+          <ScanLine size={18} />
+        </button>
+      </div>
+
+      {/* Segmented Type Pills */}
+      <div className="grid grid-cols-2 gap-1.5 rounded-full bg-white p-1.5 shadow-sm border border-black/5">
+        <button
+          type="button"
+          onClick={() => setType("expense")}
+          className={cn(
+            "rounded-full py-2.5 text-xs font-black transition",
+            type === "expense"
+              ? "bg-[#1A1A22] text-white shadow-sm"
+              : "text-[#6B7280] hover:text-[#1A1A22]"
+          )}
+        >
+          Pengeluaran
+        </button>
+        <button
+          type="button"
+          onClick={() => setType("income")}
+          className={cn(
+            "rounded-full py-2.5 text-xs font-black transition",
+            type === "income"
+              ? "bg-[#00AA13] text-white shadow-sm"
+              : "text-[#6B7280] hover:text-[#1A1A22]"
+          )}
+        >
+          Isi Saldo / Masuk
+        </button>
+      </div>
+
+      {/* Huge Centered Amount Card */}
+      <div className="rounded-[28px] bg-white p-5 text-center shadow-[0_8px_26px_rgba(17,24,39,0.05)] border border-black/5 space-y-3">
+        <p className="text-xs font-semibold text-[#6B7280]">
+          {type === "income" ? "Nominal masuk" : "Total belanja"}
+        </p>
+
+        <div className="inline-flex items-center justify-center gap-1.5">
+          <span className="font-display text-xl font-extrabold text-[#9CA3AF]">
+            Rp
+          </span>
+          <input
+            type="text"
+            inputMode="numeric"
+            autoFocus
+            value={
+              numericAmount > 0 ? numericAmount.toLocaleString("id-ID") : ""
+            }
+            onChange={(e) => {
+              setAmountRaw(e.target.value.replace(/\D/g, ""));
+              setErrorMsg(null);
+            }}
+            placeholder="0"
+            className="w-48 text-center bg-transparent font-display text-4xl font-black text-[#1A1A22] tabular-nums focus:outline-none"
+          />
+          <Edit2 size={15} className="text-[#9CA3AF] shrink-0" />
+        </div>
+
+        {/* Quick Amount Chips */}
+        <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+          {QUICK_AMOUNTS.map((amt) => (
+            <button
+              key={amt}
+              type="button"
+              onClick={() => handleAddQuick(amt)}
+              className="rounded-full bg-[#F3F4F6] px-3 py-1 text-[11px] font-extrabold text-[#374151] hover:bg-[#F6C945] hover:text-[#1A1A22] transition active:scale-95"
+            >
+              +{(amt / 1000).toLocaleString("id-ID")}rb
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Grouped Detail Card (Merchant, Tanggal, Hemat Voucher, Dibayar Oleh) */}
+      <div className="rounded-[28px] bg-white shadow-[0_8px_26px_rgba(17,24,39,0.05)] border border-black/5 divide-y divide-black/6 overflow-hidden">
+        <div className="flex items-center gap-3 px-4 py-3.5">
+          <Store size={17} className="text-[#6B7280] shrink-0" />
+          <div className="flex-1 min-w-0">
+            <label className="block text-[10px] font-bold text-[#9CA3AF]">
+              Merchant / Keterangan
+            </label>
+            <input
+              type="text"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Contoh: Kopi Kenangan, Makan Siang..."
+              className="w-full bg-transparent text-sm font-extrabold text-[#1A1A22] placeholder:text-[#9CA3AF] focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+          <div className="flex items-center gap-3">
+            <Calendar size={17} className="text-[#6B7280] shrink-0" />
+            <span className="text-xs font-bold text-[#6B7280]">Tanggal</span>
+          </div>
+          <input
+            type="date"
+            value={occurredOn}
+            onChange={(e) => setOccurredOn(e.target.value)}
+            className="bg-transparent text-xs font-black text-[#1A1A22] focus:outline-none text-right"
+          />
+        </div>
+
+        {type === "expense" && (
+          <div className="flex items-center gap-3 px-4 py-3.5">
+            <Tag size={17} className="text-[#00AA13] shrink-0" />
+            <div className="flex-1 min-w-0">
+              <label className="block text-[10px] font-bold text-[#9CA3AF]">
+                Hemat Voucher / Diskon (Opsional)
+              </label>
+              <div className="flex items-center gap-1">
+                <span className="text-xs font-bold text-[#6B7280]">Rp</span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={
+                    numericVoucher > 0
+                      ? numericVoucher.toLocaleString("id-ID")
+                      : ""
+                  }
+                  onChange={(e) =>
+                    setVoucherRaw(e.target.value.replace(/\D/g, ""))
+                  }
+                  placeholder="0"
+                  className="w-full bg-transparent text-sm font-extrabold text-[#00AA13] placeholder:text-[#9CA3AF] focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {members.length > 1 && (
+          <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+            <div className="flex items-center gap-3">
+              <User size={17} className="text-[#6B7280] shrink-0" />
+              <span className="text-xs font-bold text-[#6B7280]">
+                Dibayar oleh
+              </span>
+            </div>
+            <select
+              value={paidBy}
+              onChange={(e) => setPaidBy(e.target.value)}
+              className="bg-transparent text-xs font-black text-[#1A1A22] focus:outline-none text-right"
+            >
+              {members.map((m) => (
+                <option key={m.user_id} value={m.user_id}>
+                  {m.profile?.full_name || "Partner"}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+      </div>
+
+      {/* Category Pill Selector */}
+      <div className="space-y-2">
+        <p className="text-xs font-extrabold text-[#6B7280] px-1">Kategori</p>
+        <div className="flex flex-wrap gap-2">
+          {filteredCategories.map((c) => {
+            const selected = activeCategoryId === c.id;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setCategoryId(c.id)}
+                className={cn(
+                  "rounded-full px-4 py-2 text-xs font-extrabold transition active:scale-95",
+                  selected
+                    ? "bg-[#1A1A22] text-white shadow-sm"
+                    : "bg-white text-[#374151] border border-black/8 hover:bg-[#F3F4F6]"
+                )}
+              >
+                {c.name}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {errorMsg && (
+        <p className="rounded-2xl bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-600 text-center">
+          {errorMsg}
+        </p>
+      )}
+
+      {/* Bottom Dark Pill Action Button with Golden Arrow */}
+      <button
+        type="submit"
+        disabled={isSubmitting || numericAmount <= 0}
+        className="w-full flex items-center justify-between rounded-full bg-[#1A1A22] p-1.5 pr-6 text-white shadow-[0_12px_28px_rgba(26,26,34,0.28)] transition hover:bg-[#2A2A35] active:scale-[0.98] disabled:opacity-40"
+      >
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F6C945] text-[#1A1A22] font-black text-lg">
+          »
+        </span>
+        <span className="font-display text-sm font-black">
+          {isSubmitting ? "Menyimpan..." : "Simpan Transaksi"}
+        </span>
+        <Sparkles size={16} className="text-[#F6C945]" />
+      </button>
+
+      <ReceiptScannerModal
+        isOpen={isScannerOpen}
+        onClose={() => setIsScannerOpen(false)}
+        categories={categories}
+        onApplyParsedData={(data) => {
+          setType(data.type);
+          setAmountRaw(String(data.amount));
+          setDescription(data.description);
+          if (data.categoryId) setCategoryId(data.categoryId);
+          if (data.date) setOccurredOn(data.date);
+        }}
+      />
+    </form>
+  );
+}

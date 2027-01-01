@@ -38,12 +38,12 @@ export function DashboardRecentTransactions({
   compact = false,
 }: DashboardRecentTransactionsProps) {
   const [txPartnerFilter, setTxPartnerFilter] = useState<string>("all");
-  const { isCreso } = useDesignTheme();
+  const { isCreso, isJoy } = useDesignTheme();
 
   const latestTransactions = transactions.slice(0, 10);
 
   if (compact) {
-    if (isCreso) {
+    if (isCreso || isJoy) {
       return (
         <div className="rounded-3xl border-[1.5px] border-[#0B0B0D]/15 bg-white p-4 sm:p-5 shadow-[0_6px_20px_rgba(11,11,13,0.05)]">
           <div className="flex items-center justify-between gap-3 mb-3">

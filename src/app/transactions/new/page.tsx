@@ -6,8 +6,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { HeartHandshake, PlusCircle } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { TransactionForm } from "@/components/transactions/TransactionForm";
+import { JoyTransactionForm } from "@/components/transactions/JoyTransactionForm";
 import { CoralPageHeader, NeoCard } from "@/components/ui/NeoDesignSystem";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
+import { useDesignTheme } from "@/hooks/useDesignTheme";
 import { useLanguage } from "@/hooks/useLanguage";
 import type { TransactionFormValues } from "@/schemas/validation";
 
@@ -15,24 +17,31 @@ function NewTransactionContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const autoScan = searchParams.get("scan") === "1";
+  const initialType =
+    searchParams.get("type") === "income" ? "income" : "expense";
   const { t } = useLanguage();
+  const { isJoy } = useDesignTheme();
   const { profile, couple, members, categories, addTransaction } =
     useCoupleWorkspace();
 
   const handleCreate = async (values: TransactionFormValues) => {
     await addTransaction(values);
-    router.push("/transactions");
+    if (!isJoy) {
+      router.push("/transactions");
+    }
   };
 
   return (
     <AppShell>
       <div className="mx-auto max-w-3xl space-y-6">
-        <CoralPageHeader
-          title={t.catatBaruTitle}
-          subtitle={t.catatBaruSub}
-          backHref="/transactions"
-          backLabel={t.kembaliKeRiwayat}
-        />
+        {!isJoy && (
+          <CoralPageHeader
+            title={t.catatBaruTitle}
+            subtitle={t.catatBaruSub}
+            backHref="/transactions"
+            backLabel={t.kembaliKeRiwayat}
+          />
+        )}
 
         {!couple || !profile ? (
           <NeoCard className="p-8 text-center">
@@ -54,6 +63,15 @@ function NewTransactionContent() {
               <span>Atur Couple Workspace</span>
             </Link>
           </NeoCard>
+        ) : isJoy ? (
+          <JoyTransactionForm
+            currentProfile={profile}
+            members={members}
+            categories={categories}
+            initialType={initialType}
+            initialOpenScanner={autoScan}
+            onSubmitTransaction={handleCreate}
+          />
         ) : (
           <NeoCard className="p-6 sm:p-8">
             <TransactionForm
