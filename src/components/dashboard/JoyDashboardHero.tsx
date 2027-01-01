@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -14,6 +14,7 @@ import {
   Plus,
   ReceiptText,
   Wallet,
+  X,
 } from "lucide-react";
 
 interface JoyDashboardHeroProps {
@@ -27,6 +28,7 @@ interface JoyDashboardHeroProps {
 }
 
 const WEEK_LABELS = ["Rb", "Km", "Jm", "Sb", "Mg"];
+const FULL_WEEK_LABELS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
 
 export function JoyDashboardHero({
   userName,
@@ -37,6 +39,8 @@ export function JoyDashboardHero({
   onTogglePrivacy,
   language,
 }: JoyDashboardHeroProps) {
+  const [isStreakOpen, setIsStreakOpen] = useState(false);
+
   return (
     <div className="space-y-4">
       {/* JOY HERO BALANCE CARD (Soft Sky-Blue Gradient + Mascot) */}
@@ -175,14 +179,23 @@ export function JoyDashboardHero({
         </span>
       </Link>
 
-      {/* VIBRANT ORANGE DAILY STREAK CARD */}
-      <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#FF9F1C] via-[#FF8A00] to-[#EE6C00] p-5 text-white shadow-[0_12px_28px_rgba(244,107,0,0.28)]">
+      {/* VIBRANT ORANGE DAILY STREAK CARD (Clickable) */}
+      <button
+        type="button"
+        onClick={() => setIsStreakOpen(true)}
+        className="relative w-full text-left overflow-hidden rounded-[28px] bg-gradient-to-br from-[#FF9F1C] via-[#FF8A00] to-[#EE6C00] p-5 text-white shadow-[0_12px_28px_rgba(244,107,0,0.28)] transition hover:brightness-[1.03] active:scale-[0.985]"
+      >
         <div className="relative z-10 pr-20">
-          <div className="flex items-center gap-1.5">
-            <Flame size={22} className="fill-[#FFE066] text-[#FFE066]" />
-            <h3 className="font-display text-2xl font-black tracking-tight">
-              {streakDays} {language === "en" ? "Days" : "Hari"}
-            </h3>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <Flame size={22} className="fill-[#FFE066] text-[#FFE066]" />
+              <h3 className="font-display text-2xl font-black tracking-tight">
+                {streakDays} {language === "en" ? "Days" : "Hari"}
+              </h3>
+            </div>
+            <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-extrabold text-white backdrop-blur-xs">
+              Detail ›
+            </span>
           </div>
           <p className="mt-1 text-xs font-bold text-white/95">
             {language === "en"
@@ -222,7 +235,108 @@ export function JoyDashboardHero({
           draggable={false}
           className="pointer-events-none absolute right-1 bottom-0 h-24 w-24 object-contain select-none drop-shadow-md"
         />
-      </div>
+      </button>
+
+      {/* INTERACTIVE WEEKLY STREAK DETAIL MODAL */}
+      {isStreakOpen && (
+        <div
+          className="fixed inset-0 z-[95] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
+          onClick={() => setIsStreakOpen(false)}
+        >
+          <div
+            className="relative w-full max-w-sm overflow-hidden rounded-[28px] bg-[#F7F5F2] shadow-2xl border border-black/5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Orange Header */}
+            <div className="relative bg-gradient-to-br from-[#FF9F1C] via-[#FF8A00] to-[#EE6C00] p-5 pb-6 text-white">
+              <button
+                type="button"
+                onClick={() => setIsStreakOpen(false)}
+                aria-label="Tutup"
+                className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/30 transition"
+              >
+                <X size={16} />
+              </button>
+
+              <div className="flex items-center gap-3">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-xs shadow-inner">
+                  <Flame size={30} className="fill-[#FFE066] text-[#FFE066]" />
+                </div>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-white/85">
+                    {language === "en" ? "Weekly Streak" : "Streak Mingguan"}
+                  </p>
+                  <h3 className="font-display text-3xl font-black leading-tight">
+                    {streakDays} {language === "en" ? "Days" : "Hari"} 🔥
+                  </h3>
+                </div>
+              </div>
+              <p className="mt-3 text-xs font-semibold text-white/95 leading-relaxed">
+                {streakDays >= 7
+                  ? language === "en"
+                    ? "Unstoppable! You've tracked your finances all week!"
+                    : "Luar biasa! Kamu konsisten catat keuangan seminggu penuh!"
+                  : language === "en"
+                    ? "Keep logging daily to build a healthy money habit together!"
+                    : "Terus catat pengeluaran tiap hari biar kebiasaan hemat makin kuat!"}
+              </p>
+            </div>
+
+            {/* 7-Day Progress Body */}
+            <div className="p-5 space-y-4">
+              <div>
+                <div className="flex items-center justify-between mb-2.5">
+                  <span className="text-xs font-extrabold text-[#29222E]">
+                    {language === "en" ? "This Week's Progress" : "Progres Minggu Ini"}
+                  </span>
+                  <span className="rounded-full bg-[#FFF3DF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#D97706]">
+                    {Math.min(streakDays, 7)}/7 {language === "en" ? "days" : "hari"}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-7 gap-1.5 rounded-2xl bg-white p-3 border border-black/5 shadow-xs">
+                  {FULL_WEEK_LABELS.map((day, idx) => {
+                    const checked = idx < Math.min(streakDays, 7);
+                    return (
+                      <div key={day} className="flex flex-col items-center gap-1.5">
+                        <span className="text-[10px] font-bold text-[#6E6370]">
+                          {day}
+                        </span>
+                        <span
+                          className={
+                            checked
+                              ? "flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#FF9F1C] to-[#EE6C00] text-white shadow-xs"
+                              : "flex h-8 w-8 items-center justify-center rounded-full bg-[#F1ECE6] text-[#B8AFA8]"
+                          }
+                        >
+                          <Check size={14} strokeWidth={3} />
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2.5 pt-1">
+                <Link
+                  href="/transactions/new"
+                  onClick={() => setIsStreakOpen(false)}
+                  className="flex-1 rounded-2xl bg-[#29222E] py-3 text-center text-xs font-extrabold text-white shadow-sm hover:bg-[#3A3140] transition"
+                >
+                  {language === "en" ? "+ Log Today" : "+ Catat Hari Ini"}
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setIsStreakOpen(false)}
+                  className="rounded-2xl bg-[#ECE8E4] px-4 py-3 text-xs font-extrabold text-[#29222E] hover:bg-[#E2DCD6] transition"
+                >
+                  {language === "en" ? "Close" : "Tutup"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

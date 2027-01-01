@@ -128,7 +128,7 @@ export function JoySuccessCelebration({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[120] flex flex-col items-center justify-between bg-[radial-gradient(circle_at_center,#1FAF54_0%,#169E49_58%,#107D39_100%)] px-6 py-10 sm:py-14 text-white select-none animate-in fade-in duration-200"
+      className="fixed inset-0 z-[120] flex flex-col items-center justify-between bg-[radial-gradient(ellipse_at_top,#1BB556_0%,#118A40_52%,#0A5A2A_100%)] px-6 py-10 sm:py-14 text-white select-none animate-in fade-in duration-200"
     >
       {/* 60fps Canvas Confetti Layer */}
       <canvas
@@ -136,54 +136,73 @@ export function JoySuccessCelebration({
         className="pointer-events-none fixed inset-0 z-20 h-full w-full"
       />
 
-      {/* Top Golden Checkmark + Title */}
-      <div className="relative z-10 flex flex-col items-center text-center space-y-3 mt-4">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#F6C945] text-[#1A1A22] shadow-[0_12px_28px_rgba(246,201,69,0.45)] animate-in zoom-in-75 duration-300">
-          <Check size={34} strokeWidth={3.2} />
+      {/* Top Golden Checkmark + Premium Title */}
+      <div className="relative z-10 flex flex-col items-center text-center space-y-2.5 mt-2">
+        <div className="relative flex items-center justify-center">
+          <span className="absolute h-20 w-20 rounded-full bg-[#F6C945]/25 animate-ping" />
+          <div className="relative flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#FFE066] to-[#F5B82E] text-[#1A1A22] shadow-[0_10px_28px_rgba(246,201,69,0.5)]">
+            <Check size={28} strokeWidth={3.4} />
+          </div>
         </div>
-        <h2 className="font-display text-2xl font-black tracking-tight">
+        <h2 className="font-display text-xl sm:text-2xl font-black tracking-tight">
           {title}
         </h2>
-        <p className="text-xs font-semibold text-white/80">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-bold text-white/90 backdrop-blur-sm">
           {format(new Date(), "dd MMM yyyy • HH:mm")}
-        </p>
+        </span>
       </div>
 
-      {/* Center Generated Cute Wallet Character + Amount */}
-      <div className="relative z-10 flex flex-col items-center text-center space-y-4">
-        <div className="relative">
+      {/* Center Mascot + Frosted Glass Premium Receipt Card */}
+      <div className="relative z-10 w-full max-w-sm flex flex-col items-center space-y-4">
+        <div className="relative flex items-center justify-center">
+          <div className="absolute h-44 w-44 rounded-full bg-[#F6C945]/20 blur-2xl" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/mascots/melodi-joy-celebrate.jpg"
-            alt="Struk Berhasil Dicatat"
+            alt="Melodi Berhasil"
             draggable={false}
-            className="h-44 w-44 sm:h-52 sm:w-52 rounded-full object-cover shadow-[0_16px_36px_rgba(0,0,0,0.2)] animate-capy-bounce select-none"
+            className="relative h-36 w-36 sm:h-40 sm:w-40 rounded-full object-cover ring-4 ring-[#F6C945]/70 shadow-[0_18px_40px_rgba(0,0,0,0.28)] animate-capy-bounce select-none"
           />
         </div>
 
-        <div className="space-y-1">
-          <p className="font-display text-4xl sm:text-5xl font-black tabular-nums tracking-tight">
-            {type === "income" ? "+" : "-"}
-            {formatIDR(amount)}
-          </p>
-          <p className="text-sm font-bold text-white/90 truncate max-w-[280px]">
-            {description}
-          </p>
-          {voucherSaved && voucherSaved > 0 ? (
-            <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-white/20 px-3.5 py-1 text-xs font-extrabold text-[#FFE066]">
-              <Sparkles size={12} />
-              Hemat voucher {formatIDR(voucherSaved)}
+        <div className="w-full rounded-[28px] bg-white/14 backdrop-blur-md border border-white/25 p-5 text-center shadow-[0_16px_40px_rgba(0,0,0,0.18)] space-y-3">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-white/75">
+              {type === "income" ? "Dana Masuk" : "Total Tercatat"}
+            </p>
+            <p className="mt-1 font-display text-3xl sm:text-4xl font-black tabular-nums tracking-tight text-white">
+              {type === "income" ? "+" : "-"}
+              {formatIDR(amount)}
+            </p>
+          </div>
+
+          <div className="h-px w-full bg-white/15" />
+
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold text-white/75">Keterangan</span>
+            <span className="font-extrabold text-white truncate max-w-[190px]">
+              {description}
             </span>
+          </div>
+
+          {voucherSaved && voucherSaved > 0 ? (
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-white/75">Hemat Voucher</span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#F6C945] px-2.5 py-0.5 text-[11px] font-black text-[#1A1A22]">
+                <Sparkles size={11} />
+                {formatIDR(voucherSaved)}
+              </span>
+            </div>
           ) : null}
         </div>
       </div>
 
-      {/* Bottom Selesai Button */}
+      {/* Bottom Selesai Pill */}
       <div className="relative z-10 w-full max-w-sm">
         <button
           type="button"
           onClick={onClose}
-          className="w-full rounded-full bg-white py-3.5 px-6 font-display text-sm font-black text-[#107D39] shadow-[0_10px_24px_rgba(0,0,0,0.18)] transition hover:bg-[#F7F5F2] active:scale-[0.98]"
+          className="w-full rounded-full bg-white py-3.5 px-6 font-display text-sm font-black text-[#0A5A2A] shadow-[0_12px_28px_rgba(0,0,0,0.22)] transition hover:bg-[#F7F5F2] active:scale-[0.98]"
         >
           Selesai
         </button>

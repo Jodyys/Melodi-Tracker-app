@@ -47,6 +47,8 @@ export function JoyTransactionForm({
   const [occurredOn, setOccurredOn] = useState(format(new Date(), "yyyy-MM-dd"));
   const [paidBy, setPaidBy] = useState(currentProfile.id);
   const [categoryId, setCategoryId] = useState("");
+  const [quickText, setQuickText] = useState("");
+  const [quickFeedback, setQuickFeedback] = useState<string | null>(null);
   const [isScannerOpen, setIsScannerOpen] = useState(initialOpenScanner);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -70,6 +72,87 @@ export function JoyTransactionForm({
 
   const numericAmount = parseInt(amountRaw.replace(/\D/g, ""), 10) || 0;
   const numericVoucher = parseInt(voucherRaw.replace(/\D/g, ""), 10) || 0;
+
+  const handleApplyQuickText = (inputStr?: string) => {
+    const raw = (inputStr ?? quickText).trim();
+    if (!raw) return;
+
+    const lower = raw.toLowerCase();
+    const detectedType: TransactionType =
+      /(gaji|salary|bonus|thr|freelance|komisi|hadiah|gift|masuk|top\s?up|isi\s?saldo)/i.test(
+        lower
+      )
+        ? "income"
+        : "expense";
+
+    let cleaned = raw;
+    let detectedVoucher = 0;
+    const voucherMatch = cleaned.match(
+      /(?:diskon|voucher|hemat|potongan)\s+(?:rp\.?\s*)?(\d+(?:[.,]\d+)?)\s*(jt|juta|rb|ribu|k)?/i
+    );
+    if (voucherMatch) {
+      const vb = parseFloat(voucherMatch[1].replace(/\./g, "").replace(",", "."));
+      const vu = (voucherMatch[2] || "").toLowerCase();
+      detectedVoucher =
+        vu === "jt" || vu === "juta"
+          ? Math.round(vb * 1_000_000)
+          : vu === "rb" || vu === "ribu" || vu === "k"
+          ? Math.round(vb * 1_000)
+          : Math.round(vb);
+      cleaned = cleaned.replace(voucherMatch[0], " ").trim();
+    }
+
+    let detectedAmount = 0;
+    const amtMatch = cleaned.match(
+      /(?:rp\.?\s*)?(\d+(?:[.,]\d+)?)\s*(jt|juta|rb|ribu|k)?/i
+    );
+    if (amtMatch) {
+      const base = parseFloat(amtMatch[1].replace(/\./g, "").replace(",", "."));
+      const u = (amtMatch[2] || "").toLowerCase();
+      detectedAmount =
+        u === "jt" || u === "juta"
+          ? Math.round(base * 1_000_000)
+          : u === "rb" || u === "ribu" || u === "k"
+          ? Math.round(base * 1_000)
+          : Math.round(base);
+      cleaned = cleaned.replace(amtMatch[0], " ").trim();
+    }
+
+    const finalDesc = cleaned.replace(/\s+/g, " ").trim();
+    const pool = categories.filter((c) => c.type === detectedType);
+    const matchedCat = pool.find((c) => {
+      const n = c.name.toLowerCase();
+      if (/(kopi|makan|minum|jajan|bakso|sate|nasi|cafe|resto|roti|ayam)/.test(lower)) {
+        return n.includes("food") || n.includes("makan");
+      }
+      if (/(bensin|ojek|grab|gojek|parkir|tol|kereta)/.test(lower)) {
+        return n.includes("trans");
+      }
+      if (/(listrik|wifi|kos|tagihan|pulsa|kuota|air)/.test(lower)) {
+        return n.includes("bill") || n.includes("tagihan");
+      }
+      if (/(belanja|indomaret|alfamart|shopee|tokopedia|mall)/.test(lower)) {
+        return n.includes("shop") || n.includes("belanja");
+      }
+      if (/(gaji|salary|bonus|thr)/.test(lower)) {
+        return n.includes("sal") || n.includes("gaji") || n.includes("bonus");
+      }
+      return false;
+    });
+
+    setType(detectedType);
+    if (detectedAmount > 0) setAmountRaw(String(detectedAmount));
+    if (detectedVoucher > 0) setVoucherRaw(String(detectedVoucher));
+    if (finalDesc) {
+      setDescription(finalDesc.charAt(0).toUpperCase() + finalDesc.slice(1));
+    }
+    if (matchedCat) setCategoryId(matchedCat.id);
+
+    setQuickText("");
+    setErrorMsg(null);
+    setQuickFeedback("✓ Terisi otomatis ke form di bawah!");
+    setTimeout(() => setQuickFeedback(null), 2500);
+  };
 
   const handleAddQuick = (delta: number) => {
     setAmountRaw(String(numericAmount + delta));
@@ -142,7 +225,7 @@ export function JoyTransactionForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5 pb-8">
-      {/* Top Clean Bar */}
+      {/* Top Clean Bar (No Yellow Circle Here) */}
       <div className="flex items-center justify-between gap-2 pt-1">
         <button
           type="button"
@@ -157,15 +240,7 @@ export function JoyTransactionForm({
           Catat Transaksi
         </h1>
 
-        <button
-          type="button"
-          onClick={() => setIsScannerOpen(true)}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F6C945] text-[#1A1A22] shadow-sm hover:scale-105 active:scale-95 transition"
-          aria-label="Scan Struk atau QR"
-          title="Scan Struk / Bukti TF"
-        >
-          <ScanLine size={18} />
-        </button>
+        <div className="h-10 w-10" />
       </div>
 
       {/* Segmented Type Pills */}
@@ -196,46 +271,53 @@ export function JoyTransactionForm({
         </button>
       </div>
 
-      {/* Catat Kilat (Smart Quick-Log Bar) */}
-      <div className="rounded-3xl bg-white p-3.5 shadow-[0_6px_20px_rgba(41,34,46,0.05)] border border-[#ECE8E4] space-y-2">
+      {/* Catat Kilat + Scan Struk Button Side-by-Side */}
+      <div className="rounded-3xl bg-white p-3.5 shadow-[0_6px_20px_rgba(41,34,46,0.05)] border border-[#ECE8E4] space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-[11px] font-black text-[#29222E]">
             <Sparkles size={13} className="text-[#F59E0B]" />
             <span>Catat Kilat</span>
           </span>
-          <span className="text-[10px] font-semibold text-[#5C5463]">
-            Ketik contoh: Kopi 25rb
-          </span>
+          {quickFeedback ? (
+            <span className="text-[11px] font-extrabold text-[#00AA13]">
+              {quickFeedback}
+            </span>
+          ) : (
+            <span className="text-[10px] font-semibold text-[#5C5463]">
+              Auto-isi nominal, kategori &amp; diskon
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <input
             type="text"
-            placeholder="Makan siang 40rb / Bensin 50rb..."
+            value={quickText}
+            onChange={(e) => setQuickText(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();
-                const raw = (e.currentTarget.value || "").trim();
-                const m = raw.match(/(?:rp\.?\s*)?(\d+(?:[.,]\d+)?)\s*(jt|juta|rb|ribu|k)?/i);
-                if (m) {
-                  const base = parseFloat(m[1].replace(/\./g, "").replace(",", "."));
-                  const u = (m[2] || "").toLowerCase();
-                  const val =
-                    u === "jt" || u === "juta"
-                      ? Math.round(base * 1_000_000)
-                      : u === "rb" || u === "ribu" || u === "k"
-                      ? Math.round(base * 1_000)
-                      : Math.round(base);
-                  if (val > 0) {
-                    setAmountRaw(String(val));
-                    const cleanDesc = raw.replace(m[0], "").trim();
-                    if (cleanDesc) setDescription(cleanDesc);
-                    e.currentTarget.value = "";
-                  }
-                }
+                handleApplyQuickText();
               }
             }}
-            className="flex-1 rounded-full bg-[#F7F5F2] px-3.5 py-2 text-xs font-bold text-[#29222E] placeholder:text-[#9CA3AF] focus:outline-none"
+            placeholder="Kopi 25rb / Makan 40rb diskon 10rb..."
+            className="flex-1 min-w-0 rounded-full bg-[#F7F5F2] px-3.5 py-2.5 text-xs font-bold text-[#29222E] placeholder:text-[#9CA3AF] focus:outline-none"
           />
+          <button
+            type="button"
+            onClick={() => handleApplyQuickText()}
+            className="shrink-0 rounded-full bg-[#1A1A22] px-3.5 py-2.5 text-xs font-black text-white hover:bg-[#2A2A35] active:scale-95 transition"
+          >
+            Isi
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsScannerOpen(true)}
+            aria-label="Scan Struk atau QR"
+            title="Scan Struk / Bukti TF"
+            className="shrink-0 flex h-10 w-10 items-center justify-center rounded-full bg-[#F6C945] text-[#1A1A22] shadow-sm hover:scale-105 active:scale-95 transition"
+          >
+            <ScanLine size={18} />
+          </button>
         </div>
       </div>
 

@@ -160,19 +160,23 @@ export function TodayExpenseMiniWidget({
       className="rounded-3xl border-[2.5px] border-d2-dark bg-white p-4 shadow-neo-sm flex items-center justify-between gap-3 transition sm:p-5"
     >
       <div className="flex items-center gap-3 min-w-0 flex-1">
-        <div className="relative h-16 w-16 sm:h-20 sm:w-20 rounded-2xl border-2 border-d2-dark bg-d2-butter-light flex items-center justify-center shrink-0 shadow-neo-sm overflow-hidden">
-          {profile ? (
-            <PartnerAvatar profile={profile} size="lg" />
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
+        {profile ? (
+          <PartnerAvatar
+            profile={profile}
+            size="lg"
+            className="!h-14 !w-14 sm:!h-16 sm:!w-16 shrink-0"
+          />
+        ) : (
+          <div className="relative h-14 w-14 sm:h-16 sm:w-16 rounded-full border-2 border-d2-dark bg-d2-butter-light flex items-center justify-center shrink-0 overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/mascots/capy-boba-sip.png"
               alt="Capy Pengeluaran Hari Ini"
               draggable={false}
-              className="h-14 w-14 sm:h-16 sm:w-16 object-contain select-none"
+              className="h-12 w-12 object-contain select-none"
             />
-          )}
-        </div>
+          </div>
+        )}
 
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-1.5">
