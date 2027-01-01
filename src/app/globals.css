@@ -167,16 +167,16 @@ html[data-design-theme="creso"] .border-\[2\.5px\] {
   border-width: 1.5px !important;
 }
 
-/* Melodi Joy Theme: Soft-Modern Playful Fintech */
+/* Melodi Joy Theme: Exact Rupopi Soft-Modern Warm Palette */
 html[data-design-theme="joy"],
 html[data-design-theme="joy"] body {
-  background-color: #F7F7F9;
-  color: #1A1A22;
+  background-color: #F7F5F2;
+  color: #29222E;
 }
 
 html[data-design-theme="joy"] .bg-d2-cream,
 html[data-design-theme="joy"] .bg-d2-cream-dark {
-  background-color: #F7F7F9 !important;
+  background-color: #F7F5F2 !important;
 }
 
 html[data-design-theme="joy"] .bg-\[\#FFFDF7\] {
@@ -185,43 +185,60 @@ html[data-design-theme="joy"] .bg-\[\#FFFDF7\] {
 
 html[data-design-theme="joy"] .bg-d2-mint,
 html[data-design-theme="joy"] .bg-d2-sage {
-  background-color: #1B9E4B !important;
-  color: #FFFFFF !important;
+  background-color: #DCF3E6 !important;
+  color: #29222E !important;
+}
+
+html[data-design-theme="joy"] .bg-d2-mint-light,
+html[data-design-theme="joy"] .bg-d2-sage-light {
+  background-color: #ECF9F1 !important;
 }
 
 html[data-design-theme="joy"] .bg-d2-butter,
 html[data-design-theme="joy"] .bg-d2-butter-warm {
-  background-color: #F6C945 !important;
-  color: #1A1A22 !important;
+  background-color: #FBF0D9 !important;
+  color: #29222E !important;
+}
+
+html[data-design-theme="joy"] .bg-d2-butter-light {
+  background-color: #FDF7EA !important;
 }
 
 html[data-design-theme="joy"] .bg-d2-coral,
 html[data-design-theme="joy"] .bg-d2-coral-card {
-  background-color: #FF8A00 !important;
-  color: #FFFFFF !important;
+  background-color: #F7E4D4 !important;
+  color: #29222E !important;
+}
+
+html[data-design-theme="joy"] .bg-d2-coral-light {
+  background-color: #FBF1E8 !important;
+  color: #29222E !important;
 }
 
 html[data-design-theme="joy"] .bg-d2-lavender {
-  background-color: #7C5CFA !important;
-  color: #FFFFFF !important;
+  background-color: #E7DFF6 !important;
+  color: #29222E !important;
+}
+
+html[data-design-theme="joy"] .bg-d2-lavender-light {
+  background-color: #F3EFFB !important;
 }
 
 html[data-design-theme="joy"] .bg-d2-tosca {
-  background-color: #1A1A22 !important;
-  color: #FFFFFF !important;
+  background-color: #DCEBF8 !important;
+  color: #29222E !important;
 }
 
-html[data-design-theme="joy"] .bg-d2-mint .text-d2-dark,
-html[data-design-theme="joy"] .bg-d2-coral .text-d2-dark,
-html[data-design-theme="joy"] .bg-d2-coral-card .text-d2-dark,
-html[data-design-theme="joy"] .bg-d2-lavender .text-d2-dark,
-html[data-design-theme="joy"] .bg-d2-tosca .text-d2-dark {
-  color: #FFFFFF !important;
+html[data-design-theme="joy"] .bg-d2-tosca-light {
+  background-color: #EEF6FC !important;
 }
 
-html[data-design-theme="joy"] .bg-white,
-html[data-design-theme="joy"] .bg-white .text-d2-dark {
-  color: #1A1A22 !important;
+html[data-design-theme="joy"] .text-d2-dark {
+  color: #29222E !important;
+}
+
+html[data-design-theme="joy"] .text-d2-muted {
+  color: #5C5463 !important;
 }
 
 html[data-design-theme="joy"] .shadow-neo,
@@ -231,11 +248,11 @@ html[data-design-theme="joy"] .shadow-card,
 html[data-design-theme="joy"] .shadow-pop,
 html[data-design-theme="joy"] .shadow-pop-sm,
 html[data-design-theme="joy"] .shadow-pop-lg {
-  box-shadow: 0 8px 26px rgba(17, 24, 39, 0.06) !important;
+  box-shadow: 0 6px 24px rgba(41, 34, 46, 0.05) !important;
 }
 
 html[data-design-theme="joy"] .border-d2-dark {
-  border-color: rgba(17, 24, 39, 0.08) !important;
+  border-color: #ECE8E4 !important;
 }
 
 html[data-design-theme="joy"] .border-\[2\.5px\],

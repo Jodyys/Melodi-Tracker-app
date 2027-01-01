@@ -150,6 +150,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         "min-h-[100dvh] flex flex-col lg:flex-row overflow-x-hidden",
         isCreso
           ? "creso-pinstripe text-[#0B0B0D]"
+          : isJoy
+          ? "bg-[#F7F5F2] text-[#29222E]"
           : "bg-d2-cream text-d2-dark"
       )}
     >
@@ -374,14 +376,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             "sticky top-0 z-20 px-3 py-2.5 sm:px-6 lg:px-8",
             isCreso
               ? "border-b border-[#0B0B0D]/10 bg-white/95 backdrop-blur-md"
+              : isJoy
+              ? "border-b border-[#ECE8E4] bg-[#F7F5F2]/95 backdrop-blur-md"
               : "border-b-[2.5px] border-d2-dark bg-d2-cream lg:bg-d2-cream/95 lg:backdrop-blur-md"
           )}
         >
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-2">
             <div className="flex items-center gap-2 lg:hidden min-w-0">
-              <Link href="/dashboard" className="shrink-0">
-                <BrandLogo size="sm" />
-              </Link>
+              {isJoy ? (
+                <Link href="/settings" className="flex items-center gap-2.5 min-w-0">
+                  <PartnerAvatar profile={profile} size="sm" showRing={false} />
+                  <span className="font-display text-base font-black text-[#29222E] truncate">
+                    Halo, {profile.full_name.split(" ")[0]}!
+                  </span>
+                </Link>
+              ) : (
+                <Link href="/dashboard" className="shrink-0">
+                  <BrandLogo size="sm" />
+                </Link>
+              )}
             </div>
 
             <div className="hidden lg:flex items-center gap-2 text-xs font-extrabold text-d2-dark">
