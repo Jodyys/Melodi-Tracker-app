@@ -71,6 +71,12 @@ pipeline {
             set -e
             ssh -o StrictHostKeyChecking=accept-new ${VPS_USER}@${VPS_HOST} bash -s -- "${IMAGE_REPO}" "${GIT_SHORT}" <<'REMOTE'
               set -euo pipefail
+              # Snapshot currently running image for instant rollback if deploy health check fails
+              CUR_IMG="$(docker inspect --format='{{.Image}}' melodi-web 2>/dev/null || true)"
+              if [ -n "$CUR_IMG" ]; then
+                docker tag "$CUR_IMG" "$1:rollback"
+                echo "Tagged rollback snapshot: $1:rollback ($CUR_IMG)"
+              fi
               set -a
               . /opt/apps/melodi/.env
               set +a
@@ -90,13 +96,14 @@ REMOTE
       }
     }
 
-    stage('5. Trivy Container Scan') {
+    stage('5. Trivy Container Scan (Strict CRITICAL Gate)') {
       steps {
         sshagent(credentials: ['vps-ssh-key']) {
           sh '''
             set -e
-            ssh -o StrictHostKeyChecking=accept-new ${VPS_USER}@${VPS_HOST} "
-              set -e
+            ssh -o StrictHostKeyChecking=accept-new ${VPS_USER}@${VPS_HOST} bash -s -- "${IMAGE_REPO}" "${GIT_SHORT}" <<'REMOTE'
+              set -euo pipefail
+              # Report HIGH & CRITICAL findings, then fail build if any fixable CRITICAL CVE exists
               docker run --rm \
                 -v /var/run/docker.sock:/var/run/docker.sock \
                 -v trivy_cache:/root/.cache/ \
@@ -104,8 +111,17 @@ REMOTE
                 --severity HIGH,CRITICAL \
                 --ignore-unfixed \
                 --exit-code 0 \
-                ${IMAGE_REPO}:${GIT_SHORT}
-            "
+                "$1:$2"
+
+              docker run --rm \
+                -v /var/run/docker.sock:/var/run/docker.sock \
+                -v trivy_cache:/root/.cache/ \
+                aquasec/trivy:latest image \
+                --severity CRITICAL \
+                --ignore-unfixed \
+                --exit-code 1 \
+                "$1:$2"
+REMOTE
           '''
         }
       }
@@ -128,23 +144,40 @@ REMOTE
       }
     }
 
-    stage('7. Deploy to VPS & Health Check') {
+    stage('7. Deploy to VPS & Auto-Rollback Check') {
       steps {
         sshagent(credentials: ['vps-ssh-key']) {
           sh '''
             set -e
-            ssh -o StrictHostKeyChecking=accept-new ${VPS_USER}@${VPS_HOST} '
-              set -e
+            ssh -o StrictHostKeyChecking=accept-new ${VPS_USER}@${VPS_HOST} bash -s -- "${IMAGE_REPO}" <<'REMOTE'
+              set -euo pipefail
               cd /opt/apps
               docker compose up -d --no-deps melodi-web
+
+              OK=0
+              for i in 1 2 3 4 5; do
+                sleep 3
+                if curl -fsSI https://melodi.jodyys.web.id >/dev/null 2>&1; then
+                  OK=1
+                  break
+                fi
+              done
+
+              if [ "$OK" -ne 1 ]; then
+                echo "ERROR: Health check gagal! Menjalankan auto-rollback ke $1:rollback..."
+                if docker image inspect "$1:rollback" >/dev/null 2>&1; then
+                  docker tag "$1:rollback" "$1:latest"
+                  docker compose up -d --no-deps melodi-web
+                  echo "Auto-rollback selesai."
+                fi
+                exit 1
+              fi
+
               docker image prune -f
-            '
+              echo "Health check OK: https://melodi.jodyys.web.id"
+REMOTE
           '''
         }
-        sh '''
-          sleep 4
-          curl -fsSI https://melodi.jodyys.web.id | head -n 5
-        '''
       }
     }
   }
@@ -154,10 +187,20 @@ REMOTE
       deleteDir()
     }
     success {
-      echo "Melodi ${env.GIT_SHORT} deployed & verified at https://melodi.jodyys.web.id"
+      sshagent(credentials: ['vps-ssh-key']) {
+        sh '''
+          ssh -o StrictHostKeyChecking=accept-new ${VPS_USER}@${VPS_HOST} \
+            "/opt/apps/scripts/notify-telegram.sh '✅ Jenkins Deploy SUKSES\nProject: ${JOB_NAME} #${BUILD_NUMBER}\nCommit: ${GIT_SHORT}\nURL: https://melodi.jodyys.web.id'" || true
+        '''
+      }
     }
     failure {
-      echo "Melodi pipeline failed at commit ${env.GIT_SHORT}"
+      sshagent(credentials: ['vps-ssh-key']) {
+        sh '''
+          ssh -o StrictHostKeyChecking=accept-new ${VPS_USER}@${VPS_HOST} \
+            "/opt/apps/scripts/notify-telegram.sh '❌ Jenkins Deploy GAGAL\nProject: ${JOB_NAME} #${BUILD_NUMBER}\nCommit: ${GIT_SHORT}\nCek log: ${BUILD_URL}'" || true
+        '''
+      }
     }
   }
 }
