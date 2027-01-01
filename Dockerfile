@@ -21,7 +21,9 @@ ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 ENV MELODI_DATA_DIR=/data
-RUN addgroup -S melodi && adduser -S melodi -G melodi && mkdir -p /data && chown -R melodi:melodi /data
+# Harden runtime image: remove npm/npx/yarn/corepack not needed to run `node server.js`
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn* \
+    && addgroup -S melodi && adduser -S melodi -G melodi && mkdir -p /data && chown -R melodi:melodi /data
 COPY --from=builder --chown=melodi:melodi /app/.next/standalone ./
 COPY --from=builder --chown=melodi:melodi /app/.next/static ./.next/static
 COPY --from=builder --chown=melodi:melodi /app/public ./public
