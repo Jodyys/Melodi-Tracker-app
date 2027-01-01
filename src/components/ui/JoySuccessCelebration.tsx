@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { Check, Sparkles } from "lucide-react";
-import { format } from "date-fns";
+import { Check, List, Sparkles, Wallet, X } from "lucide-react";
 import { formatIDR } from "@/utils/currency";
 
 interface JoySuccessCelebrationProps {
@@ -15,32 +14,27 @@ interface JoySuccessCelebrationProps {
   onClose: () => void;
 }
 
+type ConfettiShape = "rect" | "circle" | "triangle";
+
 interface ConfettiParticle {
   x: number;
   y: number;
   vx: number;
   vy: number;
-  w: number;
-  h: number;
+  size: number;
+  shape: ConfettiShape;
   color: string;
   rotation: number;
   vRot: number;
-  opacity: number;
 }
 
-const CONFETTI_COLORS = [
-  "#00AA13",
-  "#22C55E",
-  "#F6C945",
-  "#FF2B7A",
-  "#3B82F6",
-  "#A97BFF",
-  "#FF8A00",
-];
+// Yellow, Red, Blue, and White geometric confetti palette
+const CONFETTI_COLORS = ["#FDD231", "#FF4D5A", "#3B82F6", "#FFFFFF"];
+const CONFETTI_SHAPES: ConfettiShape[] = ["rect", "circle", "triangle"];
 
 export function JoySuccessCelebration({
   isOpen,
-  title = "Transaksi Berhasil!",
+  title = "Transaksi Berhasil Dicatat!",
   amount,
   type,
   description,
@@ -65,55 +59,92 @@ export function JoySuccessCelebration({
     resize();
     window.addEventListener("resize", resize);
 
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
     const particles: ConfettiParticle[] = [];
-    const cx = window.innerWidth / 2;
-    const cy = window.innerHeight * 0.28;
 
-    for (let i = 0; i < 85; i += 1) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = 3 + Math.random() * 9;
+    // Full-screen burst from top-center + upper spread
+    for (let i = 0; i < 110; i += 1) {
+      const fromCenter = i < 70;
+      const startX = fromCenter
+        ? vw * 0.5 + (Math.random() - 0.5) * vw * 0.22
+        : Math.random() * vw;
+      const startY = fromCenter
+        ? vh * 0.22 + (Math.random() - 0.5) * 40
+        : -10 - Math.random() * 80;
+
+      const angle = fromCenter
+        ? -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.45
+        : Math.PI / 2 + (Math.random() - 0.5) * 0.6;
+      const speed = fromCenter ? 4 + Math.random() * 11 : 2.5 + Math.random() * 5;
+
       particles.push({
-        x: cx + (Math.random() - 0.5) * 40,
-        y: cy + (Math.random() - 0.5) * 20,
+        x: startX,
+        y: startY,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 4,
-        w: 6 + Math.random() * 6,
-        h: 4 + Math.random() * 5,
+        vy: Math.sin(angle) * speed,
+        size: 5 + Math.random() * 6,
+        shape: CONFETTI_SHAPES[i % CONFETTI_SHAPES.length],
         color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
         rotation: Math.random() * 360,
-        vRot: (Math.random() - 0.5) * 12,
-        opacity: 1,
+        vRot: (Math.random() - 0.5) * 14,
       });
     }
 
+    const startTime = performance.now();
+    const DURATION_MS = 2400; // ~2.4 seconds total
+    const FADE_START_MS = 1600;
     let rafId = 0;
-    const animate = () => {
+
+    const animate = (now: number) => {
+      const elapsed = now - startTime;
+      if (elapsed >= DURATION_MS) {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        return;
+      }
+
+      const globalAlpha =
+        elapsed <= FADE_START_MS
+          ? 1
+          : Math.max(0, 1 - (elapsed - FADE_START_MS) / (DURATION_MS - FADE_START_MS));
+
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      let alive = false;
+      ctx.save();
+      ctx.globalAlpha = globalAlpha;
+
       for (const p of particles) {
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.22; // gravity
+        p.vy += 0.2; // gentle gravity
         p.vx *= 0.99;
         p.rotation += p.vRot;
-        if (p.y > window.innerHeight * 0.72) {
-          p.opacity = Math.max(0, p.opacity - 0.025);
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+
+        if (p.shape === "rect") {
+          ctx.fillRect(-p.size / 2, -p.size * 0.35, p.size, p.size * 0.65);
+        } else if (p.shape === "circle") {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(0, -p.size * 0.55);
+          ctx.lineTo(p.size * 0.55, p.size * 0.45);
+          ctx.lineTo(-p.size * 0.55, p.size * 0.45);
+          ctx.closePath();
+          ctx.fill();
         }
-        if (p.opacity > 0 && p.y < window.innerHeight + 40) {
-          alive = true;
-          ctx.save();
-          ctx.globalAlpha = p.opacity;
-          ctx.translate(p.x, p.y);
-          ctx.rotate((p.rotation * Math.PI) / 180);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-          ctx.restore();
-        }
+        ctx.restore();
       }
-      if (alive) {
-        rafId = requestAnimationFrame(animate);
-      }
+
+      ctx.restore();
+      rafId = requestAnimationFrame(animate);
     };
+
     rafId = requestAnimationFrame(animate);
 
     return () => {
@@ -128,81 +159,110 @@ export function JoySuccessCelebration({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[120] flex flex-col items-center justify-between bg-[radial-gradient(ellipse_at_top,#1BB556_0%,#118A40_52%,#0A5A2A_100%)] px-6 py-10 sm:py-14 text-white select-none animate-in fade-in duration-200"
+      className="fixed inset-0 z-[120] flex flex-col items-center justify-between overflow-hidden bg-[#13AD50] px-5 pt-6 pb-8 sm:py-10 text-white select-none animate-in fade-in duration-200"
     >
-      {/* 60fps Canvas Confetti Layer */}
-      <canvas
-        ref={canvasRef}
-        className="pointer-events-none fixed inset-0 z-20 h-full w-full"
+      {/* Clean Emerald Sunburst Radial Background */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage: `
+            radial-gradient(circle at 50% 44%, rgba(74, 232, 133, 0.35) 0%, rgba(19, 173, 80, 0) 62%),
+            repeating-conic-gradient(
+              from 0deg at 50% 44%,
+              rgba(255, 255, 255, 0.09) 0deg 10deg,
+              transparent 10deg 22.5deg
+            )
+          `,
+        }}
       />
 
-      {/* Top Golden Checkmark + Premium Title */}
-      <div className="relative z-10 flex flex-col items-center text-center space-y-2.5 mt-2">
-        <div className="relative flex items-center justify-center">
-          <span className="absolute h-20 w-20 rounded-full bg-[#F6C945]/25 animate-ping" />
-          <div className="relative flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#FFE066] to-[#F5B82E] text-[#1A1A22] shadow-[0_10px_28px_rgba(246,201,69,0.5)]">
-            <Check size={28} strokeWidth={3.4} />
-          </div>
+      {/* Full-Screen Canvas Confetti Layer (top-most, non-blocking) */}
+      <canvas
+        ref={canvasRef}
+        className="pointer-events-none fixed inset-0 z-[130] h-screen w-screen"
+      />
+
+      {/* Top-Left Transparent Dark Close Button */}
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Tutup"
+        className="absolute left-5 top-5 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-black/15 text-white backdrop-blur-xs transition hover:bg-black/25 active:scale-95"
+      >
+        <X size={20} strokeWidth={2.6} />
+      </button>
+
+      {/* Top Yellow Checkmark Badge + Title */}
+      <div className="relative z-10 mt-8 flex flex-col items-center text-center">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#FDD231] text-[#1A2E25] shadow-[0_10px_28px_rgba(253,210,49,0.4)]">
+          <Check size={32} strokeWidth={3.6} />
         </div>
-        <h2 className="font-display text-xl sm:text-2xl font-black tracking-tight">
+        <h2 className="mt-4 font-display text-2xl sm:text-[26px] font-black tracking-tight text-white drop-shadow-xs">
           {title}
         </h2>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-bold text-white/90 backdrop-blur-sm">
-          {format(new Date(), "dd MMM yyyy • HH:mm")}
-        </span>
       </div>
 
-      {/* Center Mascot + Frosted Glass Premium Receipt Card */}
-      <div className="relative z-10 w-full max-w-sm flex flex-col items-center space-y-4">
-        <div className="relative flex items-center justify-center">
-          <div className="absolute h-44 w-44 rounded-full bg-[#F6C945]/20 blur-2xl" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/mascots/melodi-joy-celebrate.jpg"
-            alt="Melodi Berhasil"
-            draggable={false}
-            className="relative h-36 w-36 sm:h-40 sm:w-40 rounded-full object-cover ring-4 ring-[#F6C945]/70 shadow-[0_18px_40px_rgba(0,0,0,0.28)] animate-capy-bounce select-none"
-          />
-        </div>
+      {/* Floating Capybara-in-Yellow-Wallet Mascot (No frame / border) */}
+      <div className="relative z-10 my-2 flex items-center justify-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/mascots/capy-wallet-float.png"
+          alt="Maskot Melodi Kapibara"
+          draggable={false}
+          className="h-44 w-auto sm:h-52 object-contain drop-shadow-[0_16px_24px_rgba(0,0,0,0.18)] animate-capy-bounce select-none"
+        />
+      </div>
 
-        <div className="w-full rounded-[28px] bg-white/14 backdrop-blur-md border border-white/25 p-5 text-center shadow-[0_16px_40px_rgba(0,0,0,0.18)] space-y-3">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-widest text-white/75">
+      {/* Bottom Section: Clean White Summary Card + Solid White Pill Selesai Button */}
+      <div className="relative z-10 w-full max-w-sm space-y-4">
+        <div className="w-full rounded-[26px] bg-white p-5 sm:p-6 text-left shadow-[0_14px_34px_rgba(0,0,0,0.14)]">
+          {/* Top Row: Mint Wallet Badge + Total Tercatat */}
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E3F9EE] text-[#10A352]">
+              <Wallet size={19} strokeWidth={2.3} />
+            </div>
+            <span className="text-sm font-semibold text-[#7A869A]">
               {type === "income" ? "Dana Masuk" : "Total Tercatat"}
-            </p>
-            <p className="mt-1 font-display text-3xl sm:text-4xl font-black tabular-nums tracking-tight text-white">
-              {type === "income" ? "+" : "-"}
-              {formatIDR(amount)}
-            </p>
+            </span>
           </div>
 
-          <div className="h-px w-full bg-white/15" />
+          {/* Large Bold Dark Amount */}
+          <p className="mt-2.5 font-display text-[32px] sm:text-4xl font-black leading-none tracking-tight text-[#102027] tabular-nums">
+            {type === "income" ? "+" : "-"}
+            {formatIDR(amount)}
+          </p>
 
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-white/75">Keterangan</span>
-            <span className="font-extrabold text-white truncate max-w-[190px]">
-              {description}
+          {/* Thin Light-Gray Divider */}
+          <div className="my-4 h-px w-full bg-[#ECEFF1]" />
+
+          {/* Bottom Row: List Icon + Keterangan | Dynamic Description */}
+          <div className="flex items-center justify-between gap-3 text-sm">
+            <div className="flex items-center gap-2 text-[#7A869A] shrink-0">
+              <List size={16} strokeWidth={2.2} />
+              <span className="font-medium">Keterangan</span>
+            </div>
+            <span className="font-extrabold text-[#102027] truncate text-right">
+              {description || "-"}
             </span>
           </div>
 
           {voucherSaved && voucherSaved > 0 ? (
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-white/75">Hemat Voucher</span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#F6C945] px-2.5 py-0.5 text-[11px] font-black text-[#1A1A22]">
+            <div className="mt-2.5 flex items-center justify-between gap-3 text-xs">
+              <span className="font-medium text-[#7A869A]">Hemat Voucher</span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF4CC] px-2.5 py-0.5 text-[11px] font-extrabold text-[#A16207]">
                 <Sparkles size={11} />
                 {formatIDR(voucherSaved)}
               </span>
             </div>
           ) : null}
         </div>
-      </div>
 
-      {/* Bottom Selesai Pill */}
-      <div className="relative z-10 w-full max-w-sm">
+        {/* Bottom Solid White Pill Button */}
         <button
           type="button"
           onClick={onClose}
-          className="w-full rounded-full bg-white py-3.5 px-6 font-display text-sm font-black text-[#0A5A2A] shadow-[0_12px_28px_rgba(0,0,0,0.22)] transition hover:bg-[#F7F5F2] active:scale-[0.98]"
+          className="w-full rounded-full bg-white py-4 px-6 font-display text-base font-extrabold text-[#102027] shadow-[0_10px_24px_rgba(0,0,0,0.12)] transition hover:bg-[#F7F9FA] active:scale-[0.98]"
         >
           Selesai
         </button>
