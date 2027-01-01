@@ -1,9 +1,9 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import type { LocalDatabaseState } from "@/services/melodiService";
 import fs from "fs";
 import path from "path";
 
-const DB_FILE_PATH = path.join(process.cwd(), ".melodi-local-db.json");
+const DB_FILE_PATH = path.join(process.env.MELODI_DATA_DIR || process.cwd(), ".melodi-local-db.json");
 
 export const dynamic = "force-dynamic";
 

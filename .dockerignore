@@ -1,0 +1,8 @@
+node_modules
+.next
+.git
+android-app
+.env
+.env.*
+!.env.example
+*.log
