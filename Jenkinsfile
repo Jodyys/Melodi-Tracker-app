@@ -69,17 +69,22 @@ pipeline {
         sshagent(credentials: ['vps-ssh-key']) {
           sh '''
             set -e
-            ssh -o StrictHostKeyChecking=accept-new ${VPS_USER}@${VPS_HOST} "
-              set -e
-              set -a; . /opt/apps/melodi/.env; set +a
+            ssh -o StrictHostKeyChecking=accept-new ${VPS_USER}@${VPS_HOST} bash -s -- "${IMAGE_REPO}" "${GIT_SHORT}" <<'REMOTE'
+              set -euo pipefail
+              set -a
+              . /opt/apps/melodi/.env
+              set +a
+              if [ -z "${NEXT_PUBLIC_SUPABASE_URL:-}" ] || [ -z "${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}" ]; then
+                echo "WARNING: NEXT_PUBLIC_SUPABASE_* kosong di /opt/apps/melodi/.env (akan build Mode Lokal)"
+              fi
               docker build \
-                --build-arg NEXT_PUBLIC_SUPABASE_URL=\"\$NEXT_PUBLIC_SUPABASE_URL\" \
-                --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=\"\$NEXT_PUBLIC_SUPABASE_ANON_KEY\" \
-                --build-arg NEXT_PUBLIC_APP_URL=\"\$NEXT_PUBLIC_APP_URL\" \
-                -t ${IMAGE_REPO}:${GIT_SHORT} \
-                -t ${IMAGE_REPO}:latest \
+                --build-arg "NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL:-}" \
+                --build-arg "NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}" \
+                --build-arg "NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-https://melodi.jodyys.web.id}" \
+                -t "$1:$2" \
+                -t "$1:latest" \
                 /opt/apps/melodi
-            "
+REMOTE
           '''
         }
       }
