@@ -167,6 +167,82 @@ html[data-design-theme="creso"] .border-\[2\.5px\] {
   border-width: 1.5px !important;
 }
 
+/* Melodi Joy Theme: Soft-Modern Playful Fintech */
+html[data-design-theme="joy"],
+html[data-design-theme="joy"] body {
+  background-color: #F7F7F9;
+  color: #1A1A22;
+}
+
+html[data-design-theme="joy"] .bg-d2-cream,
+html[data-design-theme="joy"] .bg-d2-cream-dark {
+  background-color: #F7F7F9 !important;
+}
+
+html[data-design-theme="joy"] .bg-\[\#FFFDF7\] {
+  background-color: #FFFFFF !important;
+}
+
+html[data-design-theme="joy"] .bg-d2-mint,
+html[data-design-theme="joy"] .bg-d2-sage {
+  background-color: #1B9E4B !important;
+  color: #FFFFFF !important;
+}
+
+html[data-design-theme="joy"] .bg-d2-butter,
+html[data-design-theme="joy"] .bg-d2-butter-warm {
+  background-color: #F6C945 !important;
+  color: #1A1A22 !important;
+}
+
+html[data-design-theme="joy"] .bg-d2-coral,
+html[data-design-theme="joy"] .bg-d2-coral-card {
+  background-color: #FF8A00 !important;
+  color: #FFFFFF !important;
+}
+
+html[data-design-theme="joy"] .bg-d2-lavender {
+  background-color: #7C5CFA !important;
+  color: #FFFFFF !important;
+}
+
+html[data-design-theme="joy"] .bg-d2-tosca {
+  background-color: #1A1A22 !important;
+  color: #FFFFFF !important;
+}
+
+html[data-design-theme="joy"] .bg-d2-mint .text-d2-dark,
+html[data-design-theme="joy"] .bg-d2-coral .text-d2-dark,
+html[data-design-theme="joy"] .bg-d2-coral-card .text-d2-dark,
+html[data-design-theme="joy"] .bg-d2-lavender .text-d2-dark,
+html[data-design-theme="joy"] .bg-d2-tosca .text-d2-dark {
+  color: #FFFFFF !important;
+}
+
+html[data-design-theme="joy"] .bg-white,
+html[data-design-theme="joy"] .bg-white .text-d2-dark {
+  color: #1A1A22 !important;
+}
+
+html[data-design-theme="joy"] .shadow-neo,
+html[data-design-theme="joy"] .shadow-neo-sm,
+html[data-design-theme="joy"] .shadow-neo-lg,
+html[data-design-theme="joy"] .shadow-card,
+html[data-design-theme="joy"] .shadow-pop,
+html[data-design-theme="joy"] .shadow-pop-sm,
+html[data-design-theme="joy"] .shadow-pop-lg {
+  box-shadow: 0 8px 26px rgba(17, 24, 39, 0.06) !important;
+}
+
+html[data-design-theme="joy"] .border-d2-dark {
+  border-color: rgba(17, 24, 39, 0.08) !important;
+}
+
+html[data-design-theme="joy"] .border-\[2\.5px\],
+html[data-design-theme="joy"] .border-2 {
+  border-width: 1px !important;
+}
+
 button,
 a,
 input,

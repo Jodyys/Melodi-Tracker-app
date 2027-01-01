@@ -23,6 +23,7 @@ import { DashboardSavingsWidget } from "@/components/dashboard/DashboardSavingsW
 import { DashboardRecentTransactions } from "@/components/dashboard/DashboardRecentTransactions";
 import { TodayExpenseMiniWidget } from "@/components/dashboard/TodayExpenseMiniWidget";
 import { CresoHeroWalletCard } from "@/components/dashboard/CresoHeroWalletCard";
+import { JoyDashboardHero } from "@/components/dashboard/JoyDashboardHero";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
 import { useDesignTheme } from "@/hooks/useDesignTheme";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -53,7 +54,7 @@ export default function DashboardPage() {
   } = useCoupleWorkspace();
 
   const { language, t } = useLanguage();
-  const { isCreso } = useDesignTheme();
+  const { isCreso, isJoy } = useDesignTheme();
   const [periodMode, setPeriodMode] = useState<PeriodFilterMode>("month");
   const [activeViewTab, setActiveViewTab] = useState<"cashflow" | "partners">(
     "cashflow"
@@ -257,8 +258,8 @@ export default function DashboardPage() {
   return (
     <AppShell>
       <div className="space-y-6">
-        {/* HEADER: Clean Neo Bar vs Classic Coral Hero Header */}
-        {isCreso ? (
+        {/* HEADER: Clean Bar (Neo/Joy) vs Classic Coral Hero Header */}
+        {isCreso || isJoy ? (
           <div className="flex items-center justify-between gap-2 pt-1">
             <div className="flex items-center gap-1.5 rounded-full border-[1.5px] border-[#0B0B0D]/15 bg-white px-2 py-1 shadow-sm">
               <button
@@ -361,7 +362,31 @@ export default function DashboardPage() {
           />
         ) : (
           <>
-            {isCreso ? (
+            {isJoy ? (
+              (() => {
+                const myStats =
+                  partnerBreakdowns.find((p) => p.userId === profile?.id) ||
+                  partnerBreakdowns[0];
+                const uniqueDays = new Set(
+                  monthTransactions.map((tx) => tx.occurred_on?.slice(0, 10)).filter(Boolean)
+                ).size;
+                return (
+                  <JoyDashboardHero
+                    userName={profile?.full_name?.split(" ")[0] || "Kamu"}
+                    personalNetFormatted={maskIDR(
+                      myStats ? myStats.netCashFlow : combined.netCashFlow
+                    )}
+                    personalExpenseFormatted={maskIDR(
+                      myStats ? myStats.expensePaid : combined.totalExpenses
+                    )}
+                    streakDays={Math.max(1, uniqueDays)}
+                    isPrivacyMode={isPrivacyMode}
+                    onTogglePrivacy={togglePrivacyMode}
+                    language={language}
+                  />
+                );
+              })()
+            ) : isCreso ? (
               (() => {
                 const myStats =
                   partnerBreakdowns.find((p) => p.userId === profile?.id) ||

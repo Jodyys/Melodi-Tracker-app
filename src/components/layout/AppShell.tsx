@@ -9,6 +9,7 @@ import {
   Eye,
   EyeOff,
   HeartHandshake,
+  Home,
   LayoutDashboard,
   Menu,
   LogOut,
@@ -16,10 +17,12 @@ import {
   PiggyBank,
   Plus,
   Radio,
+  ScanLine,
   Settings,
   Sparkles,
   StickyNote,
   Target,
+  User,
   UserPlus,
   Wallet,
   X,
@@ -42,7 +45,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { language, toggleLanguage, t } = useLanguage();
-  const { isCreso, toggleTheme } = useDesignTheme();
+  const { theme, isCreso, isJoy, setTheme, toggleTheme } = useDesignTheme();
   const {
     profile,
     couple,
@@ -395,27 +398,56 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </span>
               )}
 
-              {/* Quick Design Theme Switcher (Classic <-> Creso) */}
-              <button
-                type="button"
-                onClick={toggleTheme}
-                title={
-                  isCreso
-                    ? "Ganti ke desain Melodi Classic"
-                    : "Ganti ke desain Creso Smart Wallet"
-                }
+              {/* 3-Mode Theme Switcher Pill (Classic | Neo | Joy) */}
+              <div
+                role="group"
+                aria-label="Pilih gaya desain"
                 className={cn(
-                  "inline-flex items-center justify-center gap-1.5 rounded-full h-11 px-3 lg:h-auto lg:py-1 text-xs font-black transition active:scale-95",
+                  "inline-flex items-center rounded-full p-0.5 transition-all",
                   isCreso
-                    ? "border-[1.5px] border-[#0B0B0D] bg-[#CDFF00] text-[#0B0B0D] hover:bg-[#BEEB00]"
-                    : "border-2 border-d2-dark bg-white text-d2-dark shadow-neo-sm hover:bg-d2-lavender"
+                    ? "border-[1.5px] border-[#0B0B0D] bg-[#F3F4F6]"
+                    : isJoy
+                    ? "border border-black/10 bg-white shadow-sm"
+                    : "border-2 border-d2-dark bg-white shadow-neo-sm"
                 )}
               >
-                <Palette size={14} />
-                <span className="hidden sm:inline">
-                  {isCreso ? "Creso" : "Classic"}
-                </span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setTheme("classic")}
+                  className={cn(
+                    "rounded-full px-2 py-1 text-[10px] sm:text-[11px] font-black transition-all",
+                    theme === "classic"
+                      ? "bg-d2-coral text-white shadow-sm"
+                      : "text-[#6B7280] hover:text-[#0B0B0D]"
+                  )}
+                >
+                  Classic
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTheme("creso")}
+                  className={cn(
+                    "rounded-full px-2 py-1 text-[10px] sm:text-[11px] font-black transition-all",
+                    theme === "creso"
+                      ? "bg-[#2219E3] text-[#CDFF00] shadow-sm"
+                      : "text-[#6B7280] hover:text-[#0B0B0D]"
+                  )}
+                >
+                  Neo
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTheme("joy")}
+                  className={cn(
+                    "rounded-full px-2 py-1 text-[10px] sm:text-[11px] font-black transition-all",
+                    theme === "joy"
+                      ? "bg-[#F6C945] text-[#1A1A22] shadow-sm"
+                      : "text-[#6B7280] hover:text-[#0B0B0D]"
+                  )}
+                >
+                  Joy
+                </button>
+              </div>
 
               {/* Language Switcher Pill */}
               <button
@@ -633,7 +665,77 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* MOBILE BOTTOM NAVIGATION */}
-      {isCreso ? (
+      {isJoy ? (
+        /* MELODI JOY FLOATING WHITE PILL BOTTOM BAR WITH GOLDEN SCAN BUTTON */
+        <nav className="fixed bottom-3 inset-x-0 z-30 px-4 pb-[env(safe-area-inset-bottom)] lg:hidden pointer-events-none">
+          <div className="pointer-events-auto mx-auto flex max-w-sm items-center justify-between rounded-full bg-white/95 backdrop-blur-md px-3 py-2 text-[#1A1A22] shadow-[0_14px_34px_rgba(17,24,39,0.14)] border border-black/5">
+            <Link
+              href="/dashboard"
+              prefetch={true}
+              className={cn(
+                "flex flex-col items-center justify-center rounded-full px-3 py-1.5 text-[10px] font-extrabold transition active:scale-90",
+                pathname === "/dashboard"
+                  ? "bg-[#F6C945] text-[#1A1A22]"
+                  : "text-[#6B7280]"
+              )}
+            >
+              <Home size={18} strokeWidth={2.2} />
+              <span className="mt-0.5 leading-none">Beranda</span>
+            </Link>
+
+            <Link
+              href="/budget"
+              prefetch={true}
+              className={cn(
+                "flex flex-col items-center justify-center rounded-full px-2.5 py-1.5 text-[10px] font-extrabold transition active:scale-90",
+                pathname.startsWith("/budget") || pathname.startsWith("/savings")
+                  ? "bg-[#F6C945] text-[#1A1A22]"
+                  : "text-[#6B7280]"
+              )}
+            >
+              <PiggyBank size={18} strokeWidth={2.2} />
+              <span className="mt-0.5 leading-none">Rencana</span>
+            </Link>
+
+            <Link
+              href="/transactions/new?scan=1"
+              prefetch={true}
+              aria-label="Scan Struk atau QR"
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F6C945] text-[#1A1A22] shadow-[0_6px_16px_rgba(246,201,69,0.45)] transition hover:scale-105 active:scale-90"
+            >
+              <ScanLine size={22} strokeWidth={2.4} />
+            </Link>
+
+            <Link
+              href="/transactions"
+              prefetch={true}
+              className={cn(
+                "flex flex-col items-center justify-center rounded-full px-2.5 py-1.5 text-[10px] font-extrabold transition active:scale-90",
+                pathname.startsWith("/transactions") && pathname !== "/transactions/new"
+                  ? "bg-[#F6C945] text-[#1A1A22]"
+                  : "text-[#6B7280]"
+              )}
+            >
+              <Wallet size={18} strokeWidth={2.2} />
+              <span className="mt-0.5 leading-none">Dompet</span>
+            </Link>
+
+            <Link
+              href="/settings"
+              prefetch={true}
+              className={cn(
+                "flex flex-col items-center justify-center rounded-full px-2.5 py-1.5 text-[10px] font-extrabold transition active:scale-90",
+                pathname.startsWith("/settings")
+                  ? "bg-[#F6C945] text-[#1A1A22]"
+                  : "text-[#6B7280]"
+              )}
+            >
+              <User size={18} strokeWidth={2.2} />
+              <span className="mt-0.5 leading-none">Profil</span>
+            </Link>
+          </div>
+        </nav>
+      ) : isCreso ? (
         /* CRESO FLOATING COBALT-BLUE PILL BOTTOM BAR */
         <nav className="fixed bottom-3 inset-x-0 z-30 px-4 pb-[env(safe-area-inset-bottom)] lg:hidden pointer-events-none">
           <div className="pointer-events-auto mx-auto flex max-w-sm items-center justify-between rounded-full bg-[#2219E3] px-4 py-2.5 text-white shadow-[0_14px_32px_rgba(34,25,227,0.38)]">

@@ -523,6 +523,9 @@ export function PartnerAvatar({
     .slice(0, 2)
     .toUpperCase();
 
+  const isCustomPhoto =
+    emoji.startsWith("data:image/") || emoji.startsWith("https://");
+
   return (
     <div
       style={{ backgroundColor: bgColor }}
@@ -536,10 +539,19 @@ export function PartnerAvatar({
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={CAPY_AVATAR_PRESETS.find((preset) => preset.id === emoji)?.src || LEGACY_AVATAR_FILES[emoji] || "/mascots/capy-heart-logo.png?v=4"}
+        src={
+          isCustomPhoto
+            ? emoji
+            : CAPY_AVATAR_PRESETS.find((preset) => preset.id === emoji)?.src ||
+              LEGACY_AVATAR_FILES[emoji] ||
+              "/mascots/capy-heart-logo.png?v=4"
+        }
         alt={initials}
         draggable={false}
-        className="h-full w-full object-contain p-0.5 select-none"
+        className={cn(
+          "h-full w-full select-none",
+          isCustomPhoto ? "object-cover" : "object-contain p-0.5"
+        )}
       />
     </div>
   );

@@ -29,11 +29,20 @@ export function DesignThemeSettingsCard() {
     {
       id: "creso",
       name: "Melodi Neo",
-      badge: language === "en" ? "New" : "Baru",
+      badge: language === "en" ? "Modern" : "Modern",
       description:
         language === "en"
           ? "Crisp white pinstripe canvas, electric acid-lime balance card, lilac accents, and floating cobalt-blue pill nav."
           : "Kanvas putih pinstripe bersih, kartu saldo acid-lime elektrik, aksen lilac, dan bottom bar pil biru kobalt.",
+    },
+    {
+      id: "joy",
+      name: "Melodi Joy",
+      badge: language === "en" ? "New" : "Baru",
+      description:
+        language === "en"
+          ? "Soft sky-blue balance card, colorful quick icons, orange daily streak card, and golden-yellow floating nav."
+          : "Kartu saldo gradasi biru lembut, ikon cepat warna-warni, kartu streak oranye, dan navigasi pil putih-emas.",
     },
   ];
 
@@ -50,18 +59,18 @@ export function DesignThemeSettingsCard() {
             </h2>
             <p className="text-xs font-bold text-d2-muted">
               {language === "en"
-                ? "Switch instantly between Melodi Classic and Melodi Neo"
-                : "Ubah tampilan aplikasi kapan saja antara Melodi Classic dan Melodi Neo"}
+                ? "Switch anytime between Melodi Classic, Neo, and Joy"
+                : "Pilih 1 dari 3 gaya tampilan: Melodi Classic, Neo, atau Joy"}
             </p>
           </div>
         </div>
         <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-[#2219E3] px-3 py-1 text-[11px] font-bold text-white">
           <Sparkles size={12} />
-          {theme === "creso" ? "Melodi Neo" : "Classic"}
+          {theme === "creso" ? "Melodi Neo" : theme === "joy" ? "Melodi Joy" : "Classic"}
         </span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {options.map((opt) => {
           const active = theme === opt.id;
           return (
@@ -94,7 +103,7 @@ export function DesignThemeSettingsCard() {
                     </div>
                   </div>
                 </div>
-              ) : (
+              ) : opt.id === "creso" ? (
                 <div className="mb-3 overflow-hidden rounded-2xl border-[1.5px] border-[#0B0B0D] creso-pinstripe p-3">
                   <div className="overflow-hidden rounded-xl border border-[#0B0B0D] bg-white">
                     <div className="relative px-2.5 py-1.5">
@@ -106,7 +115,7 @@ export function DesignThemeSettingsCard() {
                     </div>
                     <div className="border-t border-[#0B0B0D] bg-[#CDFF00] px-2.5 py-2 flex items-center justify-between">
                       <div className="flex items-center gap-1.5">
-                        <span className="h-3.5 w-3.5 rounded-full bg-[#FF2B7A] border border-[#0B0B0D]" />
+                        <span className="h-3.5 w-3.5 rounded-full bg-[#0B0B0D]" />
                         <div className="h-2.5 w-16 rounded bg-[#0B0B0D]" />
                       </div>
                       <div className="h-3 w-4 rounded-sm border border-[#0B0B0D] bg-white" />
@@ -118,6 +127,23 @@ export function DesignThemeSettingsCard() {
                     <span className="h-2 w-2 rounded-full bg-[#CDFF00]" />
                     <span className="h-1.5 w-1.5 rounded-full bg-white/70" />
                     <span className="h-1.5 w-1.5 rounded-full bg-[#FF2B7A]" />
+                  </div>
+                </div>
+              ) : (
+                <div className="mb-3 overflow-hidden rounded-2xl border border-black/10 bg-[#F7F7F9] p-3">
+                  <div className="rounded-xl bg-gradient-to-br from-white to-[#DFF2FF] p-2.5 shadow-xs">
+                    <div className="h-2 w-12 rounded bg-[#9CA3AF]" />
+                    <div className="mt-1.5 h-3 w-20 rounded bg-[#1A1A22]" />
+                  </div>
+                  <div className="mt-2 rounded-xl bg-gradient-to-r from-[#FF9F1C] to-[#EE6C00] p-2 flex items-center justify-between">
+                    <div className="h-2 w-12 rounded bg-white/90" />
+                    <span className="h-3 w-3 rounded-full bg-white" />
+                  </div>
+                  <div className="mt-2 mx-auto flex w-28 items-center justify-around rounded-full bg-white py-1 px-2 shadow-xs">
+                    <span className="h-2 w-4 rounded-full bg-[#F6C945]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#9CA3AF]" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#F6C945]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#9CA3AF]" />
                   </div>
                 </div>
               )}

@@ -2,13 +2,14 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 
-export type DesignTheme = "classic" | "creso";
+export type DesignTheme = "classic" | "creso" | "joy";
 
 const STORAGE_KEY = "melodi_design_theme";
 
 interface DesignThemeContextValue {
   theme: DesignTheme;
   isCreso: boolean;
+  isJoy: boolean;
   setTheme: (next: DesignTheme) => void;
   toggleTheme: () => void;
 }
@@ -16,6 +17,7 @@ interface DesignThemeContextValue {
 const DesignThemeContext = createContext<DesignThemeContextValue>({
   theme: "classic",
   isCreso: false,
+  isJoy: false,
   setTheme: () => {},
   toggleTheme: () => {},
 });
@@ -36,13 +38,16 @@ export function DesignThemeProvider({
       meta.setAttribute("name", "theme-color");
       document.head.appendChild(meta);
     }
-    meta.setAttribute("content", next === "creso" ? "#FFFFFF" : "#EE6A5E");
+    meta.setAttribute(
+      "content",
+      next === "creso" ? "#FFFFFF" : next === "joy" ? "#F7F7F9" : "#EE6A5E"
+    );
   };
 
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved === "creso" || saved === "classic") {
+      if (saved === "creso" || saved === "classic" || saved === "joy") {
         setThemeState(saved);
         applyThemeMeta(saved);
       } else {
@@ -64,7 +69,9 @@ export function DesignThemeProvider({
   };
 
   const toggleTheme = () => {
-    setTheme(theme === "classic" ? "creso" : "classic");
+    const order: DesignTheme[] = ["classic", "creso", "joy"];
+    const nextIdx = (order.indexOf(theme) + 1) % order.length;
+    setTheme(order[nextIdx]);
   };
 
   return (
@@ -72,6 +79,7 @@ export function DesignThemeProvider({
       value={{
         theme,
         isCreso: theme === "creso",
+        isJoy: theme === "joy",
         setTheme,
         toggleTheme,
       }}

@@ -469,166 +469,160 @@ export function ReceiptScannerModal({
           </div>
         )}
 
-        {/* Parsed Result Card with Instant Adjustment Inputs */}
+        {/* Parsed Result Card — Tinjau Struk Style */}
         {parsedResult && !isProcessing && (
-          <div className="rounded-2xl border-[2.5px] border-d2-dark bg-white p-4 sm:p-5 shadow-neo space-y-3.5 animate-in slide-in-from-bottom-2">
-            <div className="flex items-center justify-between border-b-2 border-d2-dark/15 pb-2.5">
-              <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-d2-dark">
-                <Sparkles size={14} className="text-d2-coral" />
-                <span>
-                  {language === "en"
-                    ? "Detected Receipt Data"
-                    : "Hasil Deteksi Struk"}
+          <div className="rounded-3xl border border-black/10 bg-white p-4 sm:p-5 shadow-[0_10px_28px_rgba(17,24,39,0.08)] space-y-4 animate-in slide-in-from-bottom-2">
+            {/* Top Segmented Pills (Pengeluaran | Isi Saldo) */}
+            <div className="grid grid-cols-2 gap-1.5 rounded-full bg-[#F3F4F6] p-1">
+              <button
+                type="button"
+                onClick={() => setManualType("expense")}
+                className={cn(
+                  "rounded-full py-2 text-xs font-black transition",
+                  manualType === "expense"
+                    ? "bg-[#1A1A22] text-white shadow-sm"
+                    : "text-[#6B7280] hover:text-[#1A1A22]"
+                )}
+              >
+                Pengeluaran
+              </button>
+              <button
+                type="button"
+                onClick={() => setManualType("income")}
+                className={cn(
+                  "rounded-full py-2 text-xs font-black transition",
+                  manualType === "income"
+                    ? "bg-[#1B9E4B] text-white shadow-sm"
+                    : "text-[#6B7280] hover:text-[#1A1A22]"
+                )}
+              >
+                Isi Saldo / Masuk
+              </button>
+            </div>
+
+            {/* Huge Centered Amount Display */}
+            <div className="text-center py-1 space-y-1.5">
+              <p className="text-[11px] font-bold text-[#6B7280]">
+                {language === "en" ? "Total detected" : "Total belanja"}
+              </p>
+              <div className="inline-flex items-center justify-center gap-1.5">
+                <span className="font-display text-lg font-extrabold text-[#6B7280]">Rp</span>
+                <input
+                  type="text"
+                  value={
+                    manualAmount
+                      ? Number(manualAmount.replace(/\D/g, "")).toLocaleString("id-ID")
+                      : ""
+                  }
+                  onChange={(e) => {
+                    const raw = e.target.value.replace(/\D/g, "");
+                    setManualAmount(raw);
+                  }}
+                  placeholder="0"
+                  className="w-40 text-center bg-transparent font-display text-3xl sm:text-4xl font-black text-[#1A1A22] focus:outline-none tabular-nums"
+                />
+                <Edit2 size={14} className="text-[#9CA3AF] shrink-0" />
+              </div>
+              <div className="flex items-center justify-center">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-700">
+                  <Check size={12} strokeWidth={3} />
+                  Cocok dengan rincian di struk ({Math.round(parsedResult.confidence * 100)}%)
                 </span>
-              </span>
-              <span className="rounded-full border border-d2-dark bg-d2-mint px-2 py-0.5 text-[10px] font-black text-d2-dark">
-                {Math.round(parsedResult.confidence * 100)}% Match
-              </span>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {/* Amount with inline editable input */}
-              <div className="rounded-xl border-2 border-d2-dark bg-d2-cream p-3 space-y-1">
-                <label className="text-[10px] font-black uppercase text-d2-muted block">
-                  {language === "en" ? "Amount (Rp)" : "Nominal Rupiah (Rp)"}
+            {/* Grouped Detail Card (Merchant, Tanggal, Catatan) */}
+            <div className="rounded-2xl border border-black/10 bg-[#FAFAFC] divide-y divide-black/6">
+              <div className="px-3.5 py-2.5">
+                <label className="text-[10px] font-bold text-[#6B7280] block">
+                  Merchant / Catatan
                 </label>
-                <div className="flex items-center gap-1 bg-white rounded-lg border-2 border-d2-dark px-2.5 py-1.5 shadow-neo-sm">
-                  <span className="font-display text-sm font-black text-d2-dark">Rp</span>
-                  <input
-                    type="text"
-                    value={
-                      manualAmount
-                        ? Number(manualAmount.replace(/\D/g, "")).toLocaleString("id-ID")
-                        : ""
-                    }
-                    onChange={(e) => {
-                      const raw = e.target.value.replace(/\D/g, "");
-                      setManualAmount(raw);
-                    }}
-                    placeholder="0"
-                    className="w-full bg-transparent font-display text-base font-black text-d2-dark focus:outline-none"
-                  />
-                  <Edit2 size={13} className="text-d2-muted shrink-0" />
-                </div>
+                <input
+                  type="text"
+                  value={manualDescription}
+                  onChange={(e) => setManualDescription(e.target.value)}
+                  placeholder="Contoh: CW Coffee Hijas / Indomaret"
+                  className="mt-0.5 w-full bg-transparent text-sm font-black text-[#1A1A22] focus:outline-none"
+                />
               </div>
 
-              {/* Transaction Type */}
-              <div className="rounded-xl border-2 border-d2-dark bg-d2-cream p-3 space-y-1">
-                <label className="text-[10px] font-black uppercase text-d2-muted block">
-                  {language === "en" ? "Transaction Type" : "Jenis Transaksi"}
-                </label>
-                <div className="grid grid-cols-2 gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setManualType("expense")}
-                    className={cn(
-                      "py-1.5 rounded-lg border-2 border-d2-dark text-xs font-black transition",
-                      manualType === "expense"
-                        ? "bg-d2-coral text-white shadow-neo-sm"
-                        : "bg-white text-d2-dark"
-                    )}
-                  >
-                    Pengeluaran
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setManualType("income")}
-                    className={cn(
-                      "py-1.5 rounded-lg border-2 border-d2-dark text-xs font-black transition",
-                      manualType === "income"
-                        ? "bg-d2-mint text-d2-dark shadow-neo-sm"
-                        : "bg-white text-d2-dark"
-                    )}
-                  >
-                    Pemasukan
-                  </button>
-                </div>
-              </div>
-
-              {/* Category */}
-              <div className="rounded-xl border-2 border-d2-dark bg-d2-cream p-3 space-y-1">
-                <label className="text-[10px] font-black uppercase text-d2-muted block">
-                  {language === "en" ? "Category" : "Kategori"}
-                </label>
-                <select
-                  value={manualCategoryId}
-                  onChange={(e) => setManualCategoryId(e.target.value)}
-                  className="w-full bg-white rounded-lg border-2 border-d2-dark px-2.5 py-1.5 text-xs font-black text-d2-dark focus:outline-none shadow-neo-sm"
-                >
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Date */}
-              <div className="rounded-xl border-2 border-d2-dark bg-d2-cream p-3 space-y-1">
-                <label className="text-[10px] font-black uppercase text-d2-muted block">
-                  {language === "en" ? "Transaction Date" : "Tanggal"}
-                </label>
-                <p className="font-display text-sm font-black text-d2-dark py-1">
+              <div className="flex items-center justify-between px-3.5 py-2.5">
+                <span className="text-xs font-bold text-[#6B7280]">Tanggal</span>
+                <span className="font-display text-xs font-black text-[#1A1A22]">
                   {parsedResult.date || "Hari ini"}
-                </p>
+                </span>
               </div>
             </div>
 
-            {/* Description note */}
-            <div className="rounded-xl border-2 border-d2-dark bg-d2-cream p-3 space-y-1">
-              <label className="text-[10px] font-black uppercase text-d2-muted block">
-                {language === "en" ? "Description / Note" : "Deskripsi / Catatan Transaksi"}
+            {/* Category Pill Selector */}
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-extrabold text-[#6B7280] block">
+                Kategori
               </label>
-              <input
-                type="text"
-                value={manualDescription}
-                onChange={(e) => setManualDescription(e.target.value)}
-                placeholder="Contoh: Belanja Bulanan Indomaret"
-                className="w-full bg-white rounded-lg border-2 border-d2-dark px-2.5 py-1.5 text-xs font-black text-d2-dark focus:outline-none shadow-neo-sm"
-              />
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                {categories.map((c) => {
+                  const selected = manualCategoryId === c.id;
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => setManualCategoryId(c.id)}
+                      className={cn(
+                        "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-extrabold transition",
+                        selected
+                          ? "bg-[#1A1A22] text-white"
+                          : "bg-[#F3F4F6] text-[#374151] hover:bg-[#E5E7EB]"
+                      )}
+                    >
+                      {c.name}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Raw OCR Text Inspector Toggle */}
             {parsedResult.rawText && (
-              <div className="rounded-xl border border-d2-dark/25 bg-d2-cream/60 p-2.5">
+              <div className="rounded-xl bg-[#F8F9FB] px-3 py-2">
                 <button
                   type="button"
                   onClick={() => setShowRawText((prev) => !prev)}
-                  className="text-[11px] font-black text-d2-dark underline"
+                  className="text-[11px] font-bold text-[#6B7280] underline"
                 >
                   {showRawText
                     ? "Sembunyikan teks terbaca (OCR)"
                     : "Lihat teks terbaca (OCR)"}
                 </button>
                 {showRawText && (
-                  <pre className="mt-2 max-h-32 overflow-y-auto whitespace-pre-wrap rounded-lg border border-d2-dark/20 bg-white p-2 text-[10px] font-mono text-d2-dark">
+                  <pre className="mt-2 max-h-32 overflow-y-auto whitespace-pre-wrap rounded-lg border border-black/10 bg-white p-2 text-[10px] font-mono text-[#1A1A22]">
                     {parsedResult.rawText.trim()}
                   </pre>
                 )}
               </div>
             )}
 
-            {/* Actions */}
-            <div className="flex items-center justify-end gap-2.5 pt-2">
+            {/* Bottom Action Bar (Foto Ulang + Dark Pill Save Button with Golden Arrow) */}
+            <div className="flex items-center gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => setParsedResult(null)}
-                className="rounded-xl border-2 border-d2-dark bg-white px-3.5 py-2.5 text-xs font-black text-d2-dark hover:bg-d2-cream transition shadow-neo-sm"
+                className="rounded-full border border-black/15 bg-white px-4 py-3 text-xs font-black text-[#1A1A22] hover:bg-[#F3F4F6] transition shrink-0"
               >
-                {language === "en" ? "Scan Again" : "Scan Ulang"}
+                {language === "en" ? "Retake" : "Foto Ulang"}
               </button>
 
               <button
                 type="button"
                 onClick={handleApply}
-                className="inline-flex items-center gap-2 rounded-xl border-[2.5px] border-d2-dark bg-d2-coral px-5 py-2.5 font-display text-xs sm:text-sm font-black text-white shadow-neo-sm hover:bg-d2-coral-dark transition active:translate-y-0.5"
+                className="flex-1 flex items-center justify-between rounded-full bg-[#1A1A22] p-1.5 pr-5 text-white shadow-lg transition hover:bg-[#2A2A35] active:scale-[0.98]"
               >
-                <Check size={16} strokeWidth={3} />
-                <span>
-                  {language === "en"
-                    ? "Apply to Form & Auto-Fill"
-                    : "Terapkan ke Form Transaksi"}
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F6C945] text-[#1A1A22] font-black text-base">
+                  »
                 </span>
+                <span className="font-display text-xs sm:text-sm font-black">
+                  {language === "en" ? "Apply Receipt" : "Simpan & Terapkan"}
+                </span>
+                <Sparkles size={14} className="text-[#F6C945]" />
               </button>
             </div>
           </div>

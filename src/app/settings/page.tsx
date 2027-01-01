@@ -165,23 +165,58 @@ export default function SettingsPage() {
                   </div>
                 </div>
 
-                <div className="rounded-2xl border-2 border-d2-dark bg-d2-cream p-4 flex items-center gap-4 shadow-neo-sm">
-                  <PartnerAvatar
-                    profile={{
-                      full_name: fullName,
-                      avatar_color: avatarColor,
-                      avatar_emoji: avatarEmoji,
-                    }}
-                    size="lg"
-                  />
-                  <div className="min-w-0">
-                    <p className="font-display text-base font-black text-d2-dark truncate">
-                      {fullName || "Partner"}
-                    </p>
-                    <p className="text-xs font-bold text-d2-muted truncate">
-                      {profile?.email}
-                    </p>
+                <div className="rounded-2xl border-2 border-d2-dark bg-d2-cream p-4 flex items-center justify-between gap-3 shadow-neo-sm">
+                  <div className="flex items-center gap-4 min-w-0">
+                    <PartnerAvatar
+                      profile={{
+                        full_name: fullName,
+                        avatar_color: avatarColor,
+                        avatar_emoji: avatarEmoji,
+                      }}
+                      size="lg"
+                    />
+                    <div className="min-w-0">
+                      <p className="font-display text-base font-black text-d2-dark truncate">
+                        {fullName || "Partner"}
+                      </p>
+                      <p className="text-xs font-bold text-d2-muted truncate">
+                        {profile?.email}
+                      </p>
+                    </div>
                   </div>
+                  <label className="shrink-0 cursor-pointer inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-d2-dark bg-white px-3 py-1.5 text-[11px] font-black text-d2-dark hover:bg-d2-butter transition active:scale-95">
+                    <span>📷 Foto Sendiri</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                          const img = new Image();
+                          img.onload = () => {
+                            const size = 256;
+                            const canvas = document.createElement("canvas");
+                            canvas.width = size;
+                            canvas.height = size;
+                            const ctx = canvas.getContext("2d");
+                            if (!ctx) return;
+                            const minSide = Math.min(img.width, img.height);
+                            const sx = (img.width - minSide) / 2;
+                            const sy = (img.height - minSide) / 2;
+                            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                            const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+                            setAvatarEmoji(dataUrl);
+                            setBannerMessage("Foto profil siap! Klik Simpan Profil untuk menerapkan.");
+                          };
+                          img.src = ev.target?.result as string;
+                        };
+                        reader.readAsDataURL(file);
+                      }}
+                    />
+                  </label>
                 </div>
 
                 <div>

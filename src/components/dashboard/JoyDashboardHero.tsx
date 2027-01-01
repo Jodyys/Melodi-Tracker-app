@@ -1,0 +1,228 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  Check,
+  Eye,
+  EyeOff,
+  Flame,
+  LayoutGrid,
+  PieChart,
+  PiggyBank,
+  Plus,
+  ReceiptText,
+  Wallet,
+} from "lucide-react";
+
+interface JoyDashboardHeroProps {
+  userName: string;
+  personalNetFormatted: string;
+  personalExpenseFormatted: string;
+  streakDays: number;
+  isPrivacyMode: boolean;
+  onTogglePrivacy: () => void;
+  language: "id" | "en";
+}
+
+const WEEK_LABELS = ["Rb", "Km", "Jm", "Sb", "Mg"];
+
+export function JoyDashboardHero({
+  userName,
+  personalNetFormatted,
+  personalExpenseFormatted,
+  streakDays,
+  isPrivacyMode,
+  onTogglePrivacy,
+  language,
+}: JoyDashboardHeroProps) {
+  return (
+    <div className="space-y-4">
+      {/* JOY HERO BALANCE CARD (Soft Sky-Blue Gradient + Mascot) */}
+      <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-white via-white to-[#DFF2FF] p-5 sm:p-6 shadow-[0_10px_30px_rgba(17,24,39,0.06)] border border-black/5">
+        <div className="relative z-10 flex items-start justify-between gap-2">
+          <div>
+            <p className="text-xs font-semibold text-[#6B7280]">
+              {language === "en" ? `Hi ${userName}, your balance` : `Saldo ${userName}`}
+            </p>
+            <p className="mt-1 font-display text-3xl sm:text-4xl font-black text-[#1A1A22] tabular-nums tracking-tight">
+              {personalNetFormatted}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onTogglePrivacy}
+            aria-label={isPrivacyMode ? "Tampilkan saldo" : "Sembunyikan saldo"}
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-white/80 text-[#1A1A22] shadow-sm hover:bg-white transition"
+          >
+            {isPrivacyMode ? <EyeOff size={17} /> : <Eye size={17} />}
+          </button>
+        </div>
+
+        {/* Soft Insight Pill */}
+        <Link
+          href="/statistics"
+          className="relative z-10 mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1 text-[11px] font-bold text-[#374151] shadow-xs hover:bg-white transition"
+        >
+          <span>✨</span>
+          <span>
+            {language === "en"
+              ? "View monthly financial insights ›"
+              : "Lihat ringkasan hemat bulan ini ›"}
+          </span>
+        </Link>
+
+        {/* Bottom Pill Action Buttons */}
+        <div className="relative z-10 mt-5 flex items-center gap-2.5">
+          <Link
+            href="/transactions"
+            className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-extrabold text-[#1A1A22] shadow-sm hover:bg-[#F3F4F6] transition"
+          >
+            <Wallet size={14} />
+            <span>{language === "en" ? "Wallet" : "Dompet"}</span>
+          </Link>
+          <Link
+            href="/statistics"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#1A1A22] px-4 py-2 text-xs font-extrabold text-white shadow-sm hover:bg-[#2E2E3A] transition"
+          >
+            <ArrowRight size={14} />
+            <span>Insight</span>
+          </Link>
+        </div>
+
+        {/* Peeking Capybara Mascot on Bottom-Right */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/mascots/capy-boba-sip.png"
+          alt="Maskot Melodi"
+          draggable={false}
+          className="pointer-events-none absolute -right-1 -bottom-2 h-24 w-24 sm:h-28 sm:w-28 object-contain select-none opacity-95"
+        />
+      </div>
+
+      {/* 4 COLORFUL APP-ICON QUICK ACTIONS */}
+      <div className="grid grid-cols-4 gap-3 pt-1">
+        <Link
+          href="/transactions/new?type=income"
+          className="group flex flex-col items-center gap-1.5"
+        >
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-white shadow-[0_8px_18px_rgba(34,197,94,0.28)] transition group-hover:scale-105 active:scale-95">
+            <Plus size={24} strokeWidth={2.8} />
+          </div>
+          <span className="text-xs font-bold text-[#1A1A22]">
+            {language === "en" ? "Top Up" : "Isi Saldo"}
+          </span>
+        </Link>
+
+        <Link
+          href="/transactions/new"
+          className="group flex flex-col items-center gap-1.5"
+        >
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7C5CFA] to-[#5B3CE6] text-white shadow-[0_8px_18px_rgba(124,92,250,0.28)] transition group-hover:scale-105 active:scale-95">
+            <ReceiptText size={22} strokeWidth={2.2} />
+          </div>
+          <span className="text-xs font-bold text-[#1A1A22]">
+            {language === "en" ? "Log" : "Catat"}
+          </span>
+        </Link>
+
+        <Link
+          href="/savings"
+          className="group flex flex-col items-center gap-1.5"
+        >
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#D97757] to-[#B45336] text-white shadow-[0_8px_18px_rgba(180,83,54,0.25)] transition group-hover:scale-105 active:scale-95">
+            <PiggyBank size={22} strokeWidth={2.2} />
+          </div>
+          <span className="text-xs font-bold text-[#1A1A22]">
+            {language === "en" ? "Save" : "Nabung"}
+          </span>
+        </Link>
+
+        <Link
+          href="/notes"
+          className="group flex flex-col items-center gap-1.5"
+        >
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-[#1A1A22] shadow-[0_8px_20px_rgba(17,24,39,0.06)] border border-black/5 transition group-hover:scale-105 active:scale-95">
+            <LayoutGrid size={22} strokeWidth={2.2} />
+          </div>
+          <span className="text-xs font-bold text-[#1A1A22]">
+            {language === "en" ? "Notes" : "Catatan"}
+          </span>
+        </Link>
+      </div>
+
+      {/* MONTHLY EXPENSE SUMMARY PILL CARD */}
+      <Link
+        href="/statistics"
+        className="flex items-center justify-between gap-3 rounded-3xl bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(17,24,39,0.05)] border border-black/5 transition hover:shadow-md"
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFF6DC] text-[#D97706]">
+            <PieChart size={20} />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-[#6B7280]">
+              {language === "en" ? "Spent this month" : "Pengeluaran bulan ini"}
+            </p>
+            <p className="font-display text-lg font-black text-[#1A1A22] tabular-nums truncate">
+              {personalExpenseFormatted}
+            </p>
+          </div>
+        </div>
+        <span className="rounded-full bg-[#F7F7F9] px-3 py-1 text-[11px] font-extrabold text-[#1A1A22] shrink-0">
+          Detail ›
+        </span>
+      </Link>
+
+      {/* VIBRANT ORANGE DAILY STREAK CARD */}
+      <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#FF9F1C] via-[#FF8A00] to-[#EE6C00] p-5 text-white shadow-[0_12px_28px_rgba(244,107,0,0.28)]">
+        <div className="relative z-10 pr-20">
+          <div className="flex items-center gap-1.5">
+            <Flame size={22} className="fill-[#FFE066] text-[#FFE066]" />
+            <h3 className="font-display text-2xl font-black tracking-tight">
+              {streakDays} {language === "en" ? "Days" : "Hari"}
+            </h3>
+          </div>
+          <p className="mt-1 text-xs font-bold text-white/95">
+            {language === "en"
+              ? "Awesome! Today's tracking is on point!"
+              : "Mantap! Catatan hari ini sudah aman!"}
+          </p>
+
+          {/* 5-Day Streak Check-in Dots */}
+          <div className="mt-4 flex items-center gap-2.5">
+            {WEEK_LABELS.map((day, idx) => {
+              const checked = idx === 0 || idx === WEEK_LABELS.length - 1 || idx < streakDays;
+              return (
+                <div key={day} className="flex flex-col items-center gap-1">
+                  <span className="text-[10px] font-bold text-white/85">
+                    {day}
+                  </span>
+                  <span
+                    className={
+                      checked
+                        ? "flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#EE6C00] shadow-xs"
+                        : "flex h-7 w-7 items-center justify-center rounded-full bg-white/25 text-transparent"
+                    }
+                  >
+                    <Check size={14} strokeWidth={3} />
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Mascot on bottom-right of Streak Card */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/mascots/capy-onsen.png"
+          alt="Capy Streak"
+          draggable={false}
+          className="pointer-events-none absolute right-1 bottom-0 h-24 w-24 object-contain select-none drop-shadow-md"
+        />
+      </div>
+    </div>
+  );
+}
