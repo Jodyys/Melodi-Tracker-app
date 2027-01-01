@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect } from "react";
-import { Check, X } from "lucide-react";
+import React, { useEffect, useRef } from "react";
+import { Check, CheckCircle2, Sparkles } from "lucide-react";
+import { format } from "date-fns";
 import { formatIDR } from "@/utils/currency";
 
 interface JoySuccessCelebrationProps {
@@ -14,114 +15,196 @@ interface JoySuccessCelebrationProps {
   onClose: () => void;
 }
 
-const CONFETTI_DOTS = [
-  { top: "12%", left: "14%", color: "#F6C945", size: "h-2.5 w-4 rotate-12" },
-  { top: "18%", left: "82%", color: "#FF6B6B", size: "h-2.5 w-2.5 rounded-full" },
-  { top: "26%", left: "24%", color: "#60A5FA", size: "h-2 w-4 -rotate-45" },
-  { top: "22%", left: "70%", color: "#F6C945", size: "h-3 w-2 rotate-45" },
-  { top: "38%", left: "10%", color: "#FFFFFF", size: "h-2 w-2 rounded-full" },
-  { top: "42%", left: "88%", color: "#F6C945", size: "h-2.5 w-4 -rotate-12" },
-  { top: "64%", left: "16%", color: "#A78BFA", size: "h-2.5 w-2.5 rounded-full" },
-  { top: "68%", left: "80%", color: "#FF6B6B", size: "h-2 w-4 rotate-45" },
-  { top: "78%", left: "28%", color: "#F6C945", size: "h-2 w-3 -rotate-12" },
-  { top: "75%", left: "68%", color: "#60A5FA", size: "h-2.5 w-2.5 rounded-full" },
+interface ConfettiParticle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  w: number;
+  h: number;
+  color: string;
+  rotation: number;
+  vRot: number;
+  opacity: number;
+}
+
+const CONFETTI_COLORS = [
+  "#00AA13",
+  "#22C55E",
+  "#F6C945",
+  "#FF2B7A",
+  "#3B82F6",
+  "#A97BFF",
+  "#FF8A00",
 ];
 
 export function JoySuccessCelebration({
   isOpen,
-  title = "Transaksi Berhasil Dicatat",
+  title = "Transaksi Berhasil!",
   amount,
   type,
   description,
   voucherSaved,
   onClose,
 }: JoySuccessCelebrationProps) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
   useEffect(() => {
     if (!isOpen) return;
-    const timer = setTimeout(onClose, 3200);
-    return () => clearTimeout(timer);
-  }, [isOpen, onClose]);
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const dpr = window.devicePixelRatio || 1;
+    const resize = () => {
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    const particles: ConfettiParticle[] = [];
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight * 0.28;
+
+    for (let i = 0; i < 85; i += 1) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 3 + Math.random() * 9;
+      particles.push({
+        x: cx + (Math.random() - 0.5) * 40,
+        y: cy + (Math.random() - 0.5) * 20,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 4,
+        w: 6 + Math.random() * 6,
+        h: 4 + Math.random() * 5,
+        color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+        rotation: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 12,
+        opacity: 1,
+      });
+    }
+
+    let rafId = 0;
+    const animate = () => {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      let alive = false;
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.22; // gravity
+        p.vx *= 0.99;
+        p.rotation += p.vRot;
+        if (p.y > window.innerHeight * 0.72) {
+          p.opacity = Math.max(0, p.opacity - 0.025);
+        }
+        if (p.opacity > 0 && p.y < window.innerHeight + 40) {
+          alive = true;
+          ctx.save();
+          ctx.globalAlpha = p.opacity;
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+      }
+      if (alive) {
+        rafId = requestAnimationFrame(animate);
+      }
+    };
+    rafId = requestAnimationFrame(animate);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", resize);
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
   return (
     <div
-      onClick={onClose}
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[120] flex flex-col items-center justify-center bg-[radial-gradient(circle_at_center,#25B95C_0%,#1B9E4B_55%,#127837_100%)] p-6 text-white select-none animate-in fade-in duration-200"
+      className="fixed inset-0 z-[120] flex flex-col items-center justify-between bg-gradient-to-b from-[#E9F9EE] via-white to-white px-6 py-10 sm:py-14 text-[#111827] select-none animate-in fade-in duration-200"
     >
-      {/* Confetti accents */}
-      {CONFETTI_DOTS.map((dot, idx) => (
-        <span
-          key={idx}
-          aria-hidden="true"
-          style={{
-            top: dot.top,
-            left: dot.left,
-            backgroundColor: dot.color,
-          }}
-          className={`pointer-events-none absolute opacity-90 animate-bounce ${dot.size}`}
-        />
-      ))}
+      {/* 60fps Canvas Confetti Layer */}
+      <canvas
+        ref={canvasRef}
+        className="pointer-events-none fixed inset-0 z-20 h-full w-full"
+      />
 
-      {/* Close Button */}
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Tutup"
-        className="absolute top-5 left-5 flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm hover:bg-white/30 transition"
-      >
-        <X size={20} />
-      </button>
+      {/* Top Spacer */}
+      <div />
 
-      {/* Main Content */}
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="relative z-10 flex flex-col items-center text-center max-w-xs space-y-5"
-      >
-        {/* Golden Checkmark Circle */}
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#F6C945] text-[#1A1A22] shadow-[0_10px_28px_rgba(246,201,69,0.45)] animate-in zoom-in-75 duration-300">
-          <Check size={32} strokeWidth={3.2} />
+      {/* Center Gojek/GoPay-Style Receipt Card */}
+      <div className="relative z-10 w-full max-w-sm flex flex-col items-center text-center space-y-5">
+        {/* Animated Emerald Check Circle with Pulse Ring */}
+        <div className="relative flex items-center justify-center">
+          <span className="absolute h-24 w-24 rounded-full bg-[#00AA13]/15 animate-ping" />
+          <div className="relative flex h-20 w-20 items-center justify-center rounded-full bg-[#00AA13] text-white shadow-[0_12px_30px_rgba(0,170,19,0.35)] animate-in zoom-in-75 duration-300">
+            <Check size={40} strokeWidth={3.2} />
+          </div>
         </div>
 
-        <h2 className="font-display text-xl sm:text-2xl font-black tracking-tight">
-          {title}
-        </h2>
-
-        {/* Bouncing Capybara Mascot */}
-        <div className="py-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/mascots/capy-boba-sip.png"
-            alt="Melodi Success"
-            draggable={false}
-            className="h-32 w-32 sm:h-36 sm:w-36 object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.22)] animate-capy-bounce"
-          />
-        </div>
-
-        {/* Amount & Description */}
         <div className="space-y-1">
-          <p className="font-display text-3xl sm:text-4xl font-black tabular-nums tracking-tight">
-            {type === "income" ? "+" : "-"}
-            {formatIDR(amount)}
+          <h2 className="font-display text-2xl font-black tracking-tight text-[#111827]">
+            {title}
+          </h2>
+          <p className="text-xs font-semibold text-[#6B7280]">
+            {format(new Date(), "dd MMM yyyy • HH:mm")}
           </p>
-          <p className="text-sm font-bold text-white/90 truncate max-w-[260px]">
-            {description}
-          </p>
-          {voucherSaved && voucherSaved > 0 ? (
-            <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold text-[#FFE066]">
-              🎉 Hemat voucher {formatIDR(voucherSaved)}
+        </div>
+
+        {/* Big Bold Amount */}
+        <p className="font-display text-4xl font-black tabular-nums tracking-tight text-[#111827]">
+          {type === "income" ? "+" : "-"}
+          {formatIDR(amount)}
+        </p>
+
+        {/* Clean Digital Receipt Summary Card */}
+        <div className="w-full rounded-3xl border border-black/8 bg-[#F9FAFB] p-4 text-left space-y-2.5 shadow-sm">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold text-[#6B7280]">Status</span>
+            <span className="inline-flex items-center gap-1 font-extrabold text-[#00AA13]">
+              <CheckCircle2 size={14} />
+              Berhasil Dicatat
             </span>
+          </div>
+          <div className="flex items-center justify-between gap-3 text-xs border-t border-black/5 pt-2.5">
+            <span className="font-semibold text-[#6B7280] shrink-0">Keterangan</span>
+            <span className="font-extrabold text-[#111827] truncate text-right">
+              {description}
+            </span>
+          </div>
+          <div className="flex items-center justify-between text-xs border-t border-black/5 pt-2.5">
+            <span className="font-semibold text-[#6B7280]">Jenis</span>
+            <span className="font-extrabold text-[#111827]">
+              {type === "income" ? "Pemasukan" : "Pengeluaran"}
+            </span>
+          </div>
+          {voucherSaved && voucherSaved > 0 ? (
+            <div className="flex items-center justify-between text-xs border-t border-black/5 pt-2.5">
+              <span className="font-semibold text-[#6B7280]">Hemat Voucher</span>
+              <span className="inline-flex items-center gap-1 font-extrabold text-[#00AA13]">
+                <Sparkles size={12} />
+                {formatIDR(voucherSaved)}
+              </span>
+            </div>
           ) : null}
         </div>
+      </div>
 
+      {/* Bottom Selesai Button */}
+      <div className="relative z-10 w-full max-w-sm">
         <button
           type="button"
           onClick={onClose}
-          className="mt-2 rounded-full bg-white/20 px-6 py-2 text-xs font-extrabold text-white backdrop-blur-sm hover:bg-white/30 transition"
+          className="w-full rounded-full bg-[#00AA13] py-3.5 px-6 font-display text-sm font-black text-white shadow-[0_10px_24px_rgba(0,170,19,0.3)] transition hover:bg-[#009410] active:scale-[0.98]"
         >
-          Tap untuk lanjut
+          Selesai
         </button>
       </div>
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Camera,
   Check,
@@ -103,7 +104,9 @@ export function ReceiptScannerModal({
   onApplyParsedData,
 }: ReceiptScannerModalProps) {
   const { language } = useLanguage();
-  const { profile, addTransaction } = useCoupleWorkspace();
+  const router = useRouter();
+  const { profile, categories: wsCategories, addTransaction } = useCoupleWorkspace();
+  const effectiveCategories = categories.length > 0 ? categories : wsCategories;
   const fileGalleryInputRef = useRef<HTMLInputElement>(null);
   const fileCameraInputRef = useRef<HTMLInputElement>(null);
 
@@ -131,7 +134,7 @@ export function ReceiptScannerModal({
     return (
       <JoySuccessCelebration
         isOpen={true}
-        title="Struk Berhasil Dicatat"
+        title="Struk Berhasil Dicatat!"
         amount={celebration.amount}
         type={celebration.type}
         description={celebration.description}
@@ -139,6 +142,7 @@ export function ReceiptScannerModal({
           setCelebration(null);
           setParsedResult(null);
           onClose();
+          router.push("/dashboard");
         }}
       />
     );
@@ -264,7 +268,9 @@ export function ReceiptScannerModal({
       manualDescription.trim() ||
       (manualType === "income" ? "Pemasukan" : "Pengeluaran");
     const fallbackCategory =
-      categories.find((c) => c.type === manualType)?.id || categories[0]?.id || "";
+      effectiveCategories.find((c) => c.type === manualType)?.id ||
+      effectiveCategories[0]?.id ||
+      "";
     const resolvedCategoryId = manualCategoryId || fallbackCategory;
     const occurredOn =
       parsedResult?.date && /^\d{4}-\d{2}-\d{2}$/.test(parsedResult.date)
