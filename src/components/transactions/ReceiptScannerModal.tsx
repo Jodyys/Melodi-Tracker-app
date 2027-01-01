@@ -15,8 +15,11 @@ import { Category, TransactionType } from "@/types/database";
 import {
   CapyMiniIcon,
 } from "@/components/ui/BrandLogo";
+import { format } from "date-fns";
 import { parseReceiptText, ParsedReceiptData } from "@/utils/receiptParser";
+import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
 import { useLanguage } from "@/hooks/useLanguage";
+import { JoySuccessCelebration } from "@/components/ui/JoySuccessCelebration";
 import { cn } from "@/utils/cn";
 
 interface ReceiptScannerModalProps {
@@ -100,15 +103,22 @@ export function ReceiptScannerModal({
   onApplyParsedData,
 }: ReceiptScannerModalProps) {
   const { language } = useLanguage();
+  const { profile, addTransaction } = useCoupleWorkspace();
   const fileGalleryInputRef = useRef<HTMLInputElement>(null);
   const fileCameraInputRef = useRef<HTMLInputElement>(null);
 
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [progressStatus, setProgressStatus] = useState<string>("");
   const [progressPercent, setProgressPercent] = useState<number>(0);
   const [parsedResult, setParsedResult] = useState<ParsedReceiptData | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [celebration, setCelebration] = useState<{
+    amount: number;
+    type: TransactionType;
+    description: string;
+  } | null>(null);
 
   // Editable fields for quick user adjustments
   const [manualAmount, setManualAmount] = useState<string>("");
@@ -116,6 +126,23 @@ export function ReceiptScannerModal({
   const [manualType, setManualType] = useState<TransactionType>("expense");
   const [manualCategoryId, setManualCategoryId] = useState<string>("");
   const [showRawText, setShowRawText] = useState<boolean>(false);
+
+  if (celebration) {
+    return (
+      <JoySuccessCelebration
+        isOpen={true}
+        title="Struk Berhasil Dicatat"
+        amount={celebration.amount}
+        type={celebration.type}
+        description={celebration.description}
+        onClose={() => {
+          setCelebration(null);
+          setParsedResult(null);
+          onClose();
+        }}
+      />
+    );
+  }
 
   if (!isOpen) return null;
 
@@ -222,7 +249,7 @@ export function ReceiptScannerModal({
     }
   };
 
-  const handleApply = () => {
+  const handleApply = async () => {
     const finalAmount = parseInt(manualAmount.replace(/\D/g, ""), 10) || 0;
     if (finalAmount <= 0) {
       setErrorMsg(
@@ -233,12 +260,54 @@ export function ReceiptScannerModal({
       return;
     }
 
+    const finalDesc =
+      manualDescription.trim() ||
+      (manualType === "income" ? "Pemasukan" : "Pengeluaran");
+    const fallbackCategory =
+      categories.find((c) => c.type === manualType)?.id || categories[0]?.id || "";
+    const resolvedCategoryId = manualCategoryId || fallbackCategory;
+    const occurredOn =
+      parsedResult?.date && /^\d{4}-\d{2}-\d{2}$/.test(parsedResult.date)
+        ? parsedResult.date
+        : format(new Date(), "yyyy-MM-dd");
+
+    if (profile && resolvedCategoryId) {
+      setIsSaving(true);
+      setErrorMsg(null);
+      try {
+        await addTransaction({
+          type: manualType,
+          scope: "shared",
+          amount: finalAmount,
+          category_id: resolvedCategoryId,
+          paid_by: profile.id,
+          description: finalDesc,
+          occurred_on: occurredOn,
+        });
+        setCelebration({
+          amount: finalAmount,
+          type: manualType,
+          description: finalDesc,
+        });
+        return;
+      } catch (err) {
+        setErrorMsg(
+          err instanceof Error
+            ? err.message
+            : "Gagal menyimpan struk. Coba lagi."
+        );
+        return;
+      } finally {
+        setIsSaving(false);
+      }
+    }
+
     onApplyParsedData({
       type: manualType,
       amount: finalAmount,
-      categoryId: manualCategoryId || undefined,
-      description: manualDescription || (manualType === "income" ? "Pemasukan" : "Pengeluaran"),
-      date: parsedResult?.date,
+      categoryId: resolvedCategoryId || undefined,
+      description: finalDesc,
+      date: occurredOn,
     });
     onClose();
   };
@@ -613,14 +682,19 @@ export function ReceiptScannerModal({
 
               <button
                 type="button"
+                disabled={isSaving}
                 onClick={handleApply}
-                className="flex-1 flex items-center justify-between rounded-full bg-[#1A1A22] p-1.5 pr-5 text-white shadow-lg transition hover:bg-[#2A2A35] active:scale-[0.98]"
+                className="flex-1 flex items-center justify-between rounded-full bg-[#1A1A22] p-1.5 pr-5 text-white shadow-lg transition hover:bg-[#2A2A35] active:scale-[0.98] disabled:opacity-50"
               >
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F6C945] text-[#1A1A22] font-black text-base">
                   »
                 </span>
                 <span className="font-display text-xs sm:text-sm font-black">
-                  {language === "en" ? "Apply Receipt" : "Simpan & Terapkan"}
+                  {isSaving
+                    ? "Menyimpan..."
+                    : language === "en"
+                    ? "Save Receipt"
+                    : "Simpan Struk"}
                 </span>
                 <Sparkles size={14} className="text-[#F6C945]" />
               </button>
