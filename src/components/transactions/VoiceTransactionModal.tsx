@@ -304,21 +304,25 @@ export function VoiceTransactionModal({
           className="w-full rounded-2xl border border-black/15 bg-[#F8F9FB] px-4 py-3 text-sm font-bold text-[#1A1A22] focus:border-[#1A1A22] focus:bg-white"
         />
 
-        {/* Quick Example Chips */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        {/* Quick Example Chips (Clean Wrapped Pills with Emojis) */}
+        <div className="flex flex-wrap items-center gap-2">
           {[
-            "Kopi susu 28rb",
-            "Makan siang 45rb diskon 10rb",
-            "Bensin 50rb",
-            "Gaji 5 juta",
+            { emoji: "☕", text: "Kopi susu 28rb" },
+            { emoji: "🍜", text: "Makan siang 45rb diskon 10rb" },
+            { emoji: "⛽", text: "Bensin 50rb" },
+            { emoji: "💰", text: "Gaji 5 juta" },
           ].map((sample) => (
             <button
-              key={sample}
+              key={sample.text}
               type="button"
-              onClick={() => setTranscript(sample)}
-              className="shrink-0 rounded-full bg-[#F3F4F6] px-3 py-1 text-[11px] font-bold text-[#374151] hover:bg-[#F6C945] hover:text-[#1A1A22] transition"
+              onClick={() => {
+                setTranscript(sample.text);
+                setError(null);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#F3F4F6] px-3 py-1.5 text-[11px] font-bold text-[#374151] hover:bg-[#F6C945] hover:text-[#1A1A22] transition active:scale-95"
             >
-              {sample}
+              <span>{sample.emoji}</span>
+              <span>{sample.text}</span>
             </button>
           ))}
         </div>

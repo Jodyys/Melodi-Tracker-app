@@ -34,7 +34,7 @@ const nextConfig = {
           },
           {
             key: "Permissions-Policy",
-            value: "geolocation=(), microphone=(), payment=(), usb=()",
+            value: "geolocation=(), microphone=(self), payment=(), usb=()",
           },
           { key: "Content-Security-Policy", value: csp },
         ],

@@ -970,7 +970,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           onClick={() => setIsVoiceOpen(true)}
           aria-label="Catat cepat pakai suara"
           title="Catat Cepat Pakai Suara"
-          className="fixed right-4 bottom-24 lg:bottom-8 z-30 flex h-13 w-13 items-center justify-center rounded-full bg-[#1A1A22] text-[#F6C945] border-2 border-[#F6C945]/40 shadow-[0_10px_24px_rgba(26,26,34,0.35)] transition hover:scale-105 active:scale-90"
+          className="fixed right-4 bottom-24 lg:bottom-8 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#1A1A22] text-[#F6C945] border-2 border-[#F6C945]/40 shadow-[0_10px_24px_rgba(26,26,34,0.35)] transition hover:scale-105 active:scale-90"
         >
           <Mic size={22} />
         </button>
