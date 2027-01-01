@@ -190,7 +190,7 @@ REMOTE
       sshagent(credentials: ['vps-ssh-key']) {
         sh '''
           ssh -o StrictHostKeyChecking=accept-new ${VPS_USER}@${VPS_HOST} \
-            "/opt/apps/scripts/notify-telegram.sh '✅ Jenkins Deploy SUKSES\nProject: ${JOB_NAME} #${BUILD_NUMBER}\nCommit: ${GIT_SHORT}\nURL: https://melodi.jodyys.web.id'" || true
+            "/opt/scripts/notify-telegram.sh '✅ Jenkins Deploy SUKSES\nProject: ${JOB_NAME} #${BUILD_NUMBER}\nCommit: ${GIT_SHORT}\nURL: https://melodi.jodyys.web.id'" || true
         '''
       }
     }
@@ -198,7 +198,7 @@ REMOTE
       sshagent(credentials: ['vps-ssh-key']) {
         sh '''
           ssh -o StrictHostKeyChecking=accept-new ${VPS_USER}@${VPS_HOST} \
-            "/opt/apps/scripts/notify-telegram.sh '❌ Jenkins Deploy GAGAL\nProject: ${JOB_NAME} #${BUILD_NUMBER}\nCommit: ${GIT_SHORT}\nCek log: ${BUILD_URL}'" || true
+            "/opt/scripts/notify-telegram.sh '❌ Jenkins Deploy GAGAL\nProject: ${JOB_NAME} #${BUILD_NUMBER}\nCommit: ${GIT_SHORT}\nCek log: ${BUILD_URL}'" || true
         '''
       }
     }
