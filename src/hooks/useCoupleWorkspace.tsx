@@ -435,11 +435,16 @@ export function CoupleWorkspaceProvider({
       if (!couple) throw new Error("Please connect a couple workspace first.");
       const created = await createCoupleTransaction(couple.id, payload);
       await loadData(true);
-      const toastMsg =
-        payload.scope === "personal"
-          ? "🔒 Transaksi pribadi berhasil disimpan (rahasia & privat)!"
-          : "✨ Transaksi bersama berhasil dicatat!";
-      showToast(toastMsg, "success");
+      const isJoyTheme =
+        typeof document !== "undefined" &&
+        document.documentElement.getAttribute("data-design-theme") === "joy";
+      if (!isJoyTheme) {
+        const toastMsg =
+          payload.scope === "personal"
+            ? "🔒 Transaksi pribadi berhasil disimpan (rahasia & privat)!"
+            : "✨ Transaksi bersama berhasil dicatat!";
+        showToast(toastMsg, "success");
+      }
       return created;
     },
     [couple, loadData, showToast]

@@ -11,7 +11,11 @@ function isLocalDbDisabled(): boolean {
   const hasSupabase =
     Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
     Boolean(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
-  return hasSupabase || process.env.VERCEL === "1";
+  return (
+    process.env.NODE_ENV === "production" ||
+    hasSupabase ||
+    process.env.VERCEL === "1"
+  );
 }
 
 function readDiskDb(): LocalDatabaseState {

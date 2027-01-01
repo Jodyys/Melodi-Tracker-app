@@ -45,6 +45,21 @@ export function JoySuccessCelebration({
 
   useEffect(() => {
     if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -203,14 +218,36 @@ export function JoySuccessCelebration({
         </h2>
       </div>
 
-      {/* Floating Capybara-in-Yellow-Wallet Mascot (No frame / border) */}
-      <div className="relative z-10 my-2 flex items-center justify-center">
+      {/* Floating Capybara-in-Yellow-Wallet Mascot (Larger + Lively Pop & Sway Motion) */}
+      <div className="relative z-10 my-1 flex items-center justify-center">
+        <style>{`
+          @keyframes joyCapyPop {
+            0% { opacity: 0; transform: scale(0.55) translateY(28px) rotate(-8deg); }
+            65% { opacity: 1; transform: scale(1.08) translateY(-6px) rotate(4deg); }
+            85% { transform: scale(0.97) translateY(2px) rotate(-2deg); }
+            100% { opacity: 1; transform: scale(1) translateY(0) rotate(0deg); }
+          }
+          @keyframes joyCapySway {
+            0%, 100% { transform: translateY(0px) rotate(-2.5deg) scale(1); }
+            25% { transform: translateY(-7px) rotate(3deg) scale(1.03, 0.98); }
+            50% { transform: translateY(-2px) rotate(-1.5deg) scale(0.99, 1.02); }
+            75% { transform: translateY(-6px) rotate(2.5deg) scale(1.02, 0.99); }
+          }
+          .joy-capy-alive {
+            animation:
+              joyCapyPop 0.62s cubic-bezier(0.22, 1.28, 0.36, 1) forwards,
+              joyCapySway 3.4s ease-in-out 0.62s infinite;
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .joy-capy-alive { animation: none; }
+          }
+        `}</style>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/mascots/capy-wallet-float.png"
           alt="Maskot Melodi Kapibara"
           draggable={false}
-          className="h-44 w-auto sm:h-52 object-contain drop-shadow-[0_16px_24px_rgba(0,0,0,0.18)] animate-capy-bounce select-none"
+          className="joy-capy-alive h-56 w-auto sm:h-64 object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.2)] select-none"
         />
       </div>
 

@@ -20,14 +20,14 @@ function pruneExpired(now: number) {
 }
 
 function getClientIp(req: NextRequest): string {
-  const cfIp = req.headers.get("cf-connecting-ip");
-  if (cfIp) return cfIp.trim();
-  const vercelIp = req.headers.get("x-vercel-forwarded-for");
-  if (vercelIp) return vercelIp.split(",")[0].trim();
+  // On VPS behind Nginx/reverse proxy, x-real-ip is overwritten by the proxy ($remote_addr)
   const realIp = req.headers.get("x-real-ip");
   if (realIp) return realIp.trim();
   const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim();
+  if (forwarded) {
+    const parts = forwarded.split(",").map((s) => s.trim()).filter(Boolean);
+    if (parts.length > 0) return parts[parts.length - 1];
+  }
   return "unknown-ip";
 }
 

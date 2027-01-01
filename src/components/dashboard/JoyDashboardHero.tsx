@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -40,6 +40,15 @@ export function JoyDashboardHero({
   language,
 }: JoyDashboardHeroProps) {
   const [isStreakOpen, setIsStreakOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isStreakOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsStreakOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isStreakOpen]);
 
   return (
     <div className="space-y-4">
