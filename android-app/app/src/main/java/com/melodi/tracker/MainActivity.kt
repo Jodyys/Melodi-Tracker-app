@@ -87,7 +87,7 @@ class MainActivity : AppCompatActivity() {
                     request: WebResourceRequest?
                 ): Boolean {
                     val host = request?.url?.host ?: return false
-                    if (host.endsWith("vercel.app") || host.endsWith("supabase.co")) {
+                    if (host == "melodi.jodyys.web.id" || host.endsWith("supabase.co")) {
                         return false
                     }
                     startActivity(Intent(Intent.ACTION_VIEW, request.url))
@@ -430,6 +430,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
-        private const val BASE_URL = "https://melodi-eta.vercel.app"
+        private const val BASE_URL = "https://melodi.jodyys.web.id"
     }
 }
