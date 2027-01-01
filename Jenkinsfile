@@ -70,7 +70,11 @@ pipeline {
             set -e
             ssh -o StrictHostKeyChecking=accept-new ${VPS_USER}@${VPS_HOST} "
               set -e
+              set -a; . /opt/apps/melodi/.env; set +a
               docker build \
+                --build-arg NEXT_PUBLIC_SUPABASE_URL=\"\$NEXT_PUBLIC_SUPABASE_URL\" \
+                --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=\"\$NEXT_PUBLIC_SUPABASE_ANON_KEY\" \
+                --build-arg NEXT_PUBLIC_APP_URL=\"\$NEXT_PUBLIC_APP_URL\" \
                 -t ${IMAGE_REPO}:${GIT_SHORT} \
                 -t ${IMAGE_REPO}:latest \
                 /opt/apps/melodi
