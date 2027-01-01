@@ -2,6 +2,7 @@ pipeline {
   agent any
 
   options {
+    buildDiscarder(logRotator(numToKeepStr: '5', artifactNumToKeepStr: '3'))
     disableConcurrentBuilds()
     timestamps()
     timeout(time: 15, unit: 'MINUTES')
@@ -144,6 +145,9 @@ pipeline {
   }
 
   post {
+    always {
+      deleteDir()
+    }
     success {
       echo "Melodi ${env.GIT_SHORT} deployed & verified at https://melodi.jodyys.web.id"
     }
