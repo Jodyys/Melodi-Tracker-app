@@ -44,6 +44,7 @@ import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
 import { useDesignTheme } from "@/hooks/useDesignTheme";
 import { useLanguage } from "@/hooks/useLanguage";
 import { cn } from "@/utils/cn";
+import { playToastSound } from "@/utils/soundFeedback";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const mobileMenu = React.useRef<HTMLDialogElement>(null);
@@ -67,6 +68,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     hideToast,
     signOut,
   } = useCoupleWorkspace();
+
+  useEffect(() => {
+    if (!toast) return;
+    playToastSound(toast.type);
+  }, [toast]);
 
   const navItems = [
     {

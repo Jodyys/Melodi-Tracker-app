@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import { Check, List, Sparkles, Wallet, X } from "lucide-react";
 import { formatIDR } from "@/utils/currency";
+import { playSuccessChime } from "@/utils/soundFeedback";
 
 interface JoySuccessCelebrationProps {
   isOpen: boolean;
@@ -45,6 +46,7 @@ export function JoySuccessCelebration({
 
   useEffect(() => {
     if (!isOpen) return;
+    playSuccessChime();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
