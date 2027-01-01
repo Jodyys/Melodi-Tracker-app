@@ -4,12 +4,15 @@ import React, { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  AlertCircle,
   ArrowLeftRight,
   BarChart3,
+  Check,
   Eye,
   EyeOff,
   HeartHandshake,
   Home,
+  Info,
   LayoutDashboard,
   Menu,
   Mic,
@@ -903,35 +906,42 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
       )}
 
-      {/* FLOATING TOAST NOTIFICATION */}
+      {/* FLOATING TOAST NOTIFICATION (Sleek Modern Dynamic-Pill) */}
       {toast && (
-        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[9999] max-w-sm sm:max-w-md w-[92%] animate-in slide-in-from-top-4 fade-in duration-300">
-          <div
-            className={cn(
-              "flex items-center gap-3 rounded-2xl border-[2.5px] border-d2-dark p-3.5 sm:p-4 shadow-neo-lg text-xs sm:text-sm font-black transition-all",
-              toast.type === "success" && "bg-d2-mint text-d2-dark",
-              toast.type === "info" && "bg-d2-butter text-d2-dark",
-              toast.type === "error" && "bg-d2-coral-light text-d2-dark"
-            )}
-          >
-            <CapyMiniIcon
-              variant={
-                toast.type === "success"
-                  ? "cool"
-                  : toast.type === "error"
-                  ? "frog"
-                  : "wave"
-              }
-              size={26}
-              className="shrink-0"
-            />
-            <span className="flex-1 leading-snug">{toast.message}</span>
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-4 sm:top-5 left-1/2 -translate-x-1/2 z-[9999] max-w-[92vw] sm:max-w-md animate-in slide-in-from-top-3 fade-in zoom-in-95 duration-250"
+        >
+          <div className="flex items-center gap-2.5 rounded-full bg-[#151922]/92 backdrop-blur-xl border border-white/12 pl-2.5 pr-2 py-2 text-white shadow-[0_14px_36px_rgba(0,0,0,0.28)]">
+            <span
+              className={cn(
+                "flex h-7 w-7 shrink-0 items-center justify-center rounded-full shadow-xs",
+                toast.type === "success" && "bg-[#16A34A] text-white",
+                toast.type === "info" && "bg-[#F59E0B] text-[#151922]",
+                toast.type === "error" && "bg-[#EF4444] text-white"
+              )}
+            >
+              {toast.type === "success" ? (
+                <Check size={15} strokeWidth={3} />
+              ) : toast.type === "error" ? (
+                <AlertCircle size={15} strokeWidth={2.6} />
+              ) : (
+                <Info size={15} strokeWidth={2.6} />
+              )}
+            </span>
+
+            <span className="text-xs sm:text-[13px] font-bold tracking-tight text-white/95 leading-snug pr-1">
+              {toast.message.replace(/^[^\p{L}\p{N}]+/u, "").trim() || toast.message}
+            </span>
+
             <button
               type="button"
               onClick={hideToast}
-              className="flex h-7 w-7 items-center justify-center rounded-xl border-2 border-d2-dark bg-white text-d2-dark hover:bg-d2-cream shadow-neo-sm shrink-0 transition"
+              aria-label="Tutup notifikasi"
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/75 hover:bg-white/20 hover:text-white transition"
             >
-              <X size={15} />
+              <X size={13} strokeWidth={2.6} />
             </button>
           </div>
         </div>
