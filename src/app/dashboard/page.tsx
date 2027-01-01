@@ -258,8 +258,40 @@ export default function DashboardPage() {
   return (
     <AppShell>
       <div className="space-y-6">
-        {/* HEADER: Clean Bar (Neo/Joy) vs Classic Coral Hero Header */}
-        {isCreso || isJoy ? (
+        {/* HEADER: Joy Profile Greeting vs Neo Month Bar vs Classic Coral Hero Header */}
+        {isJoy ? (
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <Link href="/settings" className="flex items-center gap-3 min-w-0">
+              <div className="h-11 w-11 shrink-0 rounded-full overflow-hidden border border-[#ECE8E4] bg-white shadow-xs">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={
+                    profile?.avatar_emoji?.startsWith("data:image/") ||
+                    profile?.avatar_emoji?.startsWith("https://")
+                      ? profile.avatar_emoji
+                      : "/mascots/capy-heart-logo.png?v=4"
+                  }
+                  alt={profile?.full_name || "Profil"}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[#5C5463]">
+                  {language === "en" ? "Welcome back," : "Hai,"}
+                </p>
+                <h1 className="font-display text-lg font-black text-[#29222E] truncate leading-tight">
+                  {profile?.full_name?.split(" ")[0] || "Kamu"}!
+                </h1>
+              </div>
+            </Link>
+            <Link
+              href="/transactions"
+              className="rounded-full bg-white border border-[#ECE8E4] px-3.5 py-2 text-xs font-extrabold text-[#29222E] shadow-xs hover:bg-[#F7F5F2] transition shrink-0"
+            >
+              Riwayat ›
+            </Link>
+          </div>
+        ) : isCreso ? (
           <div className="flex items-center justify-between gap-2 pt-1">
             <div className="flex items-center gap-1.5 rounded-full border-[1.5px] border-[#0B0B0D]/15 bg-white px-2 py-1 shadow-sm">
               <button

@@ -48,7 +48,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { language, toggleLanguage, t } = useLanguage();
-  const { theme, isCreso, isJoy, setTheme, toggleTheme } = useDesignTheme();
+  const { theme, isCreso, isJoy, toggleTheme } = useDesignTheme();
   const {
     profile,
     couple,
@@ -383,18 +383,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         >
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-2">
             <div className="flex items-center gap-2 lg:hidden min-w-0">
-              {isJoy ? (
-                <Link href="/settings" className="flex items-center gap-2.5 min-w-0">
-                  <PartnerAvatar profile={profile} size="sm" showRing={false} />
-                  <span className="font-display text-base font-black text-[#29222E] truncate">
-                    Halo, {profile.full_name.split(" ")[0]}!
-                  </span>
-                </Link>
-              ) : (
-                <Link href="/dashboard" className="shrink-0">
-                  <BrandLogo size="sm" />
-                </Link>
-              )}
+              <Link href="/dashboard" className="shrink-0">
+                <BrandLogo size="sm" />
+              </Link>
             </div>
 
             <div className="hidden lg:flex items-center gap-2 text-xs font-extrabold text-d2-dark">
@@ -414,56 +405,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </span>
               )}
 
-              {/* 3-Mode Theme Switcher Pill (Classic | Neo | Joy) */}
-              <div
-                role="group"
-                aria-label="Pilih gaya desain"
+              {/* Compact 1-Tap Theme Switcher Pill (Classic -> Neo -> Joy) */}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                title="Ganti gaya desain (Classic / Neo / Joy)"
                 className={cn(
-                  "inline-flex items-center rounded-full p-0.5 transition-all",
+                  "inline-flex items-center justify-center gap-1.5 rounded-full h-10 px-3 lg:h-auto lg:py-1.5 text-xs font-black transition active:scale-95",
                   isCreso
-                    ? "border-[1.5px] border-[#0B0B0D] bg-[#F3F4F6]"
+                    ? "border-[1.5px] border-[#0B0B0D] bg-[#CDFF00] text-[#0B0B0D]"
                     : isJoy
-                    ? "border border-black/10 bg-white shadow-sm"
-                    : "border-2 border-d2-dark bg-white shadow-neo-sm"
+                    ? "border border-[#ECE8E4] bg-[#F6C945] text-[#29222E] shadow-xs"
+                    : "border-2 border-d2-dark bg-white text-d2-dark shadow-neo-sm hover:bg-d2-lavender"
                 )}
               >
-                <button
-                  type="button"
-                  onClick={() => setTheme("classic")}
-                  className={cn(
-                    "rounded-full px-2 py-1 text-[10px] sm:text-[11px] font-black transition-all",
-                    theme === "classic"
-                      ? "bg-d2-coral text-white shadow-sm"
-                      : "text-[#6B7280] hover:text-[#0B0B0D]"
-                  )}
-                >
-                  Classic
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTheme("creso")}
-                  className={cn(
-                    "rounded-full px-2 py-1 text-[10px] sm:text-[11px] font-black transition-all",
-                    theme === "creso"
-                      ? "bg-[#2219E3] text-[#CDFF00] shadow-sm"
-                      : "text-[#6B7280] hover:text-[#0B0B0D]"
-                  )}
-                >
-                  Neo
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTheme("joy")}
-                  className={cn(
-                    "rounded-full px-2 py-1 text-[10px] sm:text-[11px] font-black transition-all",
-                    theme === "joy"
-                      ? "bg-[#F6C945] text-[#1A1A22] shadow-sm"
-                      : "text-[#6B7280] hover:text-[#0B0B0D]"
-                  )}
-                >
-                  Joy
-                </button>
-              </div>
+                <Palette size={14} />
+                <span>
+                  {theme === "joy" ? "Joy" : theme === "creso" ? "Neo" : "Classic"}
+                </span>
+              </button>
 
               {/* Language Switcher Pill */}
               <button

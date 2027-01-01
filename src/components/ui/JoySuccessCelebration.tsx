@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { Check, CheckCircle2, Sparkles } from "lucide-react";
+import { Check, Sparkles } from "lucide-react";
 import { format } from "date-fns";
 import { formatIDR } from "@/utils/currency";
 
@@ -128,7 +128,7 @@ export function JoySuccessCelebration({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[120] flex flex-col items-center justify-between bg-gradient-to-b from-[#E9F9EE] via-white to-white px-6 py-10 sm:py-14 text-[#111827] select-none animate-in fade-in duration-200"
+      className="fixed inset-0 z-[120] flex flex-col items-center justify-between bg-[radial-gradient(circle_at_center,#1FAF54_0%,#169E49_58%,#107D39_100%)] px-6 py-10 sm:py-14 text-white select-none animate-in fade-in duration-200"
     >
       {/* 60fps Canvas Confetti Layer */}
       <canvas
@@ -136,63 +136,44 @@ export function JoySuccessCelebration({
         className="pointer-events-none fixed inset-0 z-20 h-full w-full"
       />
 
-      {/* Top Spacer */}
-      <div />
+      {/* Top Golden Checkmark + Title */}
+      <div className="relative z-10 flex flex-col items-center text-center space-y-3 mt-4">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#F6C945] text-[#1A1A22] shadow-[0_12px_28px_rgba(246,201,69,0.45)] animate-in zoom-in-75 duration-300">
+          <Check size={34} strokeWidth={3.2} />
+        </div>
+        <h2 className="font-display text-2xl font-black tracking-tight">
+          {title}
+        </h2>
+        <p className="text-xs font-semibold text-white/80">
+          {format(new Date(), "dd MMM yyyy • HH:mm")}
+        </p>
+      </div>
 
-      {/* Center Gojek/GoPay-Style Receipt Card */}
-      <div className="relative z-10 w-full max-w-sm flex flex-col items-center text-center space-y-5">
-        {/* Animated Emerald Check Circle with Pulse Ring */}
-        <div className="relative flex items-center justify-center">
-          <span className="absolute h-24 w-24 rounded-full bg-[#00AA13]/15 animate-ping" />
-          <div className="relative flex h-20 w-20 items-center justify-center rounded-full bg-[#00AA13] text-white shadow-[0_12px_30px_rgba(0,170,19,0.35)] animate-in zoom-in-75 duration-300">
-            <Check size={40} strokeWidth={3.2} />
-          </div>
+      {/* Center Generated Cute Wallet Character + Amount */}
+      <div className="relative z-10 flex flex-col items-center text-center space-y-4">
+        <div className="relative">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/mascots/melodi-joy-celebrate.jpg"
+            alt="Struk Berhasil Dicatat"
+            draggable={false}
+            className="h-44 w-44 sm:h-52 sm:w-52 rounded-full object-cover shadow-[0_16px_36px_rgba(0,0,0,0.2)] animate-capy-bounce select-none"
+          />
         </div>
 
         <div className="space-y-1">
-          <h2 className="font-display text-2xl font-black tracking-tight text-[#111827]">
-            {title}
-          </h2>
-          <p className="text-xs font-semibold text-[#6B7280]">
-            {format(new Date(), "dd MMM yyyy • HH:mm")}
+          <p className="font-display text-4xl sm:text-5xl font-black tabular-nums tracking-tight">
+            {type === "income" ? "+" : "-"}
+            {formatIDR(amount)}
           </p>
-        </div>
-
-        {/* Big Bold Amount */}
-        <p className="font-display text-4xl font-black tabular-nums tracking-tight text-[#111827]">
-          {type === "income" ? "+" : "-"}
-          {formatIDR(amount)}
-        </p>
-
-        {/* Clean Digital Receipt Summary Card */}
-        <div className="w-full rounded-3xl border border-black/8 bg-[#F9FAFB] p-4 text-left space-y-2.5 shadow-sm">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-[#6B7280]">Status</span>
-            <span className="inline-flex items-center gap-1 font-extrabold text-[#00AA13]">
-              <CheckCircle2 size={14} />
-              Berhasil Dicatat
-            </span>
-          </div>
-          <div className="flex items-center justify-between gap-3 text-xs border-t border-black/5 pt-2.5">
-            <span className="font-semibold text-[#6B7280] shrink-0">Keterangan</span>
-            <span className="font-extrabold text-[#111827] truncate text-right">
-              {description}
-            </span>
-          </div>
-          <div className="flex items-center justify-between text-xs border-t border-black/5 pt-2.5">
-            <span className="font-semibold text-[#6B7280]">Jenis</span>
-            <span className="font-extrabold text-[#111827]">
-              {type === "income" ? "Pemasukan" : "Pengeluaran"}
-            </span>
-          </div>
+          <p className="text-sm font-bold text-white/90 truncate max-w-[280px]">
+            {description}
+          </p>
           {voucherSaved && voucherSaved > 0 ? (
-            <div className="flex items-center justify-between text-xs border-t border-black/5 pt-2.5">
-              <span className="font-semibold text-[#6B7280]">Hemat Voucher</span>
-              <span className="inline-flex items-center gap-1 font-extrabold text-[#00AA13]">
-                <Sparkles size={12} />
-                {formatIDR(voucherSaved)}
-              </span>
-            </div>
+            <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-white/20 px-3.5 py-1 text-xs font-extrabold text-[#FFE066]">
+              <Sparkles size={12} />
+              Hemat voucher {formatIDR(voucherSaved)}
+            </span>
           ) : null}
         </div>
       </div>
@@ -202,7 +183,7 @@ export function JoySuccessCelebration({
         <button
           type="button"
           onClick={onClose}
-          className="w-full rounded-full bg-[#00AA13] py-3.5 px-6 font-display text-sm font-black text-white shadow-[0_10px_24px_rgba(0,170,19,0.3)] transition hover:bg-[#009410] active:scale-[0.98]"
+          className="w-full rounded-full bg-white py-3.5 px-6 font-display text-sm font-black text-[#107D39] shadow-[0_10px_24px_rgba(0,0,0,0.18)] transition hover:bg-[#F7F5F2] active:scale-[0.98]"
         >
           Selesai
         </button>

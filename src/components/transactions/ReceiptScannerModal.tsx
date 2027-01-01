@@ -105,7 +105,12 @@ export function ReceiptScannerModal({
 }: ReceiptScannerModalProps) {
   const { language } = useLanguage();
   const router = useRouter();
-  const { profile, categories: wsCategories, addTransaction } = useCoupleWorkspace();
+  const {
+    profile,
+    categories: wsCategories,
+    addTransaction,
+    setSelectedMonth,
+  } = useCoupleWorkspace();
   const effectiveCategories = categories.length > 0 ? categories : wsCategories;
   const fileGalleryInputRef = useRef<HTMLInputElement>(null);
   const fileCameraInputRef = useRef<HTMLInputElement>(null);
@@ -290,6 +295,7 @@ export function ReceiptScannerModal({
           description: finalDesc,
           occurred_on: occurredOn,
         });
+        setSelectedMonth(occurredOn.slice(0, 7));
         setCelebration({
           amount: finalAmount,
           type: manualType,

@@ -196,6 +196,49 @@ export function JoyTransactionForm({
         </button>
       </div>
 
+      {/* Catat Kilat (Smart Quick-Log Bar) */}
+      <div className="rounded-3xl bg-white p-3.5 shadow-[0_6px_20px_rgba(41,34,46,0.05)] border border-[#ECE8E4] space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-black text-[#29222E]">
+            <Sparkles size={13} className="text-[#F59E0B]" />
+            <span>Catat Kilat</span>
+          </span>
+          <span className="text-[10px] font-semibold text-[#5C5463]">
+            Ketik contoh: Kopi 25rb
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          <input
+            type="text"
+            placeholder="Makan siang 40rb / Bensin 50rb..."
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                const raw = (e.currentTarget.value || "").trim();
+                const m = raw.match(/(?:rp\.?\s*)?(\d+(?:[.,]\d+)?)\s*(jt|juta|rb|ribu|k)?/i);
+                if (m) {
+                  const base = parseFloat(m[1].replace(/\./g, "").replace(",", "."));
+                  const u = (m[2] || "").toLowerCase();
+                  const val =
+                    u === "jt" || u === "juta"
+                      ? Math.round(base * 1_000_000)
+                      : u === "rb" || u === "ribu" || u === "k"
+                      ? Math.round(base * 1_000)
+                      : Math.round(base);
+                  if (val > 0) {
+                    setAmountRaw(String(val));
+                    const cleanDesc = raw.replace(m[0], "").trim();
+                    if (cleanDesc) setDescription(cleanDesc);
+                    e.currentTarget.value = "";
+                  }
+                }
+              }
+            }}
+            className="flex-1 rounded-full bg-[#F7F5F2] px-3.5 py-2 text-xs font-bold text-[#29222E] placeholder:text-[#9CA3AF] focus:outline-none"
+          />
+        </div>
+      </div>
+
       {/* Huge Centered Amount Card */}
       <div className="rounded-[28px] bg-white p-5 text-center shadow-[0_8px_26px_rgba(17,24,39,0.05)] border border-black/5 space-y-3">
         <p className="text-xs font-semibold text-[#6B7280]">
@@ -209,7 +252,7 @@ export function JoyTransactionForm({
           <input
             type="text"
             inputMode="numeric"
-            autoFocus
+            autoFocus={!initialOpenScanner}
             value={
               numericAmount > 0 ? numericAmount.toLocaleString("id-ID") : ""
             }
