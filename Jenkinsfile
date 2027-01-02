@@ -77,8 +77,14 @@ pipeline {
                 docker tag "$CUR_IMG" "$1:rollback"
                 echo "Tagged rollback snapshot: $1:rollback ($CUR_IMG)"
               fi
+              if [ -x /opt/scripts/vault-pull-env.sh ] && [ -f /opt/scripts/.vault-approle-melodi ]; then
+                /opt/scripts/vault-pull-env.sh melodi
+                ENV_SRC="/dev/shm/vault-env/melodi.env"
+              else
+                ENV_SRC="/opt/apps/melodi/.env"
+              fi
               set -a
-              . /opt/apps/melodi/.env
+              . "$ENV_SRC"
               set +a
               if [ -z "${NEXT_PUBLIC_SUPABASE_URL:-}" ] || [ -z "${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}" ]; then
                 echo "WARNING: NEXT_PUBLIC_SUPABASE_* kosong di /opt/apps/melodi/.env (akan build Mode Lokal)"
@@ -151,6 +157,9 @@ REMOTE
             set -e
             ssh -o StrictHostKeyChecking=accept-new ${VPS_USER}@${VPS_HOST} bash -s -- "${IMAGE_REPO}" <<'REMOTE'
               set -euo pipefail
+              if [ -x /opt/scripts/vault-pull-env.sh ] && [ -f /opt/scripts/.vault-approle-melodi ]; then
+                /opt/scripts/vault-pull-env.sh melodi
+              fi
               cd /opt/apps
               docker compose up -d --no-deps melodi-web
 
