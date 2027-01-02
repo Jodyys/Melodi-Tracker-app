@@ -200,6 +200,15 @@ export function JoySuccessCelebration({
           0% { transform: translateY(24px); opacity: 0; }
           100% { transform: translateY(0); opacity: 1; }
         }
+        @keyframes capySpringIn {
+          0% { opacity: 0; transform: scale(0.6) translateY(34px); }
+          65% { opacity: 1; transform: scale(1.05) translateY(-5px); }
+          100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes capyGentleBreath {
+          0%, 100% { transform: translateY(0px) scale(1); }
+          50% { transform: translateY(-5px) scale(1.02); }
+        }
         .pay-pop { animation: paySuccessPop 0.55s cubic-bezier(0.22, 1.35, 0.36, 1) forwards; }
         .pay-ring-1 { animation: paySuccessRing 1.3s ease-out 0.15s infinite; }
         .pay-ring-2 { animation: paySuccessRing 1.3s ease-out 0.55s infinite; }
@@ -210,8 +219,13 @@ export function JoySuccessCelebration({
         }
         .pay-burst { animation: paySuccessBurst 0.85s ease-out 0.2s forwards; }
         .pay-card-up { animation: paySuccessSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both; }
+        .capy-motion {
+          animation:
+            capySpringIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both,
+            capyGentleBreath 3s ease-in-out 0.85s infinite;
+        }
         @media (prefers-reduced-motion: reduce) {
-          .pay-pop, .pay-ring-1, .pay-ring-2, .pay-check, .pay-burst, .pay-card-up {
+          .pay-pop, .pay-ring-1, .pay-ring-2, .pay-check, .pay-burst, .pay-card-up, .capy-motion {
             animation: none !important;
             stroke-dashoffset: 0 !important;
             opacity: 1 !important;
@@ -251,15 +265,12 @@ export function JoySuccessCelebration({
         <X size={20} strokeWidth={2.6} />
       </button>
 
-      {/* Spacer */}
-      <div className="h-6" />
-
-      {/* Center: Lottie-Style Payment Success Vector Animation + Title */}
-      <div className="relative z-10 flex flex-col items-center text-center">
-        <div className="relative flex h-44 w-44 items-center justify-center">
+      {/* Top: Animated Payment Success Checkmark + Title */}
+      <div className="relative z-10 mt-6 flex flex-col items-center text-center">
+        <div className="relative flex h-28 w-28 items-center justify-center">
           {/* Expanding Ripple Rings */}
-          <span className="pay-ring-1 pointer-events-none absolute h-28 w-28 rounded-full border-2 border-white/60" />
-          <span className="pay-ring-2 pointer-events-none absolute h-28 w-28 rounded-full border-2 border-[#FDD231]/70" />
+          <span className="pay-ring-1 pointer-events-none absolute h-20 w-20 rounded-full border-2 border-white/60" />
+          <span className="pay-ring-2 pointer-events-none absolute h-20 w-20 rounded-full border-2 border-[#FDD231]/70" />
 
           {/* Radiating Sparkle Dots Burst */}
           <svg
@@ -277,9 +288,9 @@ export function JoySuccessCelebration({
           </svg>
 
           {/* Main Animated Payment Success Checkmark Badge */}
-          <div className="pay-pop relative flex h-28 w-28 items-center justify-center rounded-full bg-white shadow-[0_18px_40px_rgba(0,0,0,0.2)]">
-            <div className="flex h-22 w-22 items-center justify-center rounded-full bg-gradient-to-br from-[#22C55E] to-[#10A352] p-4">
-              <svg viewBox="0 0 52 52" className="h-14 w-14" fill="none">
+          <div className="pay-pop relative flex h-20 w-20 items-center justify-center rounded-full bg-white shadow-[0_14px_34px_rgba(0,0,0,0.2)]">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-[#22C55E] to-[#10A352] p-3">
+              <svg viewBox="0 0 52 52" className="h-10 w-10" fill="none">
                 <path
                   d="M14 27.5L22.5 36L38.5 18"
                   stroke="#FFFFFF"
@@ -299,6 +310,18 @@ export function JoySuccessCelebration({
         <p className="mt-1 text-xs font-semibold text-white/85">
           Catatan keuanganmu sudah tersimpan aman
         </p>
+      </div>
+
+      {/* Center: Floating Capybara Mascot with Smooth Spring-In + Gentle Breath Motion */}
+      <div className="relative z-10 my-1 flex items-center justify-center">
+        <div className="pointer-events-none absolute h-36 w-36 rounded-full bg-[#FDD231]/20 blur-2xl" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/mascots/capy-wallet-float.png"
+          alt="Maskot Melodi Kapibara"
+          draggable={false}
+          className="capy-motion relative h-40 w-auto sm:h-48 object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.22)] select-none"
+        />
       </div>
 
       {/* Bottom Section: Clean White Summary Card + Solid White Pill Selesai Button */}

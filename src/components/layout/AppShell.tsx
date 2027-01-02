@@ -913,43 +913,43 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
       )}
 
-      {/* CENTERED MODERN TOAST NOTIFICATION */}
+      {/* SLEEK BOTTOM-CENTER SNACKBAR TOAST */}
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed inset-0 z-[9999] flex items-center justify-center pointer-events-none px-6"
+          className="fixed bottom-24 lg:bottom-8 left-1/2 -translate-x-1/2 z-[9999] max-w-[90vw] sm:max-w-md pointer-events-none animate-in slide-in-from-bottom-3 fade-in duration-200"
         >
-          <div className="pointer-events-auto relative flex flex-col items-center text-center gap-2.5 min-w-[210px] max-w-[300px] rounded-[26px] bg-white/95 backdrop-blur-xl border border-black/8 px-6 py-5 shadow-[0_20px_50px_rgba(17,24,39,0.22)] animate-in zoom-in-95 fade-in duration-200">
+          <div className="pointer-events-auto flex items-center gap-2.5 rounded-full bg-[#1A1A22]/95 backdrop-blur-md border border-white/10 pl-3 pr-2.5 py-2.5 text-white shadow-[0_14px_34px_rgba(0,0,0,0.28)]">
+            <span
+              className={cn(
+                "flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
+                toast.type === "success" && "bg-[#16A34A] text-white",
+                toast.type === "info" && "bg-[#F6C945] text-[#1A1A22]",
+                toast.type === "error" && "bg-[#EF4444] text-white"
+              )}
+            >
+              {toast.type === "success" ? (
+                <Check size={13} strokeWidth={3} />
+              ) : toast.type === "error" ? (
+                <AlertCircle size={13} strokeWidth={2.6} />
+              ) : (
+                <Info size={13} strokeWidth={2.6} />
+              )}
+            </span>
+
+            <span className="text-xs font-bold tracking-tight text-white/95 whitespace-nowrap">
+              {toast.message.replace(/^[^\p{L}\p{N}]+/u, "").trim() || toast.message}
+            </span>
+
             <button
               type="button"
               onClick={hideToast}
               aria-label="Tutup notifikasi"
-              className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-black/5 text-[#6B7280] hover:bg-black/10 hover:text-[#1A1A22] transition"
+              className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/70 hover:bg-white/20 hover:text-white transition"
             >
-              <X size={13} strokeWidth={2.6} />
+              <X size={11} strokeWidth={2.8} />
             </button>
-
-            <span
-              className={cn(
-                "flex h-12 w-12 items-center justify-center rounded-2xl shadow-sm",
-                toast.type === "success" && "bg-[#E3F9EE] text-[#10A352]",
-                toast.type === "info" && "bg-[#FFF4D6] text-[#D97706]",
-                toast.type === "error" && "bg-[#FEE2E2] text-[#DC2626]"
-              )}
-            >
-              {toast.type === "success" ? (
-                <Check size={24} strokeWidth={3} />
-              ) : toast.type === "error" ? (
-                <AlertCircle size={24} strokeWidth={2.5} />
-              ) : (
-                <Info size={24} strokeWidth={2.5} />
-              )}
-            </span>
-
-            <p className="text-sm font-extrabold text-[#1A1A22] leading-snug">
-              {toast.message.replace(/^[^\p{L}\p{N}]+/u, "").trim() || toast.message}
-            </p>
           </div>
         </div>
       )}

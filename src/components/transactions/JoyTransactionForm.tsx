@@ -408,7 +408,7 @@ export function JoyTransactionForm({
             "relative flex items-center justify-center overflow-hidden font-display text-sm font-black text-white shadow-[0_12px_28px_rgba(26,26,34,0.22)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] disabled:opacity-40",
             morphState === "idle" && "w-full h-14 rounded-full bg-[#1A1A22] hover:bg-[#2A2A35] px-6",
             morphState === "saving" && "w-14 h-14 rounded-full bg-[#1A1A22]",
-            morphState === "done" && "w-44 h-14 rounded-full bg-[#16A34A] shadow-[0_12px_28px_rgba(22,163,74,0.35)]"
+            morphState === "done" && "w-full h-14 rounded-full bg-[#16A34A] px-6 shadow-[0_12px_28px_rgba(22,163,74,0.35)]"
           )}
         >
           {morphState === "idle" && (
