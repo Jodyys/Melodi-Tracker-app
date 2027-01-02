@@ -42,7 +42,6 @@ import {
 import { CapyLoadingScreen } from "@/components/ui/CapyLoadingScreen";
 import { CapyNavIcon } from "@/components/ui/CapyNavIcon";
 import { AppLockOverlay } from "@/components/ui/AppLockOverlay";
-import { VoiceTransactionModal } from "@/components/transactions/VoiceTransactionModal";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
 import { useDesignTheme } from "@/hooks/useDesignTheme";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -51,7 +50,6 @@ import { playToastSound } from "@/utils/soundFeedback";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const mobileMenu = React.useRef<HTMLDialogElement>(null);
-  const [isVoiceOpen, setIsVoiceOpen] = React.useState(false);
   const pathname = usePathname();
   const router = useRouter();
   const { language, toggleLanguage, t } = useLanguage();
@@ -956,10 +954,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      <VoiceTransactionModal
-        isOpen={isVoiceOpen}
-        onClose={() => setIsVoiceOpen(false)}
-      />
     </div>
   );
 }

@@ -13,8 +13,16 @@ import {
   PeriodFilterMode,
   SummaryKpiGrid,
 } from "@/components/ui/NeoDesignSystem";
-import { PdfExportPreviewModal } from "@/components/ui/PdfExportPreviewModal";
+import dynamic from "next/dynamic";
 import { DeleteConfirmationModal } from "@/components/ui/DeleteConfirmationModal";
+
+const PdfExportPreviewModal = dynamic(
+  () =>
+    import("@/components/ui/PdfExportPreviewModal").then(
+      (m) => m.PdfExportPreviewModal
+    ),
+  { ssr: false }
+);
 import { DashboardOnboardingCard } from "@/components/dashboard/DashboardOnboardingCard";
 import { DashboardPartnerCompare } from "@/components/dashboard/DashboardPartnerCompare";
 import { DashboardCashflowSection } from "@/components/dashboard/DashboardCashflowSection";

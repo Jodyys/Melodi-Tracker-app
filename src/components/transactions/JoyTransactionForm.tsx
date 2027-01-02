@@ -19,11 +19,26 @@ import {
 } from "lucide-react";
 import { Category, CoupleMember, Profile, TransactionType } from "@/types/database";
 import type { TransactionFormValues } from "@/schemas/validation";
-import { ReceiptScannerModal } from "@/components/transactions/ReceiptScannerModal";
-import { VoiceTransactionModal } from "@/components/transactions/VoiceTransactionModal";
+import dynamic from "next/dynamic";
 import { JoySuccessCelebration } from "@/components/ui/JoySuccessCelebration";
 import { formatIDR } from "@/utils/currency";
 import { cn } from "@/utils/cn";
+
+const ReceiptScannerModal = dynamic(
+  () =>
+    import("@/components/transactions/ReceiptScannerModal").then(
+      (m) => m.ReceiptScannerModal
+    ),
+  { ssr: false }
+);
+
+const VoiceTransactionModal = dynamic(
+  () =>
+    import("@/components/transactions/VoiceTransactionModal").then(
+      (m) => m.VoiceTransactionModal
+    ),
+  { ssr: false }
+);
 
 interface JoyTransactionFormProps {
   currentProfile: Profile;
