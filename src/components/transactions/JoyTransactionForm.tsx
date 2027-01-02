@@ -517,10 +517,15 @@ export function JoyTransactionForm({
         )}
       </div>
 
-      {/* Tidy Pill Category Selector */}
-      <div className="rounded-[24px] bg-white p-4 shadow-[0_6px_20px_rgba(17,24,39,0.04)] border border-black/5 space-y-2.5">
-        <p className="text-xs font-extrabold text-[#6B7280]">Kategori</p>
-        <div className="flex flex-wrap gap-2">
+      {/* Clean Uniform 2-Column Pill Category Selector */}
+      <div className="rounded-[24px] bg-white p-4 shadow-[0_6px_20px_rgba(17,24,39,0.04)] border border-black/5 space-y-3">
+        <div className="flex items-center justify-between">
+          <p className="text-xs font-extrabold text-[#6B7280]">Kategori</p>
+          <span className="text-[11px] font-bold text-[#9CA3AF]">
+            {filteredCategories.find((c) => c.id === activeCategoryId)?.name || ""}
+          </span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {filteredCategories.map((c) => {
             const selected = activeCategoryId === c.id;
             return (
@@ -529,13 +534,21 @@ export function JoyTransactionForm({
                 type="button"
                 onClick={() => setCategoryId(c.id)}
                 className={cn(
-                  "rounded-full px-3.5 py-2 text-xs font-extrabold transition active:scale-95",
+                  "flex items-center gap-2 h-10 rounded-full px-3.5 text-xs font-extrabold transition active:scale-95 text-left",
                   selected
                     ? "bg-[#1A1A22] text-white shadow-xs"
                     : "bg-[#F7F5F2] text-[#374151] hover:bg-[#ECE8E4]"
                 )}
               >
-                {c.name}
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-full"
+                  style={{
+                    backgroundColor: selected
+                      ? "#F6C945"
+                      : c.color || "#9CA3AF",
+                  }}
+                />
+                <span className="truncate">{c.name}</span>
               </button>
             );
           })}

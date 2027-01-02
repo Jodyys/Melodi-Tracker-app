@@ -2,8 +2,12 @@ import { format, parseISO } from "date-fns";
 import { Transaction } from "@/types/database";
 
 function escapeCsvCell(value: string | number | undefined | null): string {
-  const str = String(value ?? "");
-  if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+  let str = String(value ?? "");
+  // Prevent CSV/Spreadsheet Formula Injection (OWASP A03)
+  if (/^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
+  if (str.includes(",") || str.includes('"') || str.includes("\n") || str.includes("\r")) {
     return `"${str.replace(/"/g, '""')}"`;
   }
   return str;
