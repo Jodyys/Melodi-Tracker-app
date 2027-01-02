@@ -35,6 +35,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private var showWelcomeOnResume = false
+    private var isVoiceInputActive = false
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingCameraUri: Uri? = null
 
@@ -47,6 +48,8 @@ class MainActivity : AppCompatActivity() {
     private val voiceInputLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
+        isVoiceInputActive = false
+        showWelcomeOnResume = false
         val spokenText = if (result.resultCode == Activity.RESULT_OK) {
             result.data
                 ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
@@ -188,12 +191,12 @@ class MainActivity : AppCompatActivity() {
     override fun onStop() {
         super.onStop()
         // Returning from the launcher starts with the three welcome slides.
-        showWelcomeOnResume = filePathCallback == null
+        showWelcomeOnResume = filePathCallback == null && !isVoiceInputActive
     }
 
     override fun onResume() {
         super.onResume()
-        if (showWelcomeOnResume && filePathCallback == null && this::webView.isInitialized) {
+        if (showWelcomeOnResume && filePathCallback == null && !isVoiceInputActive && this::webView.isInitialized) {
             showWelcomeOnResume = false
             webView.loadUrl("$BASE_URL/")
         }
@@ -432,6 +435,8 @@ class MainActivity : AppCompatActivity() {
             return try {
                 runOnUiThread {
                     try {
+                        isVoiceInputActive = true
+                        showWelcomeOnResume = false
                         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                             putExtra(
                                 RecognizerIntent.EXTRA_LANGUAGE_MODEL,
@@ -446,6 +451,7 @@ class MainActivity : AppCompatActivity() {
                         }
                         voiceInputLauncher.launch(intent)
                     } catch (_: Exception) {
+                        isVoiceInputActive = false
                         webView.evaluateJavascript(
                             "window.__melodiVoiceResult && window.__melodiVoiceResult('');",
                             null
@@ -454,6 +460,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 true
             } catch (_: Exception) {
+                isVoiceInputActive = false
                 false
             }
         }
