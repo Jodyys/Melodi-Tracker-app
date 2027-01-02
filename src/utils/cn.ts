@@ -11,13 +11,7 @@ export function cn(...inputs: ClassValue[]) {
 export function generateInviteCode(): string {
   const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
   const bytes = new Uint8Array(6);
-  if (typeof window !== "undefined" && window.crypto?.getRandomValues) {
-    window.crypto.getRandomValues(bytes);
-  } else {
-    for (let i = 0; i < bytes.length; i++) {
-      bytes[i] = Math.floor(Math.random() * 256);
-    }
-  }
+  globalThis.crypto.getRandomValues(bytes);
   let suffix = "";
   for (let i = 0; i < bytes.length; i++) {
     suffix += alphabet[bytes[i] % alphabet.length];
