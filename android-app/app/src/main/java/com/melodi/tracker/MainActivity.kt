@@ -11,7 +11,9 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
+import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import android.util.Base64
 import android.widget.Toast
 import java.io.File
@@ -36,6 +38,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private var showWelcomeOnResume = false
     private var isVoiceInputActive = false
+    private var speechRecognizer: SpeechRecognizer? = null
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingCameraUri: Uri? = null
 
@@ -43,6 +46,20 @@ class MainActivity : AppCompatActivity() {
         ActivityResultContracts.RequestPermission()
     ) { _ ->
         // Permission result handled gracefully
+    }
+
+    private val audioPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            startDirectSpeechRecognizer()
+        } else {
+            isVoiceInputActive = false
+            webView.evaluateJavascript(
+                "window.__melodiVoiceResult && window.__melodiVoiceResult('');",
+                null
+            )
+        }
     }
 
     private val voiceInputLauncher = registerForActivityResult(
@@ -220,6 +237,96 @@ class MainActivity : AppCompatActivity() {
             @Suppress("DEPRECATION")
             super.onBackPressed()
         }
+    }
+
+    private fun startDirectSpeechRecognizer() {
+        try {
+            speechRecognizer?.destroy()
+            speechRecognizer = null
+
+            if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+                isVoiceInputActive = true
+                showWelcomeOnResume = false
+                val fallbackIntent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, "id-ID")
+                    putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+                }
+                voiceInputLauncher.launch(fallbackIntent)
+                return
+            }
+
+            isVoiceInputActive = true
+            val recognizer = SpeechRecognizer.createSpeechRecognizer(this)
+            speechRecognizer = recognizer
+
+            recognizer.setRecognitionListener(object : RecognitionListener {
+                override fun onReadyForSpeech(params: Bundle?) {}
+                override fun onBeginningOfSpeech() {}
+                override fun onRmsChanged(rmsdB: Float) {}
+                override fun onBufferReceived(buffer: ByteArray?) {}
+                override fun onEndOfSpeech() {}
+
+                override fun onPartialResults(partialResults: Bundle?) {
+                    val text = partialResults
+                        ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                        ?.firstOrNull()
+                        ?.trim()
+                        ?: return
+                    if (text.isNotEmpty()) {
+                        val safeJs = JSONObject.quote(text)
+                        webView.evaluateJavascript(
+                            "window.__melodiVoicePartial && window.__melodiVoicePartial($safeJs);",
+                            null
+                        )
+                    }
+                }
+
+                override fun onResults(results: Bundle?) {
+                    isVoiceInputActive = false
+                    val text = results
+                        ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                        ?.firstOrNull()
+                        ?.trim()
+                        ?: ""
+                    val safeJs = JSONObject.quote(text)
+                    webView.evaluateJavascript(
+                        "window.__melodiVoiceResult && window.__melodiVoiceResult($safeJs);",
+                        null
+                    )
+                }
+
+                override fun onError(error: Int) {
+                    isVoiceInputActive = false
+                    webView.evaluateJavascript(
+                        "window.__melodiVoiceResult && window.__melodiVoiceResult('');",
+                        null
+                    )
+                }
+
+                override fun onEvent(eventType: Int, params: Bundle?) {}
+            })
+
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "id-ID")
+                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+                putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+            }
+            recognizer.startListening(intent)
+        } catch (_: Exception) {
+            isVoiceInputActive = false
+            webView.evaluateJavascript(
+                "window.__melodiVoiceResult && window.__melodiVoiceResult('');",
+                null
+            )
+        }
+    }
+
+    override fun onDestroy() {
+        speechRecognizer?.destroy()
+        speechRecognizer = null
+        super.onDestroy()
     }
 
     inner class MelodiAndroidBridge {
@@ -434,28 +541,16 @@ class MainActivity : AppCompatActivity() {
         fun startVoiceInput(): Boolean {
             return try {
                 runOnUiThread {
-                    try {
+                    if (ContextCompat.checkSelfPermission(
+                            this@MainActivity,
+                            Manifest.permission.RECORD_AUDIO
+                        ) != PackageManager.PERMISSION_GRANTED
+                    ) {
                         isVoiceInputActive = true
                         showWelcomeOnResume = false
-                        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                            putExtra(
-                                RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
-                            )
-                            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "id-ID")
-                            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "id-ID")
-                            putExtra(
-                                RecognizerIntent.EXTRA_PROMPT,
-                                "Ucapkan transaksi (misal: Kopi 25 ribu)"
-                            )
-                        }
-                        voiceInputLauncher.launch(intent)
-                    } catch (_: Exception) {
-                        isVoiceInputActive = false
-                        webView.evaluateJavascript(
-                            "window.__melodiVoiceResult && window.__melodiVoiceResult('');",
-                            null
-                        )
+                        audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    } else {
+                        startDirectSpeechRecognizer()
                     }
                 }
                 true
