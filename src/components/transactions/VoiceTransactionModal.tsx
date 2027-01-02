@@ -165,6 +165,25 @@ export function VoiceTransactionModal({
       return;
     }
 
+    // 1. Prefer Native Android SpeechRecognizer bridge when running inside Melodi APK
+    const androidWin = window as unknown as {
+      MelodiAndroid?: { startVoiceInput?: () => boolean };
+      __melodiVoiceResult?: (text: string) => void;
+    };
+    if (androidWin.MelodiAndroid?.startVoiceInput) {
+      setIsListening(true);
+      androidWin.__melodiVoiceResult = (spokenText: string) => {
+        setIsListening(false);
+        if (spokenText && spokenText.trim()) {
+          setTranscript(spokenText.trim());
+          setError(null);
+        }
+      };
+      const launched = androidWin.MelodiAndroid.startVoiceInput();
+      if (launched) return;
+      setIsListening(false);
+    }
+
     const w = window as unknown as {
       SpeechRecognition?: new () => {
         lang: string;

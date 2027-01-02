@@ -11,9 +11,11 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
+import android.speech.RecognizerIntent
 import android.util.Base64
 import android.widget.Toast
 import java.io.File
+import org.json.JSONObject
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
@@ -40,6 +42,25 @@ class MainActivity : AppCompatActivity() {
         ActivityResultContracts.RequestPermission()
     ) { _ ->
         // Permission result handled gracefully
+    }
+
+    private val voiceInputLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val spokenText = if (result.resultCode == Activity.RESULT_OK) {
+            result.data
+                ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+                ?.firstOrNull()
+                ?.trim()
+                ?: ""
+        } else {
+            ""
+        }
+        val safeJsString = JSONObject.quote(spokenText)
+        webView.evaluateJavascript(
+            "window.__melodiVoiceResult && window.__melodiVoiceResult($safeJsString);",
+            null
+        )
     }
 
     private val fileChooserLauncher = registerForActivityResult(
@@ -403,6 +424,37 @@ class MainActivity : AppCompatActivity() {
                 NoteReminderReceiver.cancel(applicationContext, alarmId)
             } catch (_: Exception) {
                 // Ignore cancel errors
+            }
+        }
+
+        @JavascriptInterface
+        fun startVoiceInput(): Boolean {
+            return try {
+                runOnUiThread {
+                    try {
+                        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                            putExtra(
+                                RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+                            )
+                            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "id-ID")
+                            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "id-ID")
+                            putExtra(
+                                RecognizerIntent.EXTRA_PROMPT,
+                                "Ucapkan transaksi (misal: Kopi 25 ribu)"
+                            )
+                        }
+                        voiceInputLauncher.launch(intent)
+                    } catch (_: Exception) {
+                        webView.evaluateJavascript(
+                            "window.__melodiVoiceResult && window.__melodiVoiceResult('');",
+                            null
+                        )
+                    }
+                }
+                true
+            } catch (_: Exception) {
+                false
             }
         }
 
