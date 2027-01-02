@@ -8,9 +8,6 @@ import {
   ArrowLeftRight,
   BarChart3,
   Check,
-  CircleUserRound,
-  Compass,
-  CreditCard,
   Eye,
   EyeOff,
   HeartHandshake,
@@ -36,6 +33,12 @@ import {
   CapyMiniIcon,
   PartnerAvatar,
 } from "@/components/ui/BrandLogo";
+import {
+  JoyNavBerandaIcon,
+  JoyNavDompetIcon,
+  JoyNavProfilIcon,
+  JoyNavRencanaIcon,
+} from "@/components/ui/JoyIcons";
 import { CapyLoadingScreen } from "@/components/ui/CapyLoadingScreen";
 import { CapyNavIcon } from "@/components/ui/CapyNavIcon";
 import { AppLockOverlay } from "@/components/ui/AppLockOverlay";
@@ -664,7 +667,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   : "text-[#6B7280]"
               )}
             >
-              <Compass size={19} strokeWidth={2.2} />
+              <JoyNavBerandaIcon active={pathname === "/dashboard"} />
               <span className="mt-0.5 leading-none">Beranda</span>
             </Link>
 
@@ -678,7 +681,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   : "text-[#6B7280]"
               )}
             >
-              <Sparkles size={19} strokeWidth={2.2} />
+              <JoyNavRencanaIcon active={pathname.startsWith("/budget") || pathname.startsWith("/savings")} />
               <span className="mt-0.5 leading-none">Rencana</span>
             </Link>
 
@@ -701,7 +704,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   : "text-[#6B7280]"
               )}
             >
-              <CreditCard size={19} strokeWidth={2.2} />
+              <JoyNavDompetIcon active={pathname.startsWith("/transactions") && pathname !== "/transactions/new"} />
               <span className="mt-0.5 leading-none">Dompet</span>
             </Link>
 
@@ -715,7 +718,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   : "text-[#6B7280]"
               )}
             >
-              <CircleUserRound size={19} strokeWidth={2.2} />
+              <JoyNavProfilIcon active={pathname.startsWith("/settings")} />
               <span className="mt-0.5 leading-none">Profil</span>
             </Link>
           </div>

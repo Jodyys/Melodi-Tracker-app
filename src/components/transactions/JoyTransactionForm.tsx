@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
 import {
@@ -8,6 +8,7 @@ import {
   Calendar,
   Check,
   Edit2,
+  Loader2,
   Mic,
   ScanLine,
   SendHorizontal,
@@ -20,7 +21,6 @@ import { Category, CoupleMember, Profile, TransactionType } from "@/types/databa
 import type { TransactionFormValues } from "@/schemas/validation";
 import { ReceiptScannerModal } from "@/components/transactions/ReceiptScannerModal";
 import { VoiceTransactionModal } from "@/components/transactions/VoiceTransactionModal";
-import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { JoySuccessCelebration } from "@/components/ui/JoySuccessCelebration";
 import { formatIDR } from "@/utils/currency";
 import { cn } from "@/utils/cn";
@@ -35,7 +35,6 @@ interface JoyTransactionFormProps {
 }
 
 const QUICK_AMOUNTS = [10_000, 25_000, 50_000, 100_000];
-const HOLD_DURATION_MS = 750;
 
 export function JoyTransactionForm({
   currentProfile,
@@ -57,11 +56,7 @@ export function JoyTransactionForm({
   const [quickFeedback, setQuickFeedback] = useState<string | null>(null);
   const [isScannerOpen, setIsScannerOpen] = useState(initialOpenScanner);
   const [isVoiceOpen, setIsVoiceOpen] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [holdProgress, setHoldProgress] = useState(0);
-  const [isHolding, setIsHolding] = useState(false);
-  const holdRafRef = useRef<number | null>(null);
-  const holdStartRef = useRef<number>(0);
+  const [morphState, setMorphState] = useState<"idle" | "saving" | "done">("idle");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [celebration, setCelebration] = useState<{
     amount: number;
@@ -170,8 +165,9 @@ export function JoyTransactionForm({
     setErrorMsg(null);
   };
 
-  const submitTransactionCore = async () => {
-    if (isSubmitting) return;
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (morphState !== "idle") return;
     if (numericAmount <= 0) {
       setErrorMsg("Masukkan nominal transaksi lebih dari Rp 0.");
       return;
@@ -189,7 +185,7 @@ export function JoyTransactionForm({
         ? `${baseDesc} (Hemat voucher ${formatIDR(numericVoucher)})`
         : baseDesc;
 
-    setIsSubmitting(true);
+    setMorphState("saving");
     setErrorMsg(null);
     try {
       await onSubmitTransaction({
@@ -202,66 +198,22 @@ export function JoyTransactionForm({
         occurred_on: occurredOn,
       });
 
-      setCelebration({
-        amount: numericAmount,
-        type,
-        description: baseDesc,
-        voucherSaved: numericVoucher,
-      });
+      setMorphState("done");
+      setTimeout(() => {
+        setCelebration({
+          amount: numericAmount,
+          type,
+          description: baseDesc,
+          voucherSaved: numericVoucher,
+        });
+        setMorphState("idle");
+      }, 420);
     } catch (err) {
       setErrorMsg(
         err instanceof Error ? err.message : "Gagal menyimpan transaksi."
       );
-    } finally {
-      setIsSubmitting(false);
-      setHoldProgress(0);
-      setIsHolding(false);
+      setMorphState("idle");
     }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await submitTransactionCore();
-  };
-
-  const cancelHold = () => {
-    if (holdRafRef.current) {
-      cancelAnimationFrame(holdRafRef.current);
-      holdRafRef.current = null;
-    }
-    setIsHolding(false);
-    setHoldProgress(0);
-  };
-
-  const startHold = () => {
-    if (isSubmitting || numericAmount <= 0) {
-      if (numericAmount <= 0) {
-        setErrorMsg("Masukkan nominal transaksi lebih dari Rp 0.");
-      }
-      return;
-    }
-    cancelHold();
-    setIsHolding(true);
-    holdStartRef.current = performance.now();
-
-    const tick = (now: number) => {
-      const elapsed = now - holdStartRef.current;
-      const pct = Math.min(100, (elapsed / HOLD_DURATION_MS) * 100);
-      setHoldProgress(pct);
-      if (pct >= 100) {
-        holdRafRef.current = null;
-        setIsHolding(false);
-        if (typeof navigator !== "undefined" && "vibrate" in navigator) {
-          try {
-            navigator.vibrate(35);
-          } catch {}
-        }
-        void submitTransactionCore();
-        return;
-      }
-      holdRafRef.current = requestAnimationFrame(tick);
-    };
-    holdRafRef.current = requestAnimationFrame(tick);
   };
 
   if (celebration) {
@@ -432,6 +384,42 @@ export function JoyTransactionForm({
         </div>
       </div>
 
+      {/* Morphing Simpan Transaksi Button (Right Below Total Belanjaan) */}
+      <div className="flex justify-center">
+        <button
+          type="submit"
+          disabled={morphState !== "idle" || numericAmount <= 0}
+          className={cn(
+            "relative flex items-center justify-center overflow-hidden font-display text-sm font-black text-white shadow-[0_12px_28px_rgba(26,26,34,0.22)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] disabled:opacity-40",
+            morphState === "idle" && "w-full h-14 rounded-full bg-[#1A1A22] hover:bg-[#2A2A35] px-6",
+            morphState === "saving" && "w-14 h-14 rounded-full bg-[#1A1A22]",
+            morphState === "done" && "w-44 h-14 rounded-full bg-[#16A34A] shadow-[0_12px_28px_rgba(22,163,74,0.35)]"
+          )}
+        >
+          {morphState === "idle" && (
+            <span className="flex items-center gap-2">
+              <Sparkles size={16} className="text-[#F6C945]" />
+              <span>Simpan Transaksi</span>
+            </span>
+          )}
+          {morphState === "saving" && (
+            <Loader2 size={22} className="animate-spin text-[#F6C945]" />
+          )}
+          {morphState === "done" && (
+            <span className="flex items-center gap-1.5 animate-in zoom-in-75 duration-200">
+              <Check size={19} strokeWidth={3} />
+              <span>Tersimpan!</span>
+            </span>
+          )}
+        </button>
+      </div>
+
+      {errorMsg && (
+        <p className="rounded-2xl bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-600 text-center">
+          {errorMsg}
+        </p>
+      )}
+
       {/* Grouped Detail Card (Merchant, Tanggal, Hemat Voucher, Dibayar Oleh) */}
       <div className="rounded-[28px] bg-white shadow-[0_8px_26px_rgba(17,24,39,0.05)] border border-black/5 divide-y divide-black/6 overflow-hidden">
         <div className="flex items-center gap-3 px-4 py-3.5">
@@ -514,15 +502,10 @@ export function JoyTransactionForm({
         )}
       </div>
 
-      {/* Clean Uniform Category Grid */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between px-1">
-          <p className="text-xs font-extrabold text-[#6B7280]">Pilih Kategori</p>
-          <span className="text-[11px] font-bold text-[#9CA3AF]">
-            {filteredCategories.find((c) => c.id === activeCategoryId)?.name || ""}
-          </span>
-        </div>
-        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+      {/* Tidy Pill Category Selector */}
+      <div className="rounded-[24px] bg-white p-4 shadow-[0_6px_20px_rgba(17,24,39,0.04)] border border-black/5 space-y-2.5">
+        <p className="text-xs font-extrabold text-[#6B7280]">Kategori</p>
+        <div className="flex flex-wrap gap-2">
           {filteredCategories.map((c) => {
             const selected = activeCategoryId === c.id;
             return (
@@ -531,82 +514,17 @@ export function JoyTransactionForm({
                 type="button"
                 onClick={() => setCategoryId(c.id)}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-1.5 rounded-2xl px-2 py-3 text-center transition active:scale-95 border",
+                  "rounded-full px-3.5 py-2 text-xs font-extrabold transition active:scale-95",
                   selected
-                    ? "bg-[#1A1A22] text-white border-[#1A1A22] shadow-[0_8px_20px_rgba(26,26,34,0.18)]"
-                    : "bg-white text-[#374151] border-black/6 hover:bg-[#F7F5F2]"
+                    ? "bg-[#1A1A22] text-white shadow-xs"
+                    : "bg-[#F7F5F2] text-[#374151] hover:bg-[#ECE8E4]"
                 )}
               >
-                <span
-                  className={cn(
-                    "flex h-9 w-9 items-center justify-center rounded-xl",
-                    selected ? "bg-white/15 text-[#F6C945]" : "bg-[#F7F5F2] text-[#29222E]"
-                  )}
-                >
-                  <CategoryIcon iconName={c.icon || "Tag"} size="sm" />
-                </span>
-                <span className="w-full truncate text-[11px] font-extrabold leading-tight">
-                  {c.name}
-                </span>
+                {c.name}
               </button>
             );
           })}
         </div>
-      </div>
-
-      {errorMsg && (
-        <p className="rounded-2xl bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-600 text-center">
-          {errorMsg}
-        </p>
-      )}
-
-      {/* Interactive Hold-to-Save Button (Press & Hold until Full) */}
-      <div className="space-y-1.5 pt-1">
-        <button
-          type="button"
-          disabled={isSubmitting || numericAmount <= 0}
-          onPointerDown={(e) => {
-            e.preventDefault();
-            startHold();
-          }}
-          onPointerUp={cancelHold}
-          onPointerLeave={cancelHold}
-          onPointerCancel={cancelHold}
-          onContextMenu={(e) => e.preventDefault()}
-          className={cn(
-            "relative w-full overflow-hidden rounded-full bg-[#1A1A22] h-14 px-6 text-white shadow-[0_12px_28px_rgba(26,26,34,0.28)] select-none touch-none transition-transform disabled:opacity-40",
-            isHolding && "scale-[0.985]"
-          )}
-        >
-          {/* Animated Emerald Fill Progress Bar */}
-          <div
-            className="pointer-events-none absolute inset-y-0 left-0 bg-gradient-to-r from-[#16A34A] via-[#22C55E] to-[#10B981] transition-[width] duration-75 ease-linear"
-            style={{ width: `${holdProgress}%` }}
-          />
-
-          <div className="relative z-10 flex items-center justify-between w-full">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-[#F6C945]">
-              {holdProgress >= 95 ? (
-                <Check size={18} strokeWidth={3} className="text-white" />
-              ) : (
-                <Sparkles size={16} />
-              )}
-            </span>
-            <span className="font-display text-sm font-black tracking-wide">
-              {isSubmitting
-                ? "Menyimpan..."
-                : isHolding
-                ? `Tahan terus... ${Math.round(holdProgress)}%`
-                : "Tahan untuk Simpan"}
-            </span>
-            <span className="w-9 text-right text-[11px] font-black text-white/75 tabular-nums">
-              {isHolding ? `${Math.round(holdProgress)}%` : "HOLD"}
-            </span>
-          </div>
-        </button>
-        <p className="text-center text-[11px] font-semibold text-[#9CA3AF]">
-          Tekan &amp; tahan tombol sampai penuh untuk menyimpan transaksi
-        </p>
       </div>
 
       <ReceiptScannerModal

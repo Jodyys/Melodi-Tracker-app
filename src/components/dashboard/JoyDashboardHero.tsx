@@ -8,14 +8,16 @@ import {
   Eye,
   EyeOff,
   Flame,
-  LayoutGrid,
   PieChart,
-  PiggyBank,
-  Plus,
-  Target,
   Wallet,
   X,
 } from "lucide-react";
+import {
+  JoyActionBudgetIcon,
+  JoyActionCatatIcon,
+  JoyActionCatatanIcon,
+  JoyActionNabungIcon,
+} from "@/components/ui/JoyIcons";
 
 interface JoyDashboardHeroProps {
   userName: string;
@@ -39,6 +41,17 @@ function getLast5DaysLabels(): string[] {
     labels.push(DAY_SHORT_ID[d.getDay()]);
   }
   return labels;
+}
+
+/**
+ * Checks whether a Monday-based weekday index (0=Sen .. 6=Min) falls inside
+ * the active streak window ending today, keeping Beranda & Detail 100% synced.
+ */
+function isWeekdayChecked(monBasedIdx: number, streakDays: number): boolean {
+  if (streakDays <= 0) return false;
+  const todayMonIdx = (new Date().getDay() + 6) % 7; // 0=Sen .. 6=Min
+  const daysAgo = todayMonIdx - monBasedIdx;
+  return daysAgo >= 0 && daysAgo < Math.min(streakDays, 7);
 }
 
 export function JoyDashboardHero({
@@ -125,14 +138,14 @@ export function JoyDashboardHero({
         />
       </div>
 
-      {/* 4 COLORFUL APP-ICON QUICK ACTIONS */}
+      {/* 4 BESPOKE GLOSSY APP-ICON QUICK ACTIONS */}
       <div className="grid grid-cols-4 gap-3 pt-1">
         <Link
           href="/transactions/new"
           className="group flex flex-col items-center gap-1.5"
         >
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-white shadow-[0_8px_18px_rgba(34,197,94,0.28)] transition group-hover:scale-105 active:scale-95">
-            <Plus size={24} strokeWidth={2.8} />
+          <div className="transition group-hover:scale-105 active:scale-95 drop-shadow-[0_8px_16px_rgba(16,185,129,0.28)]">
+            <JoyActionCatatIcon className="h-14 w-14" />
           </div>
           <span className="text-xs font-bold text-[#1A1A22]">
             {language === "en" ? "Log" : "Catat"}
@@ -143,8 +156,8 @@ export function JoyDashboardHero({
           href="/budget"
           className="group flex flex-col items-center gap-1.5"
         >
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7C5CFA] to-[#5B3CE6] text-white shadow-[0_8px_18px_rgba(124,92,250,0.28)] transition group-hover:scale-105 active:scale-95">
-            <Target size={22} strokeWidth={2.2} />
+          <div className="transition group-hover:scale-105 active:scale-95 drop-shadow-[0_8px_16px_rgba(124,58,237,0.28)]">
+            <JoyActionBudgetIcon className="h-14 w-14" />
           </div>
           <span className="text-xs font-bold text-[#1A1A22]">
             {language === "en" ? "Budget" : "Budget"}
@@ -155,8 +168,8 @@ export function JoyDashboardHero({
           href="/savings"
           className="group flex flex-col items-center gap-1.5"
         >
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#D97757] to-[#B45336] text-white shadow-[0_8px_18px_rgba(180,83,54,0.25)] transition group-hover:scale-105 active:scale-95">
-            <PiggyBank size={22} strokeWidth={2.2} />
+          <div className="transition group-hover:scale-105 active:scale-95 drop-shadow-[0_8px_16px_rgba(234,88,12,0.28)]">
+            <JoyActionNabungIcon className="h-14 w-14" />
           </div>
           <span className="text-xs font-bold text-[#1A1A22]">
             {language === "en" ? "Save" : "Nabung"}
@@ -167,8 +180,8 @@ export function JoyDashboardHero({
           href="/notes"
           className="group flex flex-col items-center gap-1.5"
         >
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-[#1A1A22] shadow-[0_8px_20px_rgba(17,24,39,0.06)] border border-black/5 transition group-hover:scale-105 active:scale-95">
-            <LayoutGrid size={22} strokeWidth={2.2} />
+          <div className="transition group-hover:scale-105 active:scale-95 drop-shadow-[0_8px_16px_rgba(2,132,199,0.24)]">
+            <JoyActionCatatanIcon className="h-14 w-14" />
           </div>
           <span className="text-xs font-bold text-[#1A1A22]">
             {language === "en" ? "Notes" : "Catatan"}
@@ -320,7 +333,7 @@ export function JoyDashboardHero({
 
                 <div className="grid grid-cols-7 gap-1.5 rounded-2xl bg-white p-3 border border-black/5 shadow-xs">
                   {FULL_WEEK_LABELS.map((day, idx) => {
-                    const checked = idx < Math.min(streakDays, 7);
+                    const checked = isWeekdayChecked(idx, streakDays);
                     return (
                       <div key={day} className="flex flex-col items-center gap-1.5">
                         <span className="text-[10px] font-bold text-[#6E6370]">
