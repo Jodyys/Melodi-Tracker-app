@@ -159,7 +159,7 @@ export function getCapyVariantForName(name?: string): CapyMiniVariant {
   const clean = name.trim().toLowerCase();
   for (let i = 0; i < clean.length; i++) {
     hash = (hash << 5) - hash + clean.charCodeAt(i);
-    hash |= 0;
+    hash = Math.trunc(hash);
   }
   const idx = Math.abs(hash) % CAPY_MINI_VARIANTS.length;
   return CAPY_MINI_VARIANTS[idx];

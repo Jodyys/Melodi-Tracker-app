@@ -287,9 +287,9 @@ export function CategoryManagerModal({
 
                 {/* Name Input */}
                 <div>
-                  <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1">
+                  <p className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1">
                     Nama Kategori
-                  </label>
+                  </p>
                   <input
                     type="text"
                     required
@@ -348,9 +348,9 @@ export function CategoryManagerModal({
 
                 {/* Background Color Palette */}
                 <div>
-                  <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
+                  <p className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
                     Warna Latar Badge
-                  </label>
+                  </p>
                   <div className="flex flex-wrap gap-2">
                     {COLOR_PALETTE.map((hex) => (
                       <button

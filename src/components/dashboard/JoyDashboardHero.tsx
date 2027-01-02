@@ -160,7 +160,7 @@ export function JoyDashboardHero({
             <JoyActionBudgetIcon className="h-14 w-14" />
           </div>
           <span className="text-xs font-bold text-[#1A1A22]">
-            {language === "en" ? "Budget" : "Budget"}
+            Budget
           </span>
         </Link>
 
@@ -277,10 +277,12 @@ export function JoyDashboardHero({
       {/* INTERACTIVE WEEKLY STREAK DETAIL MODAL */}
       {isStreakOpen && (
         <div
+          role="presentation"
           className="fixed inset-0 z-[95] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
           onClick={() => setIsStreakOpen(false)}
         >
           <div
+            role="presentation"
             className="relative w-full max-w-sm overflow-hidden rounded-[28px] bg-[#F7F5F2] shadow-2xl border border-black/5"
             onClick={(e) => e.stopPropagation()}
           >

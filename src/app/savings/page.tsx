@@ -779,9 +779,9 @@ export default function SavingsGoalsPage() {
 
                   <form onSubmit={handleCreateGoal} className="space-y-4">
                     <div>
-                      <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
+                      <p className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
                         Nama Impian
-                      </label>
+                      </p>
                       <input
                         type="text"
                         required
@@ -794,9 +794,9 @@ export default function SavingsGoalsPage() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
+                        <p className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
                           Target Nominal (IDR)
-                        </label>
+                        </p>
                         <div className="flex items-center rounded-2xl border-2 border-d2-dark bg-white px-3 py-2.5">
                           <span className="text-xs font-black mr-1.5">Rp</span>
                           <input
@@ -817,9 +817,9 @@ export default function SavingsGoalsPage() {
                       </div>
 
                       <div>
-                        <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
+                        <p className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
                           Saldo Awal (IDR)
-                        </label>
+                        </p>
                         <div className="flex items-center rounded-2xl border-2 border-d2-dark bg-white px-3 py-2.5">
                           <span className="text-xs font-black mr-1.5">Rp</span>
                           <input
@@ -840,9 +840,9 @@ export default function SavingsGoalsPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
+                      <p className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
                         Target Tanggal (Opsional)
-                      </label>
+                      </p>
                       <div className="flex items-center rounded-2xl border-2 border-d2-dark bg-white px-3.5 py-2.5 shadow-neo-sm">
                         <Calendar
                           size={16}
@@ -858,9 +858,9 @@ export default function SavingsGoalsPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
+                      <p className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
                         Catatan / Motivasi (Opsional)
-                      </label>
+                      </p>
                       <input
                         type="text"
                         placeholder="Contoh: Nabung Rp1.500.000/bulan berdua!"
@@ -915,7 +915,7 @@ export default function SavingsGoalsPage() {
                   <input
                     type="text"
                     inputMode="numeric"
-                    autoFocus
+                    
                     required
                     placeholder="500.000"
                     value={contributionDisplay}
@@ -1013,9 +1013,9 @@ export default function SavingsGoalsPage() {
 
               <form onSubmit={handleSaveEditGoal} className="space-y-3">
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+                  <p className="block text-[11px] font-black uppercase text-d2-muted mb-1">
                     Nama Impian
-                  </label>
+                  </p>
                   <input
                     type="text"
                     required
@@ -1027,9 +1027,9 @@ export default function SavingsGoalsPage() {
 
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+                    <p className="block text-[11px] font-black uppercase text-d2-muted mb-1">
                       Target (IDR)
-                    </label>
+                    </p>
                     <div className="flex items-center rounded-xl border-2 border-d2-dark bg-white px-2.5 py-2">
                       <span className="text-xs font-black mr-1">Rp</span>
                       <input
@@ -1049,9 +1049,9 @@ export default function SavingsGoalsPage() {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+                    <p className="block text-[11px] font-black uppercase text-d2-muted mb-1">
                       Terkumpul (IDR)
-                    </label>
+                    </p>
                     <div className="flex items-center rounded-xl border-2 border-d2-dark bg-white px-2.5 py-2">
                       <span className="text-xs font-black mr-1">Rp</span>
                       <input
@@ -1071,9 +1071,9 @@ export default function SavingsGoalsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+                  <p className="block text-[11px] font-black uppercase text-d2-muted mb-1">
                     Target Tanggal
-                  </label>
+                  </p>
                   <input
                     type="date"
                     value={editTargetDate}
@@ -1083,9 +1083,9 @@ export default function SavingsGoalsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+                  <p className="block text-[11px] font-black uppercase text-d2-muted mb-1">
                     Pilih Ikon &amp; Warna
-                  </label>
+                  </p>
                   <div className="flex flex-wrap gap-1.5 mb-2">
                     {DREAM_ICON_OPTIONS.map((ic) => (
                       <button
@@ -1118,9 +1118,9 @@ export default function SavingsGoalsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+                  <p className="block text-[11px] font-black uppercase text-d2-muted mb-1">
                     Catatan (Opsional)
-                  </label>
+                  </p>
                   <input
                     type="text"
                     value={editNotes}
@@ -1173,9 +1173,9 @@ export default function SavingsGoalsPage() {
 
               <form onSubmit={handleAddCustomCategory} className="space-y-3">
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+                  <p className="block text-[11px] font-black uppercase text-d2-muted mb-1">
                     Nama Kategori
-                  </label>
+                  </p>
                   <input
                     type="text"
                     required
@@ -1187,9 +1187,9 @@ export default function SavingsGoalsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+                  <p className="block text-[11px] font-black uppercase text-d2-muted mb-1">
                     Estimasi Target (Opsional)
-                  </label>
+                  </p>
                   <div className="flex items-center rounded-xl border-2 border-d2-dark bg-white px-2.5 py-2">
                     <span className="text-xs font-black mr-1">Rp</span>
                     <input
@@ -1209,9 +1209,9 @@ export default function SavingsGoalsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+                  <p className="block text-[11px] font-black uppercase text-d2-muted mb-1">
                     Ikon Capybara
-                  </label>
+                  </p>
                   <div className="flex flex-wrap gap-1.5 mb-2">
                     {DREAM_ICON_OPTIONS.map((ic) => (
                       <button

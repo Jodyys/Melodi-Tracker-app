@@ -149,7 +149,7 @@ export function subscribeToCoupleWorkspaceRealtime(
       });
 
     return () => {
-      supabase.removeChannel(channel);
+      void supabase.removeChannel(channel);
     };
   }
 

@@ -254,9 +254,9 @@ function InvitePageContent() {
                 className="mt-5 space-y-4"
               >
                 <div>
-                  <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
+                  <p className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
                     Nama Ruang Pasangan
-                  </label>
+                  </p>
                   <input
                     type="text"
                     placeholder="Contoh: Tabungan Masa Depan Nadia & Reza ✨"
@@ -271,9 +271,9 @@ function InvitePageContent() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
+                  <p className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
                     Tanggal Jadian / Anniversary (Opsional)
-                  </label>
+                  </p>
                   <div className="flex items-center rounded-2xl border-2 border-d2-dark bg-white px-3.5 py-3 shadow-neo-sm">
                     <Calendar
                       size={17}
@@ -316,9 +316,9 @@ function InvitePageContent() {
                 className="mt-5 space-y-4"
               >
                 <div>
-                  <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
+                  <p className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
                     Kode Undangan
-                  </label>
+                  </p>
                   <input
                     type="text"
                     placeholder="Contoh: D2-8K4P9X"
@@ -620,9 +620,9 @@ function InvitePageContent() {
                     className="mt-5 space-y-4"
                   >
                     <div>
-                      <label className="block text-xs font-black uppercase tracking-wider text-d2-dark mb-1.5">
+                      <p className="block text-xs font-black uppercase tracking-wider text-d2-dark mb-1.5">
                         Email Pasangan (Catatan Opsional)
-                      </label>
+                      </p>
                       <input
                         type="email"
                         value={inviteEmail}
@@ -633,9 +633,9 @@ function InvitePageContent() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-black uppercase tracking-wider text-d2-dark mb-1.5">
+                      <p className="block text-xs font-black uppercase tracking-wider text-d2-dark mb-1.5">
                         Masa Berlaku Kode
-                      </label>
+                      </p>
                       <select
                         value={expiresInDays}
                         onChange={(e) =>

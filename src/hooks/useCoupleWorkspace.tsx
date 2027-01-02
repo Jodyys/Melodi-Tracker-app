@@ -309,14 +309,14 @@ export function CoupleWorkspaceProvider({
   }, []);
 
   useEffect(() => {
-    loadData(false);
+    void loadData(false);
 
     const supabase = getSupabaseBrowserClient();
     if (supabase) {
       const {
         data: { subscription },
       } = supabase.auth.onAuthStateChange(() => {
-        loadData(true);
+        void loadData(true);
       });
       return () => {
         subscription.unsubscribe();
@@ -335,7 +335,7 @@ export function CoupleWorkspaceProvider({
       couple.id,
       (eventInfo) => {
         setLastRealtimeEvent(eventInfo);
-        loadData(true);
+        void loadData(true);
       },
       (status) => {
         setRealtimeStatus(status);

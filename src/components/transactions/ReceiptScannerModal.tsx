@@ -259,7 +259,7 @@ export function ReceiptScannerModal({
   };
 
   const handleApply = async () => {
-    const finalAmount = parseInt(manualAmount.replace(/\D/g, ""), 10) || 0;
+    const finalAmount = Number.parseInt(manualAmount.replace(/\D/g, ""), 10) || 0;
     if (finalAmount <= 0) {
       setErrorMsg(
         language === "en"
@@ -385,7 +385,7 @@ export function ReceiptScannerModal({
           className="hidden"
           onChange={(e) => {
             const file = e.target.files?.[0];
-            if (file) handleImageSelect(file);
+            if (file) void handleImageSelect(file);
             // Reset input so re-selecting same file works
             e.target.value = "";
           }}
@@ -399,7 +399,7 @@ export function ReceiptScannerModal({
           className="hidden"
           onChange={(e) => {
             const file = e.target.files?.[0];
-            if (file) handleImageSelect(file);
+            if (file) void handleImageSelect(file);
             // Reset input so re-selecting same file works
             e.target.value = "";
           }}
@@ -615,9 +615,9 @@ export function ReceiptScannerModal({
             {/* Grouped Detail Card (Merchant, Tanggal, Catatan) */}
             <div className="rounded-2xl border border-black/10 bg-[#FAFAFC] divide-y divide-black/6">
               <div className="px-3.5 py-2.5">
-                <label className="text-[10px] font-bold text-[#6B7280] block">
+                <p className="text-[10px] font-bold text-[#6B7280] block">
                   Merchant / Catatan
-                </label>
+                </p>
                 <input
                   type="text"
                   value={manualDescription}
@@ -637,9 +637,9 @@ export function ReceiptScannerModal({
 
             {/* Category Pill Selector */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-extrabold text-[#6B7280] block">
+              <p className="text-[11px] font-extrabold text-[#6B7280] block">
                 Kategori
-              </label>
+              </p>
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
                 {categories.map((c) => {
                   const selected = manualCategoryId === c.id;

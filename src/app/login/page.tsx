@@ -140,9 +140,9 @@ function LoginContent() {
               aria-hidden="true"
             />
             <div>
-              <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
+              <p className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
                 Alamat Email
-              </label>
+              </p>
               <div className="flex items-center rounded-2xl border-2 border-d2-dark bg-white px-3.5 py-3 shadow-neo-sm">
                 <Mail size={17} className="text-d2-muted mr-2.5 shrink-0" />
                 <input
@@ -159,9 +159,9 @@ function LoginContent() {
             </div>
 
             <div>
-              <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
+              <p className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
                 Password
-              </label>
+              </p>
               <div className="flex items-center rounded-2xl border-2 border-d2-dark bg-white px-3.5 py-3 shadow-neo-sm">
                 <KeyRound size={17} className="text-d2-muted mr-2.5 shrink-0" />
                 <input

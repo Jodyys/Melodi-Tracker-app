@@ -536,9 +536,9 @@ export default function BudgetPage() {
 
                   <form id="budget-form" onSubmit={handleSaveBudget} className="mt-5 space-y-4">
                     <div>
-                      <label className="block text-xs font-black uppercase tracking-wider text-d2-dark mb-1.5">
+                      <p className="block text-xs font-black uppercase tracking-wider text-d2-dark mb-1.5">
                         Cakupan Budget
-                      </label>
+                      </p>
                       <select
                         value={selectedCategoryId}
                         onChange={(e) => setSelectedCategoryId(e.target.value)}
@@ -556,9 +556,9 @@ export default function BudgetPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-black uppercase tracking-wider text-d2-dark mb-1.5">
+                      <p className="block text-xs font-black uppercase tracking-wider text-d2-dark mb-1.5">
                         Batas Nominal (IDR)
-                      </label>
+                      </p>
                       <div className="flex items-center rounded-2xl border-2 border-d2-dark bg-white px-4 py-3 shadow-neo-sm">
                         <span className="font-display text-base font-black text-d2-dark mr-2">
                           Rp

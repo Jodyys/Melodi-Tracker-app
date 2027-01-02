@@ -59,7 +59,7 @@ function normalizeIndonesianSpokenNumbers(raw: string): string {
 
 function parseAmountToken(numStr: string, unit?: string): number {
   const normalized = numStr.replace(/\./g, "").replace(",", ".");
-  const base = parseFloat(normalized);
+  const base = Number.parseFloat(normalized);
   if (Number.isNaN(base) || base <= 0) return 0;
   const u = (unit || "").toLowerCase();
   if (u === "jt" || u === "juta") return Math.round(base * 1_000_000);
@@ -300,10 +300,12 @@ export function VoiceTransactionModal({
 
   return (
     <div
+      role="presentation"
       onClick={onClose}
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4"
     >
       <div
+        role="presentation"
         onClick={(e) => e.stopPropagation()}
         className="w-full sm:max-w-md rounded-t-[32px] sm:rounded-[32px] bg-white p-5 sm:p-6 shadow-2xl space-y-4 animate-in slide-in-from-bottom-4"
       >

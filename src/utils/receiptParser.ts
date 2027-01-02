@@ -21,7 +21,9 @@ function cleanRecipientName(raw: string): string {
   let cleaned = cutIdx !== -1 ? raw.slice(0, cutIdx) : raw;
 
   // Clean trailing punctuation, colons, slashes, dashes
-  cleaned = cleaned.replace(/[:\-_\/.,|]+$/, "").trim();
+  let endIdx = cleaned.length;
+  while (endIdx > 0 && ":-_/.,|".includes(cleaned[endIdx - 1])) endIdx--;
+  cleaned = cleaned.slice(0, endIdx).trim();
 
   // If text is ALL CAPS, convert to nice readable Title Case (e.g. PENITIPAN MOTOR SI ABAH -> Penitipan Motor Si Abah)
   if (cleaned.length > 3 && cleaned === cleaned.toUpperCase()) {
@@ -40,7 +42,7 @@ function cleanAmountString(str: string): number {
   s = s.replace(/(?<=\d)[oO]|[oO](?=\d)/g, "0");
   // Keep only digits
   const numOnly = s.replace(/\D/g, "");
-  return parseInt(numOnly, 10) || 0;
+  return Number.parseInt(numOnly, 10) || 0;
 }
 
 /**
@@ -164,7 +166,7 @@ export function parseReceiptText(
   const generalAmountIndicatorRegex = /\b(total|nominal|jumlah|harga|sebesar|transfer|bayar|pembayaran|kirim|qris|subtotal|belanja)\b/i;
 
   // Tolerate OCR quirks: "Rp 20.000", "Rp:20.000", "R p 20.000", "Rp20.00O", "Rp20.000,-", "-Rp20.000"
-  const rpRegex = /(?:[rfb]?\s*p\.?|idr|kd|rd|pp)\s*[:.]?\s*([0-9oO]{1,3}(?:[.,\s][0-9oO]{3})*(?:[.,]00)?|[0-9oO]{4,})(?:,-)?/gi;
+  const rpRegex = /(?:[rfb]? ?p\.?|idr|kd|rd|pp) ?[:.]? ?([0-9oO]{1,3}(?:[., ][0-9oO]{3}){1,4}(?:[.,]00)?|[0-9oO]{4,12})(?:,-)?/gi;
   const plainDottedNumberRegex = /\b([1-9][0-9]{0,2}(?:[.,][0-9oO]{3})+(?:[.,]00)?)\b/g;
   const spacedThousandRegex = /\b([1-9][0-9]{0,2}\s[0-9oO]{3}(?:\s[0-9oO]{3})*)\b/g;
 
@@ -239,7 +241,7 @@ export function parseReceiptText(
 
   // Fallback 1: Multi-line keyword + amount regex
   if (candidates.length === 0) {
-    const multiLineRegex = /(?:total|nominal|jumlah|bayar|sebesar|qris|ovo|gopay|dana)[\s\S]{0,40}?(?:r\s*p\.?|idr)?\s*[:.]?\s*([0-9oO]{1,3}(?:[.,\s][0-9oO]{3})+(?:[.,]00)?|[0-9oO]{4,})/i;
+    const multiLineRegex = /(?:total|nominal|jumlah|bayar|sebesar|qris|ovo|gopay|dana)[\s\S]{0,40}?(?:r ?p\.?|idr)? ?[:.]? ?([0-9oO]{1,3}(?:[., ][0-9oO]{3}){1,4}(?:[.,]00)?|[0-9oO]{4,12})/i;
     const multiMatch = text.match(multiLineRegex);
     if (multiMatch && multiMatch[1]) {
       const val = cleanAmountString(multiMatch[1]);

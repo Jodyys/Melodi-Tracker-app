@@ -154,7 +154,7 @@ export function WidgetPhotoSettingsCard() {
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
     let cancelled = false;
-    (async () => {
+    void (async () => {
       try {
         const { data: authData } = await supabase.auth.getUser();
         const userId = authData.user?.id;

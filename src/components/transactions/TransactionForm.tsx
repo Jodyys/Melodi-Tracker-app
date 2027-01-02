@@ -56,11 +56,11 @@ function parseSmartQuickText(rawText: string, categories: Category[]) {
   let cleanedDesc = text;
 
   const unitRegex =
-    /(?:rp\.?\s*)?(\d+(?:[.,]\d+)?)\s*(jt|juta|rb|ribu|k)\b/i;
+    /(?:rp\.? ?)?(\d{1,12}(?:[.,]\d{1,4})?) ?(jt|juta|rb|ribu|k)\b/i;
   const unitMatch = text.match(unitRegex);
 
   if (unitMatch) {
-    const numPart = parseFloat(unitMatch[1].replace(",", "."));
+    const numPart = Number.parseFloat(unitMatch[1].replace(",", "."));
     const unit = unitMatch[2].toLowerCase();
     if (unit === "jt" || unit === "juta") {
       detectedAmount = Math.round(numPart * 1_000_000);
@@ -73,7 +73,7 @@ function parseSmartQuickText(rawText: string, categories: Category[]) {
     const numMatch = text.match(numberRegex);
     if (numMatch) {
       const digits = numMatch[1].replace(/[^\d]/g, "");
-      detectedAmount = parseInt(digits, 10) || 0;
+      detectedAmount = Number.parseInt(digits, 10) || 0;
       cleanedDesc = text.replace(numMatch[0], "").trim();
     }
   }
@@ -166,7 +166,7 @@ function parseSmartQuickText(rawText: string, categories: Category[]) {
     amount: detectedAmount,
     categoryId: matchedCat?.id || "",
     categoryName: matchedCat?.name || "Other",
-    description: cleanedDesc.replace(/^[-–—:,.\s]+|[-–—:,.\s]+$/g, "") || text,
+    description: cleanedDesc.trim().replace(/^[-–—:,. ]+/, "").replace(/[-–—:,. ]+$/, "") || text,
   };
 }
 
@@ -249,7 +249,7 @@ export function TransactionForm({
     }
     setSmartFeedback(
       language === "en"
-        ? `Struk/transfer terbaca: ${data.description} • ${formatIDR(data.amount)}`
+        ? `Receipt/transfer parsed: ${data.description} • ${formatIDR(data.amount)}`
         : `Struk/transfer terbaca: ${data.description} • ${formatIDR(data.amount)}`
     );
   };

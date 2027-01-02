@@ -220,9 +220,9 @@ export default function SettingsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
+                  <p className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
                     Nama Lengkap / Panggilan Sayang
-                  </label>
+                  </p>
                   <input
                     type="text"
                     required
@@ -234,9 +234,9 @@ export default function SettingsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-2">
+                  <p className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-2">
                     Warna Latar Avatar
-                  </label>
+                  </p>
                   <div className="flex flex-wrap gap-2.5">
                     {AVATAR_PALETTE.map((item) => (
                       <button
@@ -256,9 +256,9 @@ export default function SettingsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-2">
+                  <p className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-2">
                     Koleksi Avatar Capybara Spesial
-                  </label>
+                  </p>
                   <div className="grid grid-cols-3 sm:grid-cols-3 gap-3">
                     {CAPY_AVATAR_PRESETS.map((preset) => (
                       <button
@@ -321,9 +321,9 @@ export default function SettingsPage() {
               {couple ? (
                 <form onSubmit={handleSaveCouple} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
+                    <p className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
                       Nama Workspace Pasangan
-                    </label>
+                    </p>
                     <input
                       type="text"
                       required
@@ -335,9 +335,9 @@ export default function SettingsPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
+                    <p className="block text-xs font-black uppercase tracking-wider text-d2-muted mb-1.5">
                       Tanggal Jadian / Anniversary
-                    </label>
+                    </p>
                     <div className="flex items-center rounded-2xl border-2 border-d2-dark bg-white px-3.5 py-3 shadow-neo-sm">
                       <Calendar
                         size={17}

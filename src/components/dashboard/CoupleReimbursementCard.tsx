@@ -95,7 +95,7 @@ ${settlement.debtor.profile?.full_name.split(" ")[0]} ➡️ ${settlement.credit
 Jumlah Talangan: ${formatIDR(settlement.transferAmount)}
 (Kas Bersama: Total ${formatIDR(totalSharedExpenses)}, bagi 2 masing-masing ${formatIDR(settlement.fairSharePerPerson)}) ✨`;
 
-    navigator.clipboard.writeText(text);
+    void navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   };

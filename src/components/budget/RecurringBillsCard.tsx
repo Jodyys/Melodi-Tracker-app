@@ -23,7 +23,7 @@ function normalizeYearMonth(input: string): string {
   const match = trimmed.match(/^(\d{4})-(\d{1,2})/);
   if (match) {
     const year = match[1];
-    const monthNum = Math.min(12, Math.max(1, parseInt(match[2], 10)));
+    const monthNum = Math.min(12, Math.max(1, Number.parseInt(match[2], 10)));
     return `${year}-${String(monthNum).padStart(2, "0")}`;
   }
   const now = new Date();
@@ -110,7 +110,7 @@ export function RecurringBillsCard() {
     const trimmedName = billName.trim().slice(0, 120);
     if (!trimmedName || amt <= 0) return;
 
-    const clampedDay = Math.min(31, Math.max(1, parseInt(dueDay, 10) || 1));
+    const clampedDay = Math.min(31, Math.max(1, Number.parseInt(dueDay, 10) || 1));
     const resolvedCategoryId = categoryId || expenseCategories[0]?.id || "";
     const resolvedPaidBy = paidBy || profile.id;
 
@@ -249,9 +249,9 @@ export function RecurringBillsCard() {
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+              <p className="block text-[11px] font-black uppercase text-d2-muted mb-1">
                 Nama Tagihan
-              </label>
+              </p>
               <input
                 type="text"
                 required
@@ -263,9 +263,9 @@ export function RecurringBillsCard() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+              <p className="block text-[11px] font-black uppercase text-d2-muted mb-1">
                 Nominal (Rp)
-              </label>
+              </p>
               <input
                 type="text"
                 inputMode="numeric"
@@ -283,9 +283,9 @@ export function RecurringBillsCard() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+              <p className="block text-[11px] font-black uppercase text-d2-muted mb-1">
                 Jatuh Tempo (Tgl 1–31)
-              </label>
+              </p>
               <input
                 type="number"
                 min={1}
@@ -297,9 +297,9 @@ export function RecurringBillsCard() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+              <p className="block text-[11px] font-black uppercase text-d2-muted mb-1">
                 Kategori
-              </label>
+              </p>
               <select
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
@@ -314,9 +314,9 @@ export function RecurringBillsCard() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-black uppercase text-d2-muted mb-1">
+              <p className="block text-[11px] font-black uppercase text-d2-muted mb-1">
                 Dibayar Oleh
-              </label>
+              </p>
               <select
                 value={paidBy}
                 onChange={(e) => setPaidBy(e.target.value)}

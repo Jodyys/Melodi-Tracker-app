@@ -29,7 +29,7 @@ export function DesignThemeSettingsCard() {
     {
       id: "creso",
       name: "Melodi Neo",
-      badge: language === "en" ? "Modern" : "Modern",
+      badge: "Modern",
       description:
         language === "en"
           ? "Crisp white pinstripe canvas, electric acid-lime balance card, lilac accents, and floating cobalt-blue pill nav."

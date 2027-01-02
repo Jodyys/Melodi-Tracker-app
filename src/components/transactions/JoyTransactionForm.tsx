@@ -91,8 +91,8 @@ export function JoyTransactionForm({
     categories[0]?.id ||
     "";
 
-  const numericAmount = parseInt(amountRaw.replace(/\D/g, ""), 10) || 0;
-  const numericVoucher = parseInt(voucherRaw.replace(/\D/g, ""), 10) || 0;
+  const numericAmount = Number.parseInt(amountRaw.replace(/\D/g, ""), 10) || 0;
+  const numericVoucher = Number.parseInt(voucherRaw.replace(/\D/g, ""), 10) || 0;
 
   const handleApplyQuickText = (inputStr?: string) => {
     const raw = (inputStr ?? quickText).trim();
@@ -112,7 +112,7 @@ export function JoyTransactionForm({
       /(?:diskon|voucher|hemat|potongan)\s+(?:rp\.?\s*)?(\d+(?:[.,]\d+)?)\s*(jt|juta|rb|ribu|k)?/i
     );
     if (voucherMatch) {
-      const vb = parseFloat(voucherMatch[1].replace(/\./g, "").replace(",", "."));
+      const vb = Number.parseFloat(voucherMatch[1].replace(/\./g, "").replace(",", "."));
       const vu = (voucherMatch[2] || "").toLowerCase();
       detectedVoucher =
         vu === "jt" || vu === "juta"
@@ -128,7 +128,7 @@ export function JoyTransactionForm({
       /(?:rp\.?\s*)?(\d+(?:[.,]\d+)?)\s*(jt|juta|rb|ribu|k)?/i
     );
     if (amtMatch) {
-      const base = parseFloat(amtMatch[1].replace(/\./g, "").replace(",", "."));
+      const base = Number.parseFloat(amtMatch[1].replace(/\./g, "").replace(",", "."));
       const u = (amtMatch[2] || "").toLowerCase();
       detectedAmount =
         u === "jt" || u === "juta"
@@ -370,7 +370,7 @@ export function JoyTransactionForm({
           <input
             type="text"
             inputMode="numeric"
-            autoFocus={!initialOpenScanner}
+            
             value={
               numericAmount > 0 ? numericAmount.toLocaleString("id-ID") : ""
             }
@@ -440,9 +440,9 @@ export function JoyTransactionForm({
         <div className="flex items-center gap-3 px-4 py-3.5">
           <Store size={17} className="text-[#6B7280] shrink-0" />
           <div className="flex-1 min-w-0">
-            <label className="block text-[10px] font-bold text-[#9CA3AF]">
+            <p className="block text-[10px] font-bold text-[#9CA3AF]">
               Merchant / Keterangan
-            </label>
+            </p>
             <input
               type="text"
               value={description}
@@ -470,9 +470,9 @@ export function JoyTransactionForm({
           <div className="flex items-center gap-3 px-4 py-3.5">
             <Tag size={17} className="text-[#00AA13] shrink-0" />
             <div className="flex-1 min-w-0">
-              <label className="block text-[10px] font-bold text-[#9CA3AF]">
+              <p className="block text-[10px] font-bold text-[#9CA3AF]">
                 Hemat Voucher / Diskon (Opsional)
-              </label>
+              </p>
               <div className="flex items-center gap-1">
                 <span className="text-xs font-bold text-[#6B7280]">Rp</span>
                 <input

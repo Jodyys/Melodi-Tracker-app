@@ -173,7 +173,7 @@ export default function PersonalNotesPage() {
     if (!supabase || !userId) return;
     let cancelled = false;
 
-    (async () => {
+    void (async () => {
       setSyncState("syncing");
       const { data, error } = await supabase
         .from("personal_notes")
@@ -558,7 +558,7 @@ export default function PersonalNotesPage() {
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        handleToggleDone(note);
+                        void handleToggleDone(note);
                       }}
                       aria-label={note.done ? "Tandai belum selesai" : "Tandai selesai"}
                       className={cn(
@@ -635,7 +635,7 @@ export default function PersonalNotesPage() {
                       type="button"
                       onClick={() => {
                         const target = notes.find((n) => n.id === editingNoteId);
-                        if (target) handleDelete(target);
+                        if (target) void handleDelete(target);
                       }}
                       className="flex h-9 w-9 items-center justify-center rounded-full text-rose-600 hover:bg-rose-50 transition"
                       aria-label="Hapus catatan"
@@ -662,7 +662,7 @@ export default function PersonalNotesPage() {
                 <input
                   type="text"
                   required
-                  autoFocus
+                  
                   maxLength={200}
                   placeholder="Judul catatan..."
                   value={title}

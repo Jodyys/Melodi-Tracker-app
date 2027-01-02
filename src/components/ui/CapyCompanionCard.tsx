@@ -139,10 +139,11 @@ export function CapyCompanionCard({
     >
       <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-4">
         {/* Animated Capybara Mascot with Tactile Click Interaction */}
-        <div
+        <button
+          type="button"
           onClick={handleNextVariant}
           title="Klik Capy untuk ganti karakter & animasi!"
-          className="group relative flex flex-col items-center justify-center cursor-pointer shrink-0"
+          className="group relative flex flex-col items-center justify-center cursor-pointer shrink-0 bg-transparent border-0 p-0"
         >
           <div
             className={cn(
@@ -160,7 +161,7 @@ export function CapyCompanionCard({
           <span className="mt-1 text-[10px] font-black text-d2-muted group-hover:text-d2-dark transition">
             Klik Capy ✨
           </span>
-        </div>
+        </button>
 
         {/* Content & Quote */}
         <div className="flex-1 min-w-0 text-center sm:text-left">
