@@ -880,11 +880,39 @@ export function TransactionItemCard({
 }: TransactionItemCardProps) {
   const { t } = useLanguage();
   const isIncome = type === "income";
+  const [poppedEmoji, setPoppedEmoji] = React.useState<string | null>(null);
+
+  const handleReactClick = (emoji: string) => {
+    if (!onReact) return;
+    setPoppedEmoji(emoji);
+    onReact(emoji);
+    window.setTimeout(() => {
+      setPoppedEmoji((prev) => (prev === emoji ? null : prev));
+    }, 450);
+  };
 
   const renderReactions = () => {
     if (!onReact) return null;
     return (
-      <div className="flex flex-wrap items-center gap-1">
+      <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-2 py-1 shadow-[0_4px_14px_rgba(17,24,39,0.08)] border border-black/5">
+        <style>{`
+          @keyframes reactionSpringPop {
+            0% { transform: scale(0.85); }
+            45% { transform: scale(1.22); }
+            75% { transform: scale(0.95); }
+            100% { transform: scale(1); }
+          }
+          @keyframes reactionBurstRing {
+            0% { transform: scale(0.5); opacity: 0.9; }
+            100% { transform: scale(1.7); opacity: 0; }
+          }
+          .reaction-spring-pop {
+            animation: reactionSpringPop 0.42s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+          }
+          .reaction-burst-ring {
+            animation: reactionBurstRing 0.42s ease-out forwards;
+          }
+        `}</style>
         {(["❤️", "🙌", "💸", "😂", "👍"] as const).map((emoji) => {
           const reactionUsers = Object.entries(reactions || {})
             .filter(([, val]) => val === emoji)
@@ -893,26 +921,34 @@ export function TransactionItemCard({
           const isMyReaction = currentUserId
             ? reactions?.[currentUserId] === emoji
             : false;
+          const isPopping = poppedEmoji === emoji;
 
           return (
             <button
               key={emoji}
               type="button"
               aria-pressed={isMyReaction}
-              onClick={() => onReact(emoji)}
+              onClick={() => handleReactClick(emoji)}
               title={`Reaksi ${emoji}`}
               className={cn(
-                "inline-flex min-h-10 min-w-10 justify-center sm:min-h-0 sm:min-w-0 items-center gap-0.5 sm:gap-1 rounded-full px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-black transition-transform duration-75 active:scale-90",
+                "relative inline-flex items-center justify-center gap-1 rounded-full px-2 py-1 text-sm leading-none transition-all duration-150 active:scale-[0.85] select-none",
                 isMyReaction
-                  ? "border-2 border-d2-dark bg-d2-butter shadow-neo-sm scale-105"
+                  ? "bg-[#FFF3C4] text-[#1A1A22] font-extrabold"
                   : count > 0
-                  ? "border border-d2-dark bg-white shadow-neo-sm"
-                  : "border border-d2-dark/20 bg-d2-cream/70 text-d2-muted hover:border-d2-dark hover:text-d2-dark"
+                  ? "bg-[#F7F5F2] text-[#1A1A22] font-bold hover:bg-[#EFECE8]"
+                  : "bg-transparent text-[#6B7280] hover:bg-black/5",
+                isPopping && "reaction-spring-pop"
               )}
             >
-              <span>{emoji}</span>
+              {isPopping && (
+                <span
+                  aria-hidden="true"
+                  className="reaction-burst-ring pointer-events-none absolute inset-0 rounded-full border-2 border-[#F6C945]"
+                />
+              )}
+              <span className="text-[15px] leading-none">{emoji}</span>
               {count > 0 && (
-                <span className="text-[10px] font-black text-d2-dark">
+                <span className="text-[10px] font-black text-[#1A1A22] tabular-nums">
                   {count}
                 </span>
               )}
@@ -923,8 +959,54 @@ export function TransactionItemCard({
     );
   };
 
-  const renderActionButtons = (sizeClass = "h-9 w-9", iconSize = 15) => {
+  const renderActionButtons = (minimal = false, sizeClass = "h-8 w-8", iconSize = 15) => {
     if (!onEdit && !onToggleHidden && !onDelete) return null;
+    if (minimal) {
+      return (
+        <div className="flex items-center gap-0.5 shrink-0">
+          {onToggleHidden && (
+            <button
+              type="button"
+              onClick={onToggleHidden}
+              aria-label={scope === "personal" ? "Tampilkan ke pasangan" : "Sembunyikan dari pasangan"}
+              title={scope === "personal" ? "Tampilkan ke pasangan" : "Sembunyikan dari pasangan"}
+              className={cn(
+                "flex h-8 w-8 items-center justify-center rounded-full transition active:scale-90",
+                scope === "personal"
+                  ? "bg-[#EDE9FE] text-[#6D28D9]"
+                  : "text-[#6B7280] hover:bg-black/5 hover:text-[#1A1A22]"
+              )}
+            >
+              {scope === "personal" ? <Eye size={15} /> : <EyeOff size={15} />}
+            </button>
+          )}
+          {onEdit && (
+            <button
+              type="button"
+              onClick={onEdit}
+              aria-label="Edit transaksi"
+              title="Edit transaksi"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-[#6B7280] hover:bg-black/5 hover:text-[#1A1A22] transition active:scale-90"
+            >
+              <Edit3 size={15} />
+            </button>
+          )}
+          {onDelete && (
+            <button
+              type="button"
+              onClick={() => onDelete(id)}
+              disabled={isDeleting}
+              aria-label="Hapus transaksi"
+              title="Hapus transaksi"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-[#6B7280] hover:bg-rose-50 hover:text-rose-600 transition active:scale-90 disabled:opacity-40"
+            >
+              <Trash2 size={15} />
+            </button>
+          )}
+        </div>
+      );
+    }
+
     return (
       <div className="flex items-center gap-1.5 shrink-0">
         {onToggleHidden && (
@@ -934,8 +1016,10 @@ export function TransactionItemCard({
             aria-label={scope === "personal" ? "Tampilkan ke pasangan" : "Sembunyikan dari pasangan"}
             title={scope === "personal" ? "Tampilkan ke pasangan" : "Sembunyikan dari pasangan"}
             className={cn(
-              "flex items-center justify-center rounded-xl border-2 border-d2-dark text-d2-dark shadow-neo-sm transition-transform duration-75 hover:-translate-y-0.5 active:translate-y-[1px] active:scale-95 active:shadow-none",
-              scope === "personal" ? "bg-d2-lavender" : "bg-white",
+              "flex items-center justify-center rounded-full transition active:scale-90",
+              scope === "personal"
+                ? "bg-[#EDE9FE] text-[#6D28D9]"
+                : "text-[#6B7280] hover:bg-black/5 hover:text-[#1A1A22]",
               sizeClass
             )}
           >
@@ -948,7 +1032,7 @@ export function TransactionItemCard({
             onClick={onEdit}
             title="Edit transaksi"
             className={cn(
-              "flex items-center justify-center rounded-xl border-2 border-d2-dark bg-d2-butter text-d2-dark shadow-neo-sm transition-transform duration-75 hover:-translate-y-0.5 active:translate-y-[1px] active:scale-95 active:shadow-none",
+              "flex items-center justify-center rounded-full text-[#6B7280] hover:bg-black/5 hover:text-[#1A1A22] transition active:scale-90",
               sizeClass
             )}
           >
@@ -962,7 +1046,7 @@ export function TransactionItemCard({
             disabled={isDeleting}
             title="Hapus transaksi"
             className={cn(
-              "flex items-center justify-center rounded-xl border-2 border-d2-dark bg-d2-coral-card text-d2-dark shadow-neo-sm transition-transform duration-75 hover:-translate-y-0.5 active:translate-y-[1px] active:scale-95 active:shadow-none disabled:opacity-50",
+              "flex items-center justify-center rounded-full text-[#6B7280] hover:bg-rose-50 hover:text-rose-600 transition active:scale-90 disabled:opacity-40",
               sizeClass
             )}
           >
@@ -1005,13 +1089,24 @@ export function TransactionItemCard({
           </p>
         </div>
         <p className={cn("font-display text-sm font-extrabold tabular-nums whitespace-nowrap", isIncome ? "text-emerald-700" : "text-d2-dark")}>{amountFormatted}</p>
-        <ChevronDown aria-hidden="true" size={16} className="mt-1 text-d2-muted group-open:rotate-180" />
+        <ChevronDown aria-hidden="true" size={16} className="mt-1 text-d2-muted transition-transform duration-200 group-open:rotate-180" />
       </summary>
-      <div className="mb-3 space-y-2 rounded-xl bg-d2-cream px-3 py-2 text-xs leading-relaxed text-d2-dark [overflow-wrap:anywhere]">
-        <p>{isIncome ? t.diterimaOleh : t.dibayarOleh} {paidByName} · {t.dicatatOleh} {createdByName}</p>
-        {walletName && <p>{walletName}</p>}
-        {renderReactions()}
-        {renderActionButtons("h-11 w-11")}
+
+      {/* Clean, Flat, Breathable Expanded Area (No Heavy Cream Wrapper Box) */}
+      <div className="pb-3 pt-1.5 pl-10 pr-0.5 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0 text-[11px] font-semibold text-[#6B7280] leading-snug [overflow-wrap:anywhere]">
+            <p>
+              {isIncome ? t.diterimaOleh : t.dibayarOleh} <span className="font-bold text-[#1A1A22]">{paidByName}</span> · {t.dicatatOleh} <span className="font-bold text-[#1A1A22]">{createdByName}</span>
+            </p>
+            {walletName && (
+              <p className="mt-0.5 text-[10px] font-bold text-[#9CA3AF]">{walletName}</p>
+            )}
+          </div>
+          {renderActionButtons(true)}
+        </div>
+
+        <div className="pt-0.5">{renderReactions()}</div>
       </div>
     </details>
   );
@@ -1044,7 +1139,7 @@ export function TransactionItemCard({
             </div>
           </div>
 
-          {renderActionButtons("h-8 w-8", 14)}
+          {renderActionButtons(false, "h-8 w-8", 14)}
         </div>
 
         {/* Middle Row: Full-width Date & Attribution */}

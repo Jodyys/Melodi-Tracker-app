@@ -11,6 +11,13 @@ import { cn } from "@/utils/cn";
 interface VoiceTransactionModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onApplyParsedData?: (data: {
+    amount: number;
+    voucherSaved: number;
+    type: "income" | "expense";
+    description: string;
+    categoryId?: string;
+  }) => void;
 }
 
 interface ParsedVoiceTx {
@@ -18,6 +25,36 @@ interface ParsedVoiceTx {
   voucherSaved: number;
   type: "income" | "expense";
   description: string;
+}
+
+function normalizeIndonesianSpokenNumbers(raw: string): string {
+  let s = raw.toLowerCase();
+  const slangMap: Array<[RegExp, string]> = [
+    [/\bsetengah\s+juta\b/g, "500000"],
+    [/\bsejuta\b/g, "1000000"],
+    [/\bseratus\s+ribu\b/g, "100000"],
+    [/\blima\s+puluh\s+ribu\b/g, "50000"],
+    [/\bdua\s+puluh\s+lima\s+ribu\b/g, "25000"],
+    [/\bdua\s+puluh\s+ribu\b/g, "20000"],
+    [/\btiga\s+puluh\s+ribu\b/g, "30000"],
+    [/\bempat\s+puluh\s+ribu\b/g, "40000"],
+    [/\benam\s+puluh\s+ribu\b/g, "60000"],
+    [/\btujuh\s+puluh\s+ribu\b/g, "70000"],
+    [/\bdelapan\s+puluh\s+ribu\b/g, "80000"],
+    [/\bsembilan\s+puluh\s+ribu\b/g, "90000"],
+    [/\blima\s+belas\s+ribu\b/g, "15000"],
+    [/\bsepuluh\s+ribu\b/g, "10000"],
+    [/\blima\s+ribu\b/g, "5000"],
+    [/\bseribu\b/g, "1000"],
+    [/\bceban\b/g, "10000"],
+    [/\bgoceng\b/g, "5000"],
+    [/\bnopek\b/g, "200000"],
+    [/\bgopek\b/g, "500"],
+  ];
+  for (const [re, val] of slangMap) {
+    s = s.replace(re, val);
+  }
+  return s;
 }
 
 function parseAmountToken(numStr: string, unit?: string): number {
@@ -36,14 +73,15 @@ function parseIndonesianVoiceText(raw: string): ParsedVoiceTx {
     return { amount: 0, voucherSaved: 0, type: "expense", description: "" };
   }
 
-  const lower = text.toLowerCase();
+  const normalizedText = normalizeIndonesianSpokenNumbers(text);
+  const lower = normalizedText.toLowerCase();
   const isIncome = /(gaji|bonus|terima|masuk|top\s?up|isi\s?saldo|transferan\s?masuk|refund)/.test(
     lower
   );
 
   // Extract optional voucher/discount ("diskon 10rb", "voucher 5000", "hemat 15 ribu")
   let voucherSaved = 0;
-  let cleaned = text;
+  let cleaned = normalizedText;
   const voucherMatch = cleaned.match(
     /(?:diskon|voucher|hemat|potongan)\s+(?:rp\.?\s*)?(\d+(?:[.,]\d+)?)\s*(jt|juta|rb|ribu|k)?/i
   );
@@ -75,6 +113,7 @@ function parseIndonesianVoiceText(raw: string): ParsedVoiceTx {
 export function VoiceTransactionModal({
   isOpen,
   onClose,
+  onApplyParsedData,
 }: VoiceTransactionModalProps) {
   const { profile, categories, addTransaction } = useCoupleWorkspace();
   const [transcript, setTranscript] = useState("");
@@ -118,7 +157,7 @@ export function VoiceTransactionModal({
     return byKeyword || pool[0];
   }, [categories, parsed.type, parsed.description]);
 
-  const handleToggleMic = () => {
+  const handleToggleMic = async () => {
     setError(null);
     if (isListening) {
       recognitionRef.current?.stop();
@@ -130,10 +169,12 @@ export function VoiceTransactionModal({
       SpeechRecognition?: new () => {
         lang: string;
         interimResults: boolean;
+        continuous: boolean;
+        maxAlternatives: number;
         onresult: (e: {
           results: ArrayLike<ArrayLike<{ transcript: string }>>;
         }) => void;
-        onerror: () => void;
+        onerror: (e: { error?: string }) => void;
         onend: () => void;
         start: () => void;
         stop: () => void;
@@ -141,10 +182,12 @@ export function VoiceTransactionModal({
       webkitSpeechRecognition?: new () => {
         lang: string;
         interimResults: boolean;
+        continuous: boolean;
+        maxAlternatives: number;
         onresult: (e: {
           results: ArrayLike<ArrayLike<{ transcript: string }>>;
         }) => void;
-        onerror: () => void;
+        onerror: (e: { error?: string }) => void;
         onend: () => void;
         start: () => void;
         stop: () => void;
@@ -154,25 +197,39 @@ export function VoiceTransactionModal({
     const SpeechRec = w.SpeechRecognition || w.webkitSpeechRecognition;
     if (!SpeechRec) {
       setError(
-        "Browser/WebView belum mendukung mikrofon langsung. Kamu tetap bisa ketik cepat di bawah!"
+        "Browser/WebView ini belum mendukung Speech-to-Text. Ketuk kolom teks di bawah lalu pakai tombol Mic di keyboard HP kamu!"
       );
       return;
     }
 
     try {
+      // Prompt explicit mic permission first on Android WebView / mobile browsers
+      if (navigator.mediaDevices?.getUserMedia) {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((track) => track.stop());
+      }
+
       const rec = new SpeechRec();
       rec.lang = "id-ID";
       rec.interimResults = true;
+      rec.continuous = false;
+      rec.maxAlternatives = 1;
       rec.onresult = (event) => {
         let text = "";
         for (let i = 0; i < event.results.length; i += 1) {
           text += event.results[i][0].transcript;
         }
-        setTranscript(text);
+        setTranscript(text.trim());
       };
-      rec.onerror = () => {
+      rec.onerror = (ev) => {
         setIsListening(false);
-        setError("Tidak bisa mengakses mikrofon. Coba ketik cepat di bawah.");
+        if (ev?.error === "not-allowed") {
+          setError("Izin mikrofon ditolak. Aktifkan izin Mic di Pengaturan HP, atau pakai Mic keyboard.");
+        } else if (ev?.error === "no-speech") {
+          setError("Suara belum terdengar. Coba bicara lebih dekat ke mikrofon.");
+        } else {
+          setError("Mikrofon tidak merespons di WebView ini. Kamu bisa ketuk kolom teks di bawah & pakai Mic keyboard HP!");
+        }
       };
       rec.onend = () => {
         setIsListening(false);
@@ -182,7 +239,7 @@ export function VoiceTransactionModal({
       setIsListening(true);
     } catch {
       setIsListening(false);
-      setError("Gagal memulai mikrofon. Silakan ketik cepat di bawah.");
+      setError("Gagal mengakses mikrofon. Pastikan izin Mic aktif, atau pakai Mic keyboard di kolom teks bawah.");
     }
   };
 
@@ -362,15 +419,35 @@ export function VoiceTransactionModal({
           <p className="text-xs font-bold text-rose-600 text-center">{error}</p>
         )}
 
-        {/* Save Button */}
+        {/* Save / Apply Button */}
         <button
           type="button"
           disabled={parsed.amount <= 0 || isSaving}
-          onClick={handleSave}
+          onClick={() => {
+            if (onApplyParsedData) {
+              onApplyParsedData({
+                amount: parsed.amount,
+                voucherSaved: parsed.voucherSaved,
+                type: parsed.type,
+                description: parsed.description,
+                categoryId: matchedCategory?.id,
+              });
+              setTranscript("");
+              onClose();
+            } else {
+              void handleSave();
+            }
+          }}
           className="w-full flex items-center justify-center gap-2 rounded-full bg-[#1A1A22] py-3.5 px-5 font-display text-sm font-black text-white shadow-lg transition hover:bg-[#2A2A35] active:scale-[0.98] disabled:opacity-40"
         >
           <Check size={17} strokeWidth={3} />
-          <span>{isSaving ? "Menyimpan..." : "Simpan Transaksi"}</span>
+          <span>
+            {onApplyParsedData
+              ? "Isi ke Form Transaksi"
+              : isSaving
+              ? "Menyimpan..."
+              : "Simpan Transaksi"}
+          </span>
         </button>
       </div>
     </div>

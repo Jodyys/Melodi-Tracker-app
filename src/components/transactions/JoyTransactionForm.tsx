@@ -571,6 +571,14 @@ export function JoyTransactionForm({
       <VoiceTransactionModal
         isOpen={isVoiceOpen}
         onClose={() => setIsVoiceOpen(false)}
+        onApplyParsedData={(data) => {
+          setType(data.type);
+          setAmountRaw(String(data.amount));
+          if (data.voucherSaved > 0) setVoucherRaw(String(data.voucherSaved));
+          setDescription(data.description);
+          if (data.categoryId) setCategoryId(data.categoryId);
+          setErrorMsg(null);
+        }}
       />
     </form>
   );
