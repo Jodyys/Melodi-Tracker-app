@@ -880,6 +880,7 @@ export function TransactionItemCard({
 }: TransactionItemCardProps) {
   const { t } = useLanguage();
   const isIncome = type === "income";
+  const [isExpanded, setIsExpanded] = React.useState(false);
   const [poppedEmoji, setPoppedEmoji] = React.useState<string | null>(null);
 
   const handleReactClick = (emoji: string) => {
@@ -888,32 +889,45 @@ export function TransactionItemCard({
     onReact(emoji);
     window.setTimeout(() => {
       setPoppedEmoji((prev) => (prev === emoji ? null : prev));
-    }, 450);
+    }, 520);
   };
 
-  const renderReactions = () => {
+  const renderReactions = (staggerIn = false) => {
     if (!onReact) return null;
     return (
-      <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-2 py-1 shadow-[0_4px_14px_rgba(17,24,39,0.08)] border border-black/5">
+      <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1.5 shadow-[0_6px_20px_rgba(17,24,39,0.09)] border border-black/5">
         <style>{`
           @keyframes reactionSpringPop {
-            0% { transform: scale(0.85); }
-            45% { transform: scale(1.22); }
-            75% { transform: scale(0.95); }
+            0% { transform: scale(0.82); }
+            42% { transform: scale(1.26) translateY(-2px); }
+            72% { transform: scale(0.95) translateY(0); }
             100% { transform: scale(1); }
           }
           @keyframes reactionBurstRing {
             0% { transform: scale(0.5); opacity: 0.9; }
-            100% { transform: scale(1.7); opacity: 0; }
+            100% { transform: scale(1.85); opacity: 0; }
+          }
+          @keyframes reactionFloatUp {
+            0% { transform: translate(-50%, 0) scale(0.5); opacity: 1; }
+            60% { opacity: 1; }
+            100% { transform: translate(-50%, -26px) scale(1.05); opacity: 0; }
           }
           .reaction-spring-pop {
-            animation: reactionSpringPop 0.42s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+            animation: reactionSpringPop 0.44s cubic-bezier(0.22, 1.45, 0.36, 1) forwards;
           }
           .reaction-burst-ring {
-            animation: reactionBurstRing 0.42s ease-out forwards;
+            animation: reactionBurstRing 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+          }
+          .reaction-float-up {
+            animation: reactionFloatUp 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .reaction-spring-pop, .reaction-burst-ring, .reaction-float-up {
+              animation: none !important;
+            }
           }
         `}</style>
-        {(["❤️", "🙌", "💸", "😂", "👍"] as const).map((emoji) => {
+        {(["❤️", "🙌", "💸", "😂", "👍"] as const).map((emoji, idx) => {
           const reactionUsers = Object.entries(reactions || {})
             .filter(([, val]) => val === emoji)
             .map(([uId]) => uId);
@@ -930,10 +944,19 @@ export function TransactionItemCard({
               aria-pressed={isMyReaction}
               onClick={() => handleReactClick(emoji)}
               title={`Reaksi ${emoji}`}
+              style={
+                staggerIn
+                  ? {
+                      transitionDelay: isExpanded ? `${idx * 28}ms` : "0ms",
+                    }
+                  : undefined
+              }
               className={cn(
-                "relative inline-flex items-center justify-center gap-1 rounded-full px-2 py-1 text-sm leading-none transition-all duration-150 active:scale-[0.85] select-none",
+                "relative inline-flex items-center justify-center gap-1 rounded-full px-2 py-1 text-sm leading-none transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.84] select-none",
+                staggerIn && !isExpanded && "opacity-0 translate-y-1.5 scale-90",
+                staggerIn && isExpanded && "opacity-100 translate-y-0 scale-100",
                 isMyReaction
-                  ? "bg-[#FFF3C4] text-[#1A1A22] font-extrabold"
+                  ? "bg-[#FFF3C4] text-[#1A1A22] font-extrabold shadow-[inset_0_0_0_1px_rgba(246,201,69,0.55)]"
                   : count > 0
                   ? "bg-[#F7F5F2] text-[#1A1A22] font-bold hover:bg-[#EFECE8]"
                   : "bg-transparent text-[#6B7280] hover:bg-black/5",
@@ -941,12 +964,20 @@ export function TransactionItemCard({
               )}
             >
               {isPopping && (
-                <span
-                  aria-hidden="true"
-                  className="reaction-burst-ring pointer-events-none absolute inset-0 rounded-full border-2 border-[#F6C945]"
-                />
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="reaction-burst-ring pointer-events-none absolute inset-0 rounded-full border-2 border-[#F6C945]"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="reaction-float-up pointer-events-none absolute left-1/2 -top-1 text-xs"
+                  >
+                    {emoji}
+                  </span>
+                </>
               )}
-              <span className="text-[15px] leading-none">{emoji}</span>
+              <span className="text-[16px] leading-none">{emoji}</span>
               {count > 0 && (
                 <span className="text-[10px] font-black text-[#1A1A22] tabular-nums">
                   {count}
@@ -971,7 +1002,7 @@ export function TransactionItemCard({
               aria-label={scope === "personal" ? "Tampilkan ke pasangan" : "Sembunyikan dari pasangan"}
               title={scope === "personal" ? "Tampilkan ke pasangan" : "Sembunyikan dari pasangan"}
               className={cn(
-                "flex h-8 w-8 items-center justify-center rounded-full transition active:scale-90",
+                "flex h-8 w-8 items-center justify-center rounded-full transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-90",
                 scope === "personal"
                   ? "bg-[#EDE9FE] text-[#6D28D9]"
                   : "text-[#6B7280] hover:bg-black/5 hover:text-[#1A1A22]"
@@ -986,7 +1017,7 @@ export function TransactionItemCard({
               onClick={onEdit}
               aria-label="Edit transaksi"
               title="Edit transaksi"
-              className="flex h-8 w-8 items-center justify-center rounded-full text-[#6B7280] hover:bg-black/5 hover:text-[#1A1A22] transition active:scale-90"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-[#6B7280] hover:bg-black/5 hover:text-[#1A1A22] transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-90"
             >
               <Edit3 size={15} />
             </button>
@@ -998,7 +1029,7 @@ export function TransactionItemCard({
               disabled={isDeleting}
               aria-label="Hapus transaksi"
               title="Hapus transaksi"
-              className="flex h-8 w-8 items-center justify-center rounded-full text-[#6B7280] hover:bg-rose-50 hover:text-rose-600 transition active:scale-90 disabled:opacity-40"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-[#6B7280] hover:bg-rose-50 hover:text-rose-600 transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-90 disabled:opacity-40"
             >
               <Trash2 size={15} />
             </button>
@@ -1079,8 +1110,13 @@ export function TransactionItemCard({
   );
 
   const mobileRow = (
-    <details className={cn("group min-w-0 sm:hidden", !groupedByDay && "border-b border-d2-dark/15 last:border-0")}>
-      <summary className="grid cursor-pointer list-none grid-cols-[2rem_minmax(0,1fr)_auto_1rem] items-center gap-x-2.5 py-2.5 [&::-webkit-details-marker]:hidden">
+    <div className={cn("min-w-0 sm:hidden", !groupedByDay && "border-b border-d2-dark/15 last:border-0")}>
+      <button
+        type="button"
+        aria-expanded={isExpanded}
+        onClick={() => setIsExpanded((prev) => !prev)}
+        className="grid w-full text-left cursor-pointer grid-cols-[2rem_minmax(0,1fr)_auto_1rem] items-center gap-x-2.5 py-2.5 transition-opacity active:opacity-75"
+      >
         <CategoryIcon iconName={categoryIcon} categoryName={categoryName} color={categoryColor} size="sm" />
         <div className="min-w-0">
           <p className="line-clamp-2 font-display text-sm font-bold leading-snug text-d2-dark [overflow-wrap:anywhere]">{description || categoryName}</p>
@@ -1089,26 +1125,42 @@ export function TransactionItemCard({
           </p>
         </div>
         <p className={cn("font-display text-sm font-extrabold tabular-nums whitespace-nowrap", isIncome ? "text-emerald-700" : "text-d2-dark")}>{amountFormatted}</p>
-        <ChevronDown aria-hidden="true" size={16} className="mt-1 text-d2-muted transition-transform duration-200 group-open:rotate-180" />
-      </summary>
+        <ChevronDown
+          aria-hidden="true"
+          size={16}
+          className={cn(
+            "mt-0.5 text-d2-muted transition-transform duration-250 ease-[cubic-bezier(0.16,1,0.3,1)]",
+            isExpanded && "rotate-180 text-[#1A1A22]"
+          )}
+        />
+      </button>
 
-      {/* Clean, Flat, Breathable Expanded Area (No Heavy Cream Wrapper Box) */}
-      <div className="pb-3 pt-1.5 pl-10 pr-0.5 space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0 text-[11px] font-semibold text-[#6B7280] leading-snug [overflow-wrap:anywhere]">
-            <p>
-              {isIncome ? t.diterimaOleh : t.dibayarOleh} <span className="font-bold text-[#1A1A22]">{paidByName}</span> · {t.dicatatOleh} <span className="font-bold text-[#1A1A22]">{createdByName}</span>
-            </p>
-            {walletName && (
-              <p className="mt-0.5 text-[10px] font-bold text-[#9CA3AF]">{walletName}</p>
-            )}
+      {/* Smooth 60fps CSS-Grid Accordion (Impeccable Animate Playbook) */}
+      <div
+        className={cn(
+          "grid transition-[grid-template-rows,opacity] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)]",
+          isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+        )}
+      >
+        <div className="overflow-hidden">
+          <div className="pb-3 pt-1 pl-10 pr-0.5 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0 text-[11px] font-semibold text-[#6B7280] leading-snug [overflow-wrap:anywhere]">
+                <p>
+                  {isIncome ? t.diterimaOleh : t.dibayarOleh} <span className="font-bold text-[#1A1A22]">{paidByName}</span> · {t.dicatatOleh} <span className="font-bold text-[#1A1A22]">{createdByName}</span>
+                </p>
+                {walletName && (
+                  <p className="mt-0.5 text-[10px] font-bold text-[#9CA3AF]">{walletName}</p>
+                )}
+              </div>
+              {renderActionButtons(true)}
+            </div>
+
+            <div className="pt-0.5">{renderReactions(true)}</div>
           </div>
-          {renderActionButtons(true)}
         </div>
-
-        <div className="pt-0.5">{renderReactions()}</div>
       </div>
-    </details>
+    </div>
   );
 
   const desktopCard = compact ? (
