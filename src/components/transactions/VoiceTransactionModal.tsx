@@ -168,15 +168,60 @@ export function VoiceTransactionModal({
     // 1. Prefer Native Android SpeechRecognizer bridge when running inside Melodi APK
     const androidWin = window as unknown as {
       MelodiAndroid?: { startVoiceInput?: () => boolean };
+      __melodiVoicePartial?: (text: string) => void;
       __melodiVoiceResult?: (text: string) => void;
     };
     if (androidWin.MelodiAndroid?.startVoiceInput) {
       setIsListening(true);
+      androidWin.__melodiVoicePartial = (partialText: string) => {
+        if (partialText && partialText.trim()) {
+          setTranscript(partialText.trim());
+          setError(null);
+        }
+      };
       androidWin.__melodiVoiceResult = (spokenText: string) => {
         setIsListening(false);
-        if (spokenText && spokenText.trim()) {
-          setTranscript(spokenText.trim());
-          setError(null);
+        const clean = spokenText?.trim() || "";
+        if (!clean) return;
+        setTranscript(clean);
+        setError(null);
+
+        // Immediately auto-fill parent form without waiting for an extra tap
+        if (onApplyParsedData) {
+          const quickParsed = parseIndonesianVoiceText(clean);
+          if (quickParsed.amount > 0) {
+            const pool = categories.filter((c) => c.type === quickParsed.type);
+            const descLower = quickParsed.description.toLowerCase();
+            const cat =
+              pool.find((c) => {
+                const name = c.name.toLowerCase();
+                if (/(kopi|makan|jajan|bakso|sate|nasi|minum|cafe|resto)/.test(descLower)) {
+                  return name.includes("food") || name.includes("makan");
+                }
+                if (/(bensin|ojek|grab|gojek|parkir|tol|kereta)/.test(descLower)) {
+                  return name.includes("trans");
+                }
+                if (/(listrik|wifi|kos|tagihan|pulsa|kuota)/.test(descLower)) {
+                  return name.includes("bill") || name.includes("tagihan");
+                }
+                if (/(belanja|indomaret|alfamart|shopee|tokopedia)/.test(descLower)) {
+                  return name.includes("shop") || name.includes("belanja");
+                }
+                return false;
+              }) ||
+              pool[0] ||
+              categories[0];
+
+            onApplyParsedData({
+              amount: quickParsed.amount,
+              voucherSaved: quickParsed.voucherSaved,
+              type: quickParsed.type,
+              description: quickParsed.description,
+              categoryId: cat?.id,
+            });
+            setTranscript("");
+            onClose();
+          }
         }
       };
       const launched = androidWin.MelodiAndroid.startVoiceInput();
