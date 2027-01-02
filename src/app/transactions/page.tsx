@@ -428,6 +428,76 @@ export default function TransactionsPage() {
                   )}
                 </div>
 
+                {/* 1-Tap Horizontal Quick Filter Pills */}
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+                  {(() => {
+                    const todayStr = format(new Date(), "yyyy-MM-dd");
+                    return [
+                      {
+                        label: language === "en" ? "All" : "Semua",
+                        active:
+                          selectedType === "all" &&
+                          !specificDate &&
+                          selectedMemberId === "all",
+                        onClick: () => {
+                          setSelectedType("all");
+                          setSpecificDate("");
+                          setSelectedMemberId("all");
+                        },
+                      },
+                      {
+                        label: language === "en" ? "Today" : "Hari Ini",
+                        active: specificDate === todayStr,
+                        onClick: () =>
+                          setSpecificDate(specificDate === todayStr ? "" : todayStr),
+                      },
+                      {
+                        label: language === "en" ? "Expense" : "Pengeluaran",
+                        active: selectedType === "expense",
+                        onClick: () =>
+                          setSelectedType(
+                            selectedType === "expense" ? "all" : "expense"
+                          ),
+                      },
+                      {
+                        label: language === "en" ? "Income" : "Pemasukan",
+                        active: selectedType === "income",
+                        onClick: () =>
+                          setSelectedType(
+                            selectedType === "income" ? "all" : "income"
+                          ),
+                      },
+                      ...(profile?.id
+                        ? [
+                            {
+                              label: language === "en" ? "Mine" : "Milikku",
+                              active: selectedMemberId === profile.id,
+                              onClick: () =>
+                                setSelectedMemberId(
+                                  selectedMemberId === profile.id
+                                    ? "all"
+                                    : profile.id
+                                ),
+                            },
+                          ]
+                        : []),
+                    ];
+                  })().map((chip) => (
+                    <button
+                      key={chip.label}
+                      type="button"
+                      onClick={chip.onClick}
+                      className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-extrabold transition active:scale-95 ${
+                        chip.active
+                          ? "bg-[#1A1A22] text-white shadow-xs"
+                          : "bg-white text-[#6B7280] border border-black/8 hover:bg-[#F7F5F2] hover:text-[#1A1A22]"
+                      }`}
+                    >
+                      {chip.label}
+                    </button>
+                  ))}
+                </div>
+
                 <button type="button" aria-expanded={filtersOpen} aria-controls="transaction-filters"
                   className="sm:hidden flex min-h-11 w-full items-center justify-between rounded-xl border-2 border-d2-dark px-3 text-sm font-bold"
                   onClick={() => setFiltersOpen(open => !open)}>

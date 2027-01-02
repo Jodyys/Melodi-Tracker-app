@@ -269,6 +269,25 @@ html[data-design-theme="joy"] .border-2 {
   border-width: 1px !important;
 }
 
+/* Joy Full Theme Polish for Secondary Pages (/budget, /savings, /statistics, /notes) */
+html[data-design-theme="joy"] .rounded-2xl {
+  border-radius: 1.35rem;
+}
+
+html[data-design-theme="joy"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-design-theme="joy"] select,
+html[data-design-theme="joy"] textarea {
+  border-color: #E5E0DA !important;
+}
+
+html[data-design-theme="joy"] .no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+html[data-design-theme="joy"] .no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 button,
 a,
 input,

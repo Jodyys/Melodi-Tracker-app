@@ -32,6 +32,7 @@ import { DashboardRecentTransactions } from "@/components/dashboard/DashboardRec
 import { TodayExpenseMiniWidget } from "@/components/dashboard/TodayExpenseMiniWidget";
 import { CresoHeroWalletCard } from "@/components/dashboard/CresoHeroWalletCard";
 import { JoyDashboardHero } from "@/components/dashboard/JoyDashboardHero";
+import { JoySmartInsightCard } from "@/components/dashboard/JoySmartInsightCard";
 import { useCoupleWorkspace } from "@/hooks/useCoupleWorkspace";
 import { useDesignTheme } from "@/hooks/useDesignTheme";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -422,19 +423,27 @@ export default function DashboardPage() {
                   monthTransactions.map((tx) => tx.occurred_on?.slice(0, 10)).filter(Boolean)
                 ).size;
                 return (
-                  <JoyDashboardHero
-                    userName={profile?.full_name?.split(" ")[0] || "Kamu"}
-                    personalNetFormatted={maskIDR(
-                      myStats ? myStats.netCashFlow : combined.netCashFlow
-                    )}
-                    personalExpenseFormatted={maskIDR(
-                      myStats ? myStats.expensePaid : combined.totalExpenses
-                    )}
-                    streakDays={Math.max(1, uniqueDays)}
-                    isPrivacyMode={isPrivacyMode}
-                    onTogglePrivacy={togglePrivacyMode}
-                    language={language}
-                  />
+                  <div className="space-y-4">
+                    <JoyDashboardHero
+                      userName={profile?.full_name?.split(" ")[0] || "Kamu"}
+                      personalNetFormatted={maskIDR(
+                        myStats ? myStats.netCashFlow : combined.netCashFlow
+                      )}
+                      personalExpenseFormatted={maskIDR(
+                        myStats ? myStats.expensePaid : combined.totalExpenses
+                      )}
+                      streakDays={Math.max(1, uniqueDays)}
+                      isPrivacyMode={isPrivacyMode}
+                      onTogglePrivacy={togglePrivacyMode}
+                      language={language}
+                    />
+                    <JoySmartInsightCard
+                      transactions={transactions}
+                      members={members}
+                      maskIDR={maskIDR}
+                      language={language}
+                    />
+                  </div>
                 );
               })()
             ) : isCreso ? (
