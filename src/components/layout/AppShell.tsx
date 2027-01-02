@@ -8,14 +8,15 @@ import {
   ArrowLeftRight,
   BarChart3,
   Check,
+  CircleUserRound,
+  Compass,
+  CreditCard,
   Eye,
   EyeOff,
   HeartHandshake,
-  Home,
   Info,
   LayoutDashboard,
   Menu,
-  Mic,
   LogOut,
   Palette,
   PiggyBank,
@@ -26,7 +27,6 @@ import {
   Sparkles,
   StickyNote,
   Target,
-  User,
   UserPlus,
   Wallet,
   X,
@@ -664,7 +664,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   : "text-[#6B7280]"
               )}
             >
-              <Home size={18} strokeWidth={2.2} />
+              <Compass size={19} strokeWidth={2.2} />
               <span className="mt-0.5 leading-none">Beranda</span>
             </Link>
 
@@ -678,14 +678,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   : "text-[#6B7280]"
               )}
             >
-              <PiggyBank size={18} strokeWidth={2.2} />
+              <Sparkles size={19} strokeWidth={2.2} />
               <span className="mt-0.5 leading-none">Rencana</span>
             </Link>
 
             <Link
-              href="/transactions/new?scan=1"
+              href="/transactions/new"
               prefetch={true}
-              aria-label="Scan Struk atau QR"
+              aria-label="Catat Transaksi"
               className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F6C945] text-[#1A1A22] shadow-[0_6px_16px_rgba(246,201,69,0.45)] transition hover:scale-105 active:scale-90"
             >
               <ScanLine size={22} strokeWidth={2.4} />
@@ -701,7 +701,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   : "text-[#6B7280]"
               )}
             >
-              <Wallet size={18} strokeWidth={2.2} />
+              <CreditCard size={19} strokeWidth={2.2} />
               <span className="mt-0.5 leading-none">Dompet</span>
             </Link>
 
@@ -715,7 +715,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   : "text-[#6B7280]"
               )}
             >
-              <User size={18} strokeWidth={2.2} />
+              <CircleUserRound size={19} strokeWidth={2.2} />
               <span className="mt-0.5 leading-none">Profil</span>
             </Link>
           </div>
@@ -912,57 +912,45 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
       )}
 
-      {/* FLOATING TOAST NOTIFICATION (Sleek Modern Dynamic-Pill) */}
+      {/* CENTERED MODERN TOAST NOTIFICATION */}
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-4 sm:top-5 left-1/2 -translate-x-1/2 z-[9999] max-w-[92vw] sm:max-w-md animate-in slide-in-from-top-3 fade-in zoom-in-95 duration-250"
+          className="fixed inset-0 z-[9999] flex items-center justify-center pointer-events-none px-6"
         >
-          <div className="flex items-center gap-2.5 rounded-full bg-[#151922]/92 backdrop-blur-xl border border-white/12 pl-2.5 pr-2 py-2 text-white shadow-[0_14px_36px_rgba(0,0,0,0.28)]">
-            <span
-              className={cn(
-                "flex h-7 w-7 shrink-0 items-center justify-center rounded-full shadow-xs",
-                toast.type === "success" && "bg-[#16A34A] text-white",
-                toast.type === "info" && "bg-[#F59E0B] text-[#151922]",
-                toast.type === "error" && "bg-[#EF4444] text-white"
-              )}
-            >
-              {toast.type === "success" ? (
-                <Check size={15} strokeWidth={3} />
-              ) : toast.type === "error" ? (
-                <AlertCircle size={15} strokeWidth={2.6} />
-              ) : (
-                <Info size={15} strokeWidth={2.6} />
-              )}
-            </span>
-
-            <span className="text-xs sm:text-[13px] font-bold tracking-tight text-white/95 leading-snug pr-1">
-              {toast.message.replace(/^[^\p{L}\p{N}]+/u, "").trim() || toast.message}
-            </span>
-
+          <div className="pointer-events-auto relative flex flex-col items-center text-center gap-2.5 min-w-[210px] max-w-[300px] rounded-[26px] bg-white/95 backdrop-blur-xl border border-black/8 px-6 py-5 shadow-[0_20px_50px_rgba(17,24,39,0.22)] animate-in zoom-in-95 fade-in duration-200">
             <button
               type="button"
               onClick={hideToast}
               aria-label="Tutup notifikasi"
-              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/75 hover:bg-white/20 hover:text-white transition"
+              className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-black/5 text-[#6B7280] hover:bg-black/10 hover:text-[#1A1A22] transition"
             >
               <X size={13} strokeWidth={2.6} />
             </button>
+
+            <span
+              className={cn(
+                "flex h-12 w-12 items-center justify-center rounded-2xl shadow-sm",
+                toast.type === "success" && "bg-[#E3F9EE] text-[#10A352]",
+                toast.type === "info" && "bg-[#FFF4D6] text-[#D97706]",
+                toast.type === "error" && "bg-[#FEE2E2] text-[#DC2626]"
+              )}
+            >
+              {toast.type === "success" ? (
+                <Check size={24} strokeWidth={3} />
+              ) : toast.type === "error" ? (
+                <AlertCircle size={24} strokeWidth={2.5} />
+              ) : (
+                <Info size={24} strokeWidth={2.5} />
+              )}
+            </span>
+
+            <p className="text-sm font-extrabold text-[#1A1A22] leading-snug">
+              {toast.message.replace(/^[^\p{L}\p{N}]+/u, "").trim() || toast.message}
+            </p>
           </div>
         </div>
-      )}
-      {/* FLOATING VOICE QUICK-LOG MIC BUTTON (Melodi Joy) */}
-      {isJoy && (
-        <button
-          type="button"
-          onClick={() => setIsVoiceOpen(true)}
-          aria-label="Catat cepat pakai suara"
-          title="Catat Cepat Pakai Suara"
-          className="fixed right-4 bottom-24 lg:bottom-8 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#1A1A22] text-[#F6C945] border-2 border-[#F6C945]/40 shadow-[0_10px_24px_rgba(26,26,34,0.35)] transition hover:scale-105 active:scale-90"
-        >
-          <Mic size={22} />
-        </button>
       )}
 
       <VoiceTransactionModal

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { Check, List, Sparkles, Wallet, X } from "lucide-react";
+import { List, Sparkles, Wallet, X } from "lucide-react";
 import { formatIDR } from "@/utils/currency";
 import { playSuccessChime } from "@/utils/soundFeedback";
 
@@ -29,8 +29,7 @@ interface ConfettiParticle {
   vRot: number;
 }
 
-// Yellow, Red, Blue, and White geometric confetti palette
-const CONFETTI_COLORS = ["#FDD231", "#FF4D5A", "#3B82F6", "#FFFFFF"];
+const CONFETTI_COLORS = ["#FDD231", "#FF4D5A", "#3B82F6", "#FFFFFF", "#4ADE80"];
 const CONFETTI_SHAPES: ConfettiShape[] = ["rect", "circle", "triangle"];
 
 export function JoySuccessCelebration({
@@ -80,18 +79,17 @@ export function JoySuccessCelebration({
     const vh = window.innerHeight;
     const particles: ConfettiParticle[] = [];
 
-    // Full-screen burst from top-center + upper spread
     for (let i = 0; i < 110; i += 1) {
       const fromCenter = i < 70;
       const startX = fromCenter
-        ? vw * 0.5 + (Math.random() - 0.5) * vw * 0.22
+        ? vw * 0.5 + (Math.random() - 0.5) * vw * 0.2
         : Math.random() * vw;
       const startY = fromCenter
-        ? vh * 0.22 + (Math.random() - 0.5) * 40
+        ? vh * 0.32 + (Math.random() - 0.5) * 30
         : -10 - Math.random() * 80;
 
       const angle = fromCenter
-        ? -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.45
+        ? -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.5
         : Math.PI / 2 + (Math.random() - 0.5) * 0.6;
       const speed = fromCenter ? 4 + Math.random() * 11 : 2.5 + Math.random() * 5;
 
@@ -109,7 +107,7 @@ export function JoySuccessCelebration({
     }
 
     const startTime = performance.now();
-    const DURATION_MS = 2400; // ~2.4 seconds total
+    const DURATION_MS = 2400;
     const FADE_START_MS = 1600;
     let rafId = 0;
 
@@ -132,7 +130,7 @@ export function JoySuccessCelebration({
       for (const p of particles) {
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.2; // gentle gravity
+        p.vy += 0.2;
         p.vx *= 0.99;
         p.rotation += p.vRot;
 
@@ -178,29 +176,72 @@ export function JoySuccessCelebration({
       aria-modal="true"
       className="fixed inset-0 z-[120] flex flex-col items-center justify-between overflow-hidden bg-[#13AD50] px-5 pt-6 pb-8 sm:py-10 text-white select-none animate-in fade-in duration-200"
     >
+      <style>{`
+        @keyframes paySuccessPop {
+          0% { transform: scale(0.3); opacity: 0; }
+          60% { transform: scale(1.1); opacity: 1; }
+          80% { transform: scale(0.95); }
+          100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes paySuccessRing {
+          0% { transform: scale(0.6); opacity: 0.75; }
+          100% { transform: scale(1.75); opacity: 0; }
+        }
+        @keyframes paySuccessCheck {
+          0% { stroke-dashoffset: 80; }
+          100% { stroke-dashoffset: 0; }
+        }
+        @keyframes paySuccessBurst {
+          0% { transform: scale(0.2); opacity: 0; }
+          40% { opacity: 1; }
+          100% { transform: scale(1.25); opacity: 0; }
+        }
+        @keyframes paySuccessSlideUp {
+          0% { transform: translateY(24px); opacity: 0; }
+          100% { transform: translateY(0); opacity: 1; }
+        }
+        .pay-pop { animation: paySuccessPop 0.55s cubic-bezier(0.22, 1.35, 0.36, 1) forwards; }
+        .pay-ring-1 { animation: paySuccessRing 1.3s ease-out 0.15s infinite; }
+        .pay-ring-2 { animation: paySuccessRing 1.3s ease-out 0.55s infinite; }
+        .pay-check {
+          stroke-dasharray: 80;
+          stroke-dashoffset: 80;
+          animation: paySuccessCheck 0.45s cubic-bezier(0.65, 0, 0.35, 1) 0.25s forwards;
+        }
+        .pay-burst { animation: paySuccessBurst 0.85s ease-out 0.2s forwards; }
+        .pay-card-up { animation: paySuccessSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both; }
+        @media (prefers-reduced-motion: reduce) {
+          .pay-pop, .pay-ring-1, .pay-ring-2, .pay-check, .pay-burst, .pay-card-up {
+            animation: none !important;
+            stroke-dashoffset: 0 !important;
+            opacity: 1 !important;
+          }
+        }
+      `}</style>
+
       {/* Clean Emerald Sunburst Radial Background */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage: `
-            radial-gradient(circle at 50% 44%, rgba(74, 232, 133, 0.35) 0%, rgba(19, 173, 80, 0) 62%),
+            radial-gradient(circle at 50% 38%, rgba(74, 232, 133, 0.38) 0%, rgba(19, 173, 80, 0) 62%),
             repeating-conic-gradient(
-              from 0deg at 50% 44%,
-              rgba(255, 255, 255, 0.09) 0deg 10deg,
+              from 0deg at 50% 38%,
+              rgba(255, 255, 255, 0.08) 0deg 10deg,
               transparent 10deg 22.5deg
             )
           `,
         }}
       />
 
-      {/* Full-Screen Canvas Confetti Layer (top-most, non-blocking) */}
+      {/* Full-Screen Canvas Confetti Layer */}
       <canvas
         ref={canvasRef}
         className="pointer-events-none fixed inset-0 z-[130] h-screen w-screen"
       />
 
-      {/* Top-Left Transparent Dark Close Button */}
+      {/* Top-Left Close Button */}
       <button
         type="button"
         onClick={onClose}
@@ -210,53 +251,59 @@ export function JoySuccessCelebration({
         <X size={20} strokeWidth={2.6} />
       </button>
 
-      {/* Top Yellow Checkmark Badge + Title */}
-      <div className="relative z-10 mt-8 flex flex-col items-center text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#FDD231] text-[#1A2E25] shadow-[0_10px_28px_rgba(253,210,49,0.4)]">
-          <Check size={32} strokeWidth={3.6} />
+      {/* Spacer */}
+      <div className="h-6" />
+
+      {/* Center: Lottie-Style Payment Success Vector Animation + Title */}
+      <div className="relative z-10 flex flex-col items-center text-center">
+        <div className="relative flex h-44 w-44 items-center justify-center">
+          {/* Expanding Ripple Rings */}
+          <span className="pay-ring-1 pointer-events-none absolute h-28 w-28 rounded-full border-2 border-white/60" />
+          <span className="pay-ring-2 pointer-events-none absolute h-28 w-28 rounded-full border-2 border-[#FDD231]/70" />
+
+          {/* Radiating Sparkle Dots Burst */}
+          <svg
+            viewBox="0 0 180 180"
+            className="pay-burst pointer-events-none absolute inset-0 h-full w-full"
+            fill="none"
+          >
+            <circle cx="90" cy="14" r="5" fill="#FDD231" />
+            <circle cx="152" cy="46" r="4" fill="#FFFFFF" />
+            <circle cx="164" cy="112" r="5" fill="#FDD231" />
+            <circle cx="122" cy="162" r="4" fill="#FFFFFF" />
+            <circle cx="54" cy="160" r="5" fill="#FDD231" />
+            <circle cx="18" cy="108" r="4" fill="#FFFFFF" />
+            <circle cx="30" cy="46" r="5" fill="#FDD231" />
+          </svg>
+
+          {/* Main Animated Payment Success Checkmark Badge */}
+          <div className="pay-pop relative flex h-28 w-28 items-center justify-center rounded-full bg-white shadow-[0_18px_40px_rgba(0,0,0,0.2)]">
+            <div className="flex h-22 w-22 items-center justify-center rounded-full bg-gradient-to-br from-[#22C55E] to-[#10A352] p-4">
+              <svg viewBox="0 0 52 52" className="h-14 w-14" fill="none">
+                <path
+                  d="M14 27.5L22.5 36L38.5 18"
+                  stroke="#FFFFFF"
+                  strokeWidth="5.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="pay-check"
+                />
+              </svg>
+            </div>
+          </div>
         </div>
-        <h2 className="mt-4 font-display text-2xl sm:text-[26px] font-black tracking-tight text-white drop-shadow-xs">
+
+        <h2 className="mt-2 font-display text-2xl sm:text-[26px] font-black tracking-tight text-white drop-shadow-xs">
           {title}
         </h2>
-      </div>
-
-      {/* Floating Capybara-in-Yellow-Wallet Mascot (Larger + Lively Pop & Sway Motion) */}
-      <div className="relative z-10 my-1 flex items-center justify-center">
-        <style>{`
-          @keyframes joyCapyPop {
-            0% { opacity: 0; transform: scale(0.55) translateY(28px) rotate(-8deg); }
-            65% { opacity: 1; transform: scale(1.08) translateY(-6px) rotate(4deg); }
-            85% { transform: scale(0.97) translateY(2px) rotate(-2deg); }
-            100% { opacity: 1; transform: scale(1) translateY(0) rotate(0deg); }
-          }
-          @keyframes joyCapySway {
-            0%, 100% { transform: translateY(0px) rotate(-2.5deg) scale(1); }
-            25% { transform: translateY(-7px) rotate(3deg) scale(1.03, 0.98); }
-            50% { transform: translateY(-2px) rotate(-1.5deg) scale(0.99, 1.02); }
-            75% { transform: translateY(-6px) rotate(2.5deg) scale(1.02, 0.99); }
-          }
-          .joy-capy-alive {
-            animation:
-              joyCapyPop 0.62s cubic-bezier(0.22, 1.28, 0.36, 1) forwards,
-              joyCapySway 3.4s ease-in-out 0.62s infinite;
-          }
-          @media (prefers-reduced-motion: reduce) {
-            .joy-capy-alive { animation: none; }
-          }
-        `}</style>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/mascots/capy-wallet-float.png"
-          alt="Maskot Melodi Kapibara"
-          draggable={false}
-          className="joy-capy-alive h-56 w-auto sm:h-64 object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.2)] select-none"
-        />
+        <p className="mt-1 text-xs font-semibold text-white/85">
+          Catatan keuanganmu sudah tersimpan aman
+        </p>
       </div>
 
       {/* Bottom Section: Clean White Summary Card + Solid White Pill Selesai Button */}
-      <div className="relative z-10 w-full max-w-sm space-y-4">
+      <div className="pay-card-up relative z-10 w-full max-w-sm space-y-4">
         <div className="w-full rounded-[26px] bg-white p-5 sm:p-6 text-left shadow-[0_14px_34px_rgba(0,0,0,0.14)]">
-          {/* Top Row: Mint Wallet Badge + Total Tercatat */}
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E3F9EE] text-[#10A352]">
               <Wallet size={19} strokeWidth={2.3} />
@@ -266,16 +313,13 @@ export function JoySuccessCelebration({
             </span>
           </div>
 
-          {/* Large Bold Dark Amount */}
           <p className="mt-2.5 font-display text-[32px] sm:text-4xl font-black leading-none tracking-tight text-[#102027] tabular-nums">
             {type === "income" ? "+" : "-"}
             {formatIDR(amount)}
           </p>
 
-          {/* Thin Light-Gray Divider */}
           <div className="my-4 h-px w-full bg-[#ECEFF1]" />
 
-          {/* Bottom Row: List Icon + Keterangan | Dynamic Description */}
           <div className="flex items-center justify-between gap-3 text-sm">
             <div className="flex items-center gap-2 text-[#7A869A] shrink-0">
               <List size={16} strokeWidth={2.2} />
@@ -297,7 +341,6 @@ export function JoySuccessCelebration({
           ) : null}
         </div>
 
-        {/* Bottom Solid White Pill Button */}
         <button
           type="button"
           onClick={onClose}

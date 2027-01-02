@@ -277,7 +277,18 @@ export default function DashboardPage() {
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-[#5C5463]">
-                  {language === "en" ? "Welcome back," : "Hai,"}
+                  {(() => {
+                    const hr = new Date().getHours();
+                    if (language === "en") {
+                      if (hr >= 5 && hr < 12) return "Good Morning,";
+                      if (hr >= 12 && hr < 17) return "Good Afternoon,";
+                      return "Good Evening,";
+                    }
+                    if (hr >= 5 && hr < 11) return "Selamat Pagi,";
+                    if (hr >= 11 && hr < 15) return "Selamat Siang,";
+                    if (hr >= 15 && hr < 18) return "Selamat Sore,";
+                    return "Selamat Malam,";
+                  })()}
                 </p>
                 <h1 className="font-display text-lg font-black text-[#29222E] truncate leading-tight">
                   {profile?.full_name?.split(" ")[0] || "Kamu"}!

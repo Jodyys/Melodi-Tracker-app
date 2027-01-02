@@ -1,13 +1,16 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
 import {
   ArrowLeft,
   Calendar,
+  Check,
   Edit2,
+  Mic,
   ScanLine,
+  SendHorizontal,
   Sparkles,
   Store,
   Tag,
@@ -16,6 +19,8 @@ import {
 import { Category, CoupleMember, Profile, TransactionType } from "@/types/database";
 import type { TransactionFormValues } from "@/schemas/validation";
 import { ReceiptScannerModal } from "@/components/transactions/ReceiptScannerModal";
+import { VoiceTransactionModal } from "@/components/transactions/VoiceTransactionModal";
+import { CategoryIcon } from "@/components/ui/CategoryIcon";
 import { JoySuccessCelebration } from "@/components/ui/JoySuccessCelebration";
 import { formatIDR } from "@/utils/currency";
 import { cn } from "@/utils/cn";
@@ -30,6 +35,7 @@ interface JoyTransactionFormProps {
 }
 
 const QUICK_AMOUNTS = [10_000, 25_000, 50_000, 100_000];
+const HOLD_DURATION_MS = 750;
 
 export function JoyTransactionForm({
   currentProfile,
@@ -50,7 +56,12 @@ export function JoyTransactionForm({
   const [quickText, setQuickText] = useState("");
   const [quickFeedback, setQuickFeedback] = useState<string | null>(null);
   const [isScannerOpen, setIsScannerOpen] = useState(initialOpenScanner);
+  const [isVoiceOpen, setIsVoiceOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [holdProgress, setHoldProgress] = useState(0);
+  const [isHolding, setIsHolding] = useState(false);
+  const holdRafRef = useRef<number | null>(null);
+  const holdStartRef = useRef<number>(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [celebration, setCelebration] = useState<{
     amount: number;
@@ -159,8 +170,8 @@ export function JoyTransactionForm({
     setErrorMsg(null);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitTransactionCore = async () => {
+    if (isSubmitting) return;
     if (numericAmount <= 0) {
       setErrorMsg("Masukkan nominal transaksi lebih dari Rp 0.");
       return;
@@ -203,7 +214,54 @@ export function JoyTransactionForm({
       );
     } finally {
       setIsSubmitting(false);
+      setHoldProgress(0);
+      setIsHolding(false);
     }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitTransactionCore();
+  };
+
+  const cancelHold = () => {
+    if (holdRafRef.current) {
+      cancelAnimationFrame(holdRafRef.current);
+      holdRafRef.current = null;
+    }
+    setIsHolding(false);
+    setHoldProgress(0);
+  };
+
+  const startHold = () => {
+    if (isSubmitting || numericAmount <= 0) {
+      if (numericAmount <= 0) {
+        setErrorMsg("Masukkan nominal transaksi lebih dari Rp 0.");
+      }
+      return;
+    }
+    cancelHold();
+    setIsHolding(true);
+    holdStartRef.current = performance.now();
+
+    const tick = (now: number) => {
+      const elapsed = now - holdStartRef.current;
+      const pct = Math.min(100, (elapsed / HOLD_DURATION_MS) * 100);
+      setHoldProgress(pct);
+      if (pct >= 100) {
+        holdRafRef.current = null;
+        setIsHolding(false);
+        if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+          try {
+            navigator.vibrate(35);
+          } catch {}
+        }
+        void submitTransactionCore();
+        return;
+      }
+      holdRafRef.current = requestAnimationFrame(tick);
+    };
+    holdRafRef.current = requestAnimationFrame(tick);
   };
 
   if (celebration) {
@@ -305,9 +363,11 @@ export function JoyTransactionForm({
           <button
             type="button"
             onClick={() => handleApplyQuickText()}
-            className="shrink-0 rounded-full bg-[#1A1A22] px-3.5 py-2.5 text-xs font-black text-white hover:bg-[#2A2A35] active:scale-95 transition"
+            aria-label="Terapkan Catat Kilat"
+            title="Terapkan Catat Kilat"
+            className="shrink-0 flex h-10 w-10 items-center justify-center rounded-full bg-[#1A1A22] text-white shadow-xs hover:bg-[#2A2A35] active:scale-95 transition"
           >
-            Isi
+            <SendHorizontal size={16} />
           </button>
           <button
             type="button"
@@ -317,6 +377,15 @@ export function JoyTransactionForm({
             className="shrink-0 flex h-10 w-10 items-center justify-center rounded-full bg-[#F6C945] text-[#1A1A22] shadow-sm hover:scale-105 active:scale-95 transition"
           >
             <ScanLine size={18} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsVoiceOpen(true)}
+            aria-label="Catat Pakai Suara"
+            title="Catat Pakai Suara"
+            className="shrink-0 flex h-10 w-10 items-center justify-center rounded-full bg-[#1A1A22] text-[#F6C945] shadow-sm hover:scale-105 active:scale-95 transition"
+          >
+            <Mic size={18} />
           </button>
         </div>
       </div>
@@ -445,10 +514,15 @@ export function JoyTransactionForm({
         )}
       </div>
 
-      {/* Category Pill Selector */}
-      <div className="space-y-2">
-        <p className="text-xs font-extrabold text-[#6B7280] px-1">Kategori</p>
-        <div className="flex flex-wrap gap-2">
+      {/* Clean Uniform Category Grid */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between px-1">
+          <p className="text-xs font-extrabold text-[#6B7280]">Pilih Kategori</p>
+          <span className="text-[11px] font-bold text-[#9CA3AF]">
+            {filteredCategories.find((c) => c.id === activeCategoryId)?.name || ""}
+          </span>
+        </div>
+        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
           {filteredCategories.map((c) => {
             const selected = activeCategoryId === c.id;
             return (
@@ -457,13 +531,23 @@ export function JoyTransactionForm({
                 type="button"
                 onClick={() => setCategoryId(c.id)}
                 className={cn(
-                  "rounded-full px-4 py-2 text-xs font-extrabold transition active:scale-95",
+                  "flex flex-col items-center justify-center gap-1.5 rounded-2xl px-2 py-3 text-center transition active:scale-95 border",
                   selected
-                    ? "bg-[#1A1A22] text-white shadow-sm"
-                    : "bg-white text-[#374151] border border-black/8 hover:bg-[#F3F4F6]"
+                    ? "bg-[#1A1A22] text-white border-[#1A1A22] shadow-[0_8px_20px_rgba(26,26,34,0.18)]"
+                    : "bg-white text-[#374151] border-black/6 hover:bg-[#F7F5F2]"
                 )}
               >
-                {c.name}
+                <span
+                  className={cn(
+                    "flex h-9 w-9 items-center justify-center rounded-xl",
+                    selected ? "bg-white/15 text-[#F6C945]" : "bg-[#F7F5F2] text-[#29222E]"
+                  )}
+                >
+                  <CategoryIcon iconName={c.icon || "Tag"} size="sm" />
+                </span>
+                <span className="w-full truncate text-[11px] font-extrabold leading-tight">
+                  {c.name}
+                </span>
               </button>
             );
           })}
@@ -476,20 +560,54 @@ export function JoyTransactionForm({
         </p>
       )}
 
-      {/* Bottom Dark Pill Action Button with Golden Arrow */}
-      <button
-        type="submit"
-        disabled={isSubmitting || numericAmount <= 0}
-        className="w-full flex items-center justify-between rounded-full bg-[#1A1A22] p-1.5 pr-6 text-white shadow-[0_12px_28px_rgba(26,26,34,0.28)] transition hover:bg-[#2A2A35] active:scale-[0.98] disabled:opacity-40"
-      >
-        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F6C945] text-[#1A1A22] font-black text-lg">
-          »
-        </span>
-        <span className="font-display text-sm font-black">
-          {isSubmitting ? "Menyimpan..." : "Simpan Transaksi"}
-        </span>
-        <Sparkles size={16} className="text-[#F6C945]" />
-      </button>
+      {/* Interactive Hold-to-Save Button (Press & Hold until Full) */}
+      <div className="space-y-1.5 pt-1">
+        <button
+          type="button"
+          disabled={isSubmitting || numericAmount <= 0}
+          onPointerDown={(e) => {
+            e.preventDefault();
+            startHold();
+          }}
+          onPointerUp={cancelHold}
+          onPointerLeave={cancelHold}
+          onPointerCancel={cancelHold}
+          onContextMenu={(e) => e.preventDefault()}
+          className={cn(
+            "relative w-full overflow-hidden rounded-full bg-[#1A1A22] h-14 px-6 text-white shadow-[0_12px_28px_rgba(26,26,34,0.28)] select-none touch-none transition-transform disabled:opacity-40",
+            isHolding && "scale-[0.985]"
+          )}
+        >
+          {/* Animated Emerald Fill Progress Bar */}
+          <div
+            className="pointer-events-none absolute inset-y-0 left-0 bg-gradient-to-r from-[#16A34A] via-[#22C55E] to-[#10B981] transition-[width] duration-75 ease-linear"
+            style={{ width: `${holdProgress}%` }}
+          />
+
+          <div className="relative z-10 flex items-center justify-between w-full">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-[#F6C945]">
+              {holdProgress >= 95 ? (
+                <Check size={18} strokeWidth={3} className="text-white" />
+              ) : (
+                <Sparkles size={16} />
+              )}
+            </span>
+            <span className="font-display text-sm font-black tracking-wide">
+              {isSubmitting
+                ? "Menyimpan..."
+                : isHolding
+                ? `Tahan terus... ${Math.round(holdProgress)}%`
+                : "Tahan untuk Simpan"}
+            </span>
+            <span className="w-9 text-right text-[11px] font-black text-white/75 tabular-nums">
+              {isHolding ? `${Math.round(holdProgress)}%` : "HOLD"}
+            </span>
+          </div>
+        </button>
+        <p className="text-center text-[11px] font-semibold text-[#9CA3AF]">
+          Tekan &amp; tahan tombol sampai penuh untuk menyimpan transaksi
+        </p>
+      </div>
 
       <ReceiptScannerModal
         isOpen={isScannerOpen}
@@ -502,6 +620,11 @@ export function JoyTransactionForm({
           if (data.categoryId) setCategoryId(data.categoryId);
           if (data.date) setOccurredOn(data.date);
         }}
+      />
+
+      <VoiceTransactionModal
+        isOpen={isVoiceOpen}
+        onClose={() => setIsVoiceOpen(false)}
       />
     </form>
   );

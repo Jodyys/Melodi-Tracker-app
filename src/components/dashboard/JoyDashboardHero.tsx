@@ -12,7 +12,7 @@ import {
   PieChart,
   PiggyBank,
   Plus,
-  ReceiptText,
+  Target,
   Wallet,
   X,
 } from "lucide-react";
@@ -27,8 +27,19 @@ interface JoyDashboardHeroProps {
   language: "id" | "en";
 }
 
-const WEEK_LABELS = ["Rb", "Km", "Jm", "Sb", "Mg"];
+const DAY_SHORT_ID = ["Mg", "Sn", "Sl", "Rb", "Km", "Jm", "Sb"];
 const FULL_WEEK_LABELS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
+
+function getLast5DaysLabels(): string[] {
+  const today = new Date();
+  const labels: string[] = [];
+  for (let offset = -4; offset <= 0; offset += 1) {
+    const d = new Date(today);
+    d.setDate(today.getDate() + offset);
+    labels.push(DAY_SHORT_ID[d.getDay()]);
+  }
+  return labels;
+}
 
 export function JoyDashboardHero({
   userName,
@@ -104,39 +115,39 @@ export function JoyDashboardHero({
           </Link>
         </div>
 
-        {/* Peeking Capybara Mascot on Bottom-Right */}
+        {/* Fresh Capybara Mascot on Bottom-Right (Cleanly Positioned) */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/mascots/capy-boba-sip.png"
+          src="/mascots/capy-joy-hero.png"
           alt="Maskot Melodi"
           draggable={false}
-          className="pointer-events-none absolute -right-1 -bottom-2 h-24 w-24 sm:h-28 sm:w-28 object-contain select-none opacity-95"
+          className="pointer-events-none absolute right-3 bottom-3 h-24 w-24 sm:h-28 sm:w-28 object-contain select-none drop-shadow-sm"
         />
       </div>
 
       {/* 4 COLORFUL APP-ICON QUICK ACTIONS */}
       <div className="grid grid-cols-4 gap-3 pt-1">
         <Link
-          href="/transactions/new?type=income"
+          href="/transactions/new"
           className="group flex flex-col items-center gap-1.5"
         >
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#22C55E] to-[#16A34A] text-white shadow-[0_8px_18px_rgba(34,197,94,0.28)] transition group-hover:scale-105 active:scale-95">
             <Plus size={24} strokeWidth={2.8} />
           </div>
           <span className="text-xs font-bold text-[#1A1A22]">
-            {language === "en" ? "Top Up" : "Isi Saldo"}
+            {language === "en" ? "Log" : "Catat"}
           </span>
         </Link>
 
         <Link
-          href="/transactions/new"
+          href="/budget"
           className="group flex flex-col items-center gap-1.5"
         >
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7C5CFA] to-[#5B3CE6] text-white shadow-[0_8px_18px_rgba(124,92,250,0.28)] transition group-hover:scale-105 active:scale-95">
-            <ReceiptText size={22} strokeWidth={2.2} />
+            <Target size={22} strokeWidth={2.2} />
           </div>
           <span className="text-xs font-bold text-[#1A1A22]">
-            {language === "en" ? "Log" : "Catat"}
+            {language === "en" ? "Budget" : "Budget"}
           </span>
         </Link>
 
@@ -188,36 +199,40 @@ export function JoyDashboardHero({
         </span>
       </Link>
 
-      {/* VIBRANT ORANGE DAILY STREAK CARD (Clickable) */}
+      {/* VIBRANT ORANGE DAILY STREAK CARD (Clickable & Cleanly Aligned) */}
       <button
         type="button"
         onClick={() => setIsStreakOpen(true)}
         className="relative w-full text-left overflow-hidden rounded-[28px] bg-gradient-to-br from-[#FF9F1C] via-[#FF8A00] to-[#EE6C00] p-5 text-white shadow-[0_12px_28px_rgba(244,107,0,0.28)] transition hover:brightness-[1.03] active:scale-[0.985]"
       >
-        <div className="relative z-10 pr-20">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
-              <Flame size={22} className="fill-[#FFE066] text-[#FFE066]" />
-              <h3 className="font-display text-2xl font-black tracking-tight">
-                {streakDays} {language === "en" ? "Days" : "Hari"}
-              </h3>
-            </div>
-            <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-extrabold text-white backdrop-blur-xs">
-              Detail ›
-            </span>
+        <span className="absolute right-4 top-4 z-20 rounded-full bg-white/20 px-3 py-1 text-[11px] font-extrabold text-white backdrop-blur-xs">
+          Detail ›
+        </span>
+
+        <div className="relative z-10 pr-24">
+          <div className="flex items-center gap-1.5">
+            <Flame size={22} className="fill-[#FFE066] text-[#FFE066]" />
+            <h3 className="font-display text-2xl font-black tracking-tight">
+              {streakDays} {language === "en" ? "Days" : "Hari"}
+            </h3>
           </div>
           <p className="mt-1 text-xs font-bold text-white/95">
-            {language === "en"
-              ? "Awesome! Today's tracking is on point!"
-              : "Mantap! Catatan hari ini sudah aman!"}
+            {streakDays > 0
+              ? language === "en"
+                ? "Awesome! Today's tracking is on point!"
+                : "Mantap! Catatan hari ini sudah aman!"
+              : language === "en"
+                ? "Start logging today to build your streak!"
+                : "Yuk catat hari ini biar streak mulai jalan!"}
           </p>
 
-          {/* 5-Day Streak Check-in Dots */}
+          {/* Accurate Last-5-Days Streak Check-in Dots */}
           <div className="mt-4 flex items-center gap-2.5">
-            {WEEK_LABELS.map((day, idx) => {
-              const checked = idx === 0 || idx === WEEK_LABELS.length - 1 || idx < streakDays;
+            {getLast5DaysLabels().map((day, idx) => {
+              const checked =
+                streakDays > 0 && idx >= 5 - Math.min(streakDays, 5);
               return (
-                <div key={day} className="flex flex-col items-center gap-1">
+                <div key={`${day}-${idx}`} className="flex flex-col items-center gap-1">
                   <span className="text-[10px] font-bold text-white/85">
                     {day}
                   </span>
@@ -236,13 +251,13 @@ export function JoyDashboardHero({
           </div>
         </div>
 
-        {/* Mascot on bottom-right of Streak Card */}
+        {/* Mascot neatly positioned inside bottom-right of Streak Card */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/mascots/capy-onsen.png"
           alt="Capy Streak"
           draggable={false}
-          className="pointer-events-none absolute right-1 bottom-0 h-24 w-24 object-contain select-none drop-shadow-md"
+          className="pointer-events-none absolute right-2.5 bottom-2 h-20 w-20 sm:h-24 sm:w-24 object-contain select-none drop-shadow-md"
         />
       </button>
 
